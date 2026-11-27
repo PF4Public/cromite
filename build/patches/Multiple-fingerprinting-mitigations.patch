@@ -21,64 +21,60 @@ Add noise also to SVGs (credits to uazo)
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/browser/BUILD.gn                       |   1 +
- chrome/browser/about_flags.cc                 |   2 +
- content/browser/BUILD.gn                      |   1 +
- .../renderer_host/render_process_host_impl.cc |   3 +
- content/child/BUILD.gn                        |   1 +
- content/child/runtime_features.cc             |   6 +
- .../Multiple-fingerprinting-mitigations.inc   |  12 ++
- .../public/platform/web_runtime_features.h    |   2 +
- .../blink/renderer/core/dom/document.cc       |  19 +++
- .../blink/renderer/core/dom/document.h        |   7 +
- .../html/canvas/canvas_async_blob_creator.cc  |   4 +
- .../renderer/core/html/canvas/text_metrics.cc |  18 +++
- .../renderer/core/html/canvas/text_metrics.h  |   2 +
- .../core/svg/svg_text_content_element.cc      |  30 +++-
- .../canvas2d/base_rendering_context_2d.cc     |  24 +++-
- third_party/blink/renderer/platform/BUILD.gn  |   5 +-
- .../platform/exported/web_runtime_features.cc |   8 ++
- .../platform/graphics/image_data_buffer.cc    |   8 ++
- .../platform/graphics/static_bitmap_image.cc  | 134 ++++++++++++++++++
- .../platform/graphics/static_bitmap_image.h   |   2 +
- .../platform/runtime_enabled_features.json5   |   6 +
- third_party/skia/include/core/SkPixmap.h      |  16 +--
- third_party/ungoogled/BUILD.gn                |  10 ++
- third_party/ungoogled/ungoogled_switches.cc   |  15 ++
- third_party/ungoogled/ungoogled_switches.h    |  17 +++
+ chrome/browser/BUILD.gn                            |   1 +
+ chrome/browser/about_flags.cc                      |   2 +
+ content/browser/BUILD.gn                           |   1 +
+ .../renderer_host/render_process_host_impl.cc      |   3 +
+ content/child/BUILD.gn                             |   1 +
+ content/child/runtime_features.cc                  |   6 +
+ .../Multiple-fingerprinting-mitigations.inc        |  12 ++
+ .../blink/public/platform/web_runtime_features.h   |   2 +
+ third_party/blink/renderer/core/dom/document.cc    |  19 +++
+ third_party/blink/renderer/core/dom/document.h     |   7 ++
+ .../core/html/canvas/canvas_async_blob_creator.cc  |   4 +
+ .../renderer/core/html/canvas/text_metrics.cc      |  18 +++
+ .../blink/renderer/core/html/canvas/text_metrics.h |   2 +
+ .../renderer/core/svg/svg_text_content_element.cc  |  30 ++++-
+ .../canvas/canvas2d/base_rendering_context_2d.cc   |  24 +++-
+ third_party/blink/renderer/platform/BUILD.gn       |   5 +-
+ .../platform/exported/web_runtime_features.cc      |   8 ++
+ .../platform/graphics/image_data_buffer.cc         |   8 ++
+ .../platform/graphics/static_bitmap_image.cc       | 134 +++++++++++++++++++++
+ .../platform/graphics/static_bitmap_image.h        |   2 +
+ .../platform/runtime_enabled_features.json5        |   6 +
+ third_party/skia/include/core/SkPixmap.h           |  16 +--
+ third_party/ungoogled/BUILD.gn                     |  10 ++
+ third_party/ungoogled/ungoogled_switches.cc        |  15 +++
+ third_party/ungoogled/ungoogled_switches.h         |  17 +++
  25 files changed, 337 insertions(+), 16 deletions(-)
- create mode 100755 cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
- create mode 100644 third_party/ungoogled/BUILD.gn
- create mode 100644 third_party/ungoogled/ungoogled_switches.cc
- create mode 100644 third_party/ungoogled/ungoogled_switches.h
 
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2639,6 +2639,7 @@ source_set("browser") {
+@@ -2787,6 +2787,7 @@ source_set("browser") {
+     "//services/device/public/cpp:device_features",
      "//services/device/public/cpp/bluetooth",
      "//services/device/public/cpp/geolocation",
-     "//services/device/public/cpp/usb",
 +    "//third_party/ungoogled:switches",
-     "//services/device/public/mojom",
-     "//services/device/public/mojom:usb",
-     "//services/media_session/public/mojom",
+     "//services/metrics",
+     "//services/metrics/public/cpp:metrics_cpp",
+     "//services/metrics/public/cpp:ukm_builders",
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -289,6 +289,8 @@
+@@ -284,6 +284,8 @@
  #include "ui/native_theme/features/native_theme_features.h"
  #include "url/url_features.h"
  
 +#include "third_party/ungoogled/ungoogled_switches.h"
 +
  #if BUILDFLAG(IS_ANDROID)
- #include "chrome/browser/flags/android/chrome_feature_list.h"
- #include "chrome/browser/notifications/chime/android/features.h"
+ #include "chrome/browser/enterprise/connectors/device_trust/device_trust_features.h"
+ #include "chrome/browser/finds/core/finds_features.h"
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
-@@ -335,6 +335,7 @@ source_set("browser") {
+@@ -350,6 +350,7 @@ source_set("browser") {
      "//third_party/re2",
      "//third_party/snappy",
      "//third_party/sqlite",
@@ -89,7 +85,7 @@ diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -222,6 +222,7 @@
+@@ -224,6 +224,7 @@
  #include "url/gurl.h"
  #include "url/origin.h"
  
@@ -97,7 +93,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
  #if BUILDFLAG(IS_ANDROID)
  #include "base/android/child_process_binding_types.h"
  #include "content/browser/font_unique_name_lookup/font_unique_name_lookup_service.h"
-@@ -3853,6 +3854,8 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -3925,6 +3926,8 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
        switches::kDisableBestEffortTasks,
        switches::kDisableBreakpad,
        switches::kDisableFileSystem,
@@ -109,7 +105,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
 diff --git a/content/child/BUILD.gn b/content/child/BUILD.gn
 --- a/content/child/BUILD.gn
 +++ b/content/child/BUILD.gn
-@@ -114,6 +114,7 @@ target(link_target_type, "child") {
+@@ -115,6 +115,7 @@ target(link_target_type, "child") {
      "//third_party/blink/public/common:buildflags",
      "//third_party/blink/public/strings",
      "//third_party/ced",
@@ -120,7 +116,7 @@ diff --git a/content/child/BUILD.gn b/content/child/BUILD.gn
 diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.cc
 --- a/content/child/runtime_features.cc
 +++ b/content/child/runtime_features.cc
-@@ -51,6 +51,8 @@
+@@ -50,6 +50,8 @@
  #include "ui/native_theme/features/native_theme_features.h"
  #include "ui/native_theme/native_theme.h"
  
@@ -129,7 +125,7 @@ diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.
  #if BUILDFLAG(IS_ANDROID)
  #include "base/android/android_info.h"
  #include "base/android/device_info.h"
-@@ -440,6 +442,10 @@ void SetRuntimeFeaturesFromCommandLine(const base::CommandLine& command_line) {
+@@ -408,6 +410,10 @@ void SetRuntimeFeaturesFromCommandLine(const base::CommandLine& command_line) {
  // as a last resort.
  void SetCustomizedRuntimeFeaturesFromCombinedArgs(
      const base::CommandLine& command_line) {
@@ -141,7 +137,7 @@ diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.
    // be covered by the other functions.
  
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc b/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
 @@ -0,0 +1,12 @@
@@ -160,7 +156,7 @@ new file mode 100755
 diff --git a/third_party/blink/public/platform/web_runtime_features.h b/third_party/blink/public/platform/web_runtime_features.h
 --- a/third_party/blink/public/platform/web_runtime_features.h
 +++ b/third_party/blink/public/platform/web_runtime_features.h
-@@ -65,6 +65,8 @@ class BLINK_PLATFORM_EXPORT WebRuntimeFeatures : public WebRuntimeFeaturesBase {
+@@ -69,6 +69,8 @@ class BLINK_PLATFORM_EXPORT WebRuntimeFeatures : public WebRuntimeFeaturesBase {
    static void UpdateStatusFromBaseFeatures();
  
    static void EnableOverlayScrollbars(bool);
@@ -180,7 +176,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
  #include "base/strings/stringprintf.h"
  #include "base/task/single_thread_task_runner.h"
  #include "base/time/time.h"
-@@ -1057,6 +1058,16 @@ Document::Document(const DocumentInit& initializer,
+@@ -1056,6 +1057,16 @@ Document::Document(const DocumentInit& initializer,
        data_(MakeGarbageCollected<DocumentData>(GetExecutionContext())) {
    TRACE_EVENT("blink", "Document::Document", perfetto::Flow::FromPointer(this));
    DCHECK(agent_);
@@ -197,7 +193,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
      script_runner_delayer_->Activate();
-@@ -2799,6 +2810,14 @@ void Document::UpdateStyleAndLayoutTreeForThisDocument() {
+@@ -2874,6 +2885,14 @@ void Document::UpdateStyleAndLayoutTreeForThisDocument() {
  #endif
  }
  
@@ -215,7 +211,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
 diff --git a/third_party/blink/renderer/core/dom/document.h b/third_party/blink/renderer/core/dom/document.h
 --- a/third_party/blink/renderer/core/dom/document.h
 +++ b/third_party/blink/renderer/core/dom/document.h
-@@ -598,6 +598,10 @@ class CORE_EXPORT Document : public ContainerNode,
+@@ -600,6 +600,10 @@ class CORE_EXPORT Document : public ContainerNode,
      has_xml_declaration_ = has_xml_declaration ? 1 : 0;
    }
  
@@ -226,7 +222,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.h b/third_party/blink/
    V8VisibilityState visibilityState() const;
    String visibilityStateAsString() const;
    bool IsPageVisible() const;
-@@ -2910,6 +2914,9 @@ class CORE_EXPORT Document : public ContainerNode,
+@@ -2948,6 +2952,9 @@ class CORE_EXPORT Document : public ContainerNode,
  
    base::ElapsedTimer start_time_;
  
@@ -247,7 +243,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creat
  #include "third_party/blink/renderer/platform/graphics/skia/skia_utils.h"
  #include "third_party/blink/renderer/platform/graphics/unaccelerated_static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
-@@ -206,6 +207,9 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+@@ -221,6 +222,9 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
                             std::min(info.height(), max_dimension));
          src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
        }
@@ -310,7 +306,7 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
 -    return NoopWillBeInvScaleScalar(
 +    value = NoopWillBeInvScaleScalar(
          query.SubStringLength(0, query.NumberOfCharacters()),
-         layout_object->StyleRef().EffectiveZoom());
+         layout_object->Style().EffectiveZoom());
    }
 -  return 0;
 +  return value *
@@ -329,7 +325,7 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
 -    return NoopWillBeInvScaleScalar(
 +    value = NoopWillBeInvScaleScalar(
          SvgTextQuery(*layout_object).SubStringLength(charnum, nchars),
-         layout_object->StyleRef().EffectiveZoom());
+         layout_object->Style().EffectiveZoom());
    }
 -  return 0;
 +  return value *
@@ -341,7 +337,7 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
  SVGPointTearOff* SVGTextContentElement::getStartPositionOfChar(
 @@ -171,6 +179,8 @@ SVGPointTearOff* SVGTextContentElement::getStartPositionOfChar(
          SvgTextQuery(*layout_object).StartPositionOfCharacter(charnum),
-         layout_object->StyleRef().EffectiveZoom());
+         layout_object->Style().EffectiveZoom());
    }
 +  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled())
 +    point.Scale(GetDocument().GetNoiseFactorX(), GetDocument().GetNoiseFactorY());
@@ -350,7 +346,7 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
  
 @@ -195,6 +205,8 @@ SVGPointTearOff* SVGTextContentElement::getEndPositionOfChar(
          SvgTextQuery(*layout_object).EndPositionOfCharacter(charnum),
-         layout_object->StyleRef().EffectiveZoom());
+         layout_object->Style().EffectiveZoom());
    }
 +  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled())
 +    point.Scale(GetDocument().GetNoiseFactorX(), GetDocument().GetNoiseFactorY());
@@ -359,7 +355,7 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
  
 @@ -219,6 +231,8 @@ SVGRectTearOff* SVGTextContentElement::getExtentOfChar(
          SvgTextQuery(*layout_object).ExtentOfCharacter(charnum),
-         layout_object->StyleRef().EffectiveZoom());
+         layout_object->Style().EffectiveZoom());
    }
 +  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled())
 +    rect.Scale(GetDocument().GetNoiseFactorX(), GetDocument().GetNoiseFactorY());
@@ -379,13 +375,13 @@ diff --git a/third_party/blink/renderer/core/svg/svg_text_content_element.cc b/t
 +                        GetDocument().GetNoiseFactorY());
 +    }
      const gfx::PointF query_point = NoopWillBeScalePoint(
-         local_point, layout_object->StyleRef().EffectiveZoom());
+         local_point, layout_object->Style().EffectiveZoom());
      return SvgTextQuery(*layout_object).CharacterNumberAtPosition(query_point);
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -106,6 +106,10 @@
- #include "ui/gfx/geometry/skia_conversions.h"
+@@ -131,6 +131,10 @@
+ #include "ui/gfx/geometry/transform.h"
  #include "ui/gfx/geometry/vector2d_f.h"
  
 +#include "third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.h"
@@ -395,7 +391,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
  // Including "base/time/time.h" triggers a bug in IWYU.
  // https://github.com/include-what-you-use/include-what-you-use/issues/1122
  // IWYU pragma: no_include "base/numerics/clamped_math.h"
-@@ -514,6 +518,10 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+@@ -935,6 +939,10 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
            snapshot->PaintImageForCurrentFrame().GetSkImageInfo().bounds();
        DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
      }
@@ -406,7 +402,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
    }
  
    return image_data;
-@@ -1189,9 +1197,23 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+@@ -1635,9 +1643,23 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
    TextDirection direction =
        ToTextDirection(state.GetDirection(), host, computed_style);
  
@@ -434,7 +430,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -1777,7 +1777,9 @@ component("platform") {
+@@ -1828,7 +1828,9 @@ component("platform") {
      "//third_party/blink/renderer:non_test_config",
    ]
  
@@ -444,8 +440,8 @@ diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/re
 +  ]
  
    allow_circular_includes_from = [
-     "//third_party/blink/renderer/platform/blob",
-@@ -1862,6 +1864,7 @@ component("platform") {
+     ":character_property_data",
+@@ -1916,6 +1918,7 @@ component("platform") {
      "//third_party/blink/public/strings",
      "//third_party/blink/renderer/platform/wtf",
      "//third_party/ced",
@@ -456,7 +452,7 @@ diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/re
 diff --git a/third_party/blink/renderer/platform/exported/web_runtime_features.cc b/third_party/blink/renderer/platform/exported/web_runtime_features.cc
 --- a/third_party/blink/renderer/platform/exported/web_runtime_features.cc
 +++ b/third_party/blink/renderer/platform/exported/web_runtime_features.cc
-@@ -68,6 +68,14 @@ void WebRuntimeFeatures::EnableDesktopAndroidScrollbars(bool enable) {
+@@ -96,6 +96,14 @@ void WebRuntimeFeatures::EnableDesktopAndroidScrollbars(bool enable) {
    ScrollbarThemeSettings::SetDesktopAndroidScrollbarsEnabled(enable);
  }
  
@@ -474,9 +470,9 @@ diff --git a/third_party/blink/renderer/platform/exported/web_runtime_features.c
 diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-@@ -34,7 +34,10 @@
- 
+@@ -35,7 +35,10 @@
  #include "base/compiler_specific.h"
+ #include "base/logging.h"
  #include "base/memory/ptr_util.h"
 +#include "base/rand_util.h"
 +#include "base/logging.h"
@@ -485,7 +481,7 @@ diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  #include "third_party/skia/include/core/SkImage.h"
-@@ -137,6 +140,11 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
+@@ -147,6 +150,11 @@ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
                                    const double& quality) const {
    DCHECK(is_valid_);
    Vector<unsigned char> result;
@@ -668,7 +664,7 @@ diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.h 
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -4365,6 +4365,12 @@
+@@ -4735,6 +4735,12 @@
        status: {"Mac": "test", "default": "stable"},
        base_feature: "none",
      },
@@ -785,4 +781,3 @@ new file mode 100644
 +}
 +
 +#endif  // THIRD_PARTY_UNGOOGLED_FINGERPRINTING_SWITCHES_H_
---

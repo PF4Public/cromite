@@ -11,7 +11,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1621,7 +1621,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+@@ -1652,7 +1652,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
        site_isolation::prefs::kWebTriggeredIsolatedOrigins);
    registry->RegisterDictionaryPref(
        prefs::kDevToolsBackgroundServicesExpirationDict);
@@ -32,4 +32,3 @@ diff --git a/content/browser/web_package/signed_exchange_utils.cc b/content/brow
  }
  
  bool IsSignedExchangeReportingForDistributorsEnabled() {
---

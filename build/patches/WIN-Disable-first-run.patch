@@ -9,7 +9,7 @@ Subject: WIN Disable first run
 diff --git a/chrome/browser/ui/startup/first_run_service.cc b/chrome/browser/ui/startup/first_run_service.cc
 --- a/chrome/browser/ui/startup/first_run_service.cc
 +++ b/chrome/browser/ui/startup/first_run_service.cc
-@@ -81,7 +81,7 @@ bool IsFirstRunMarkedFinishedInPrefs() {
+@@ -80,7 +80,7 @@ bool IsFirstRunMarkedFinishedInPrefs() {
  
  // static
  void FirstRunService::RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
@@ -18,4 +18,3 @@ diff --git a/chrome/browser/ui/startup/first_run_service.cc b/chrome/browser/ui/
  }
  
  FirstRunService::FirstRunService(Profile& profile,
---

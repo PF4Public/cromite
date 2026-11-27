@@ -18,4 +18,3 @@ diff --git a/build/config/compiler/pgo/pgo.gni b/build/config/compiler/pgo/pgo.g
 -       "Cannot have a debug build optimized with PGO")
 +# assert(!is_debug || chrome_pgo_phase == 0,
 +#        "Cannot have a debug build optimized with PGO")
---

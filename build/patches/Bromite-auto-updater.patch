@@ -8,688 +8,36 @@ Some parts authored by csagan5.
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../java/templates/BuildConfig.template       |   2 +
- build/config/android/rules.gni                |   3 +
- chrome/android/chrome_java_sources.gni        |   2 +
- .../java/res/xml/about_chrome_preferences.xml |   5 +
- .../about_settings/AboutChromeSettings.java   |  28 +-
- .../omaha/CromiteUpdateStatusProvider.java    |  42 +++
- .../chrome/browser/omaha/OmahaBase.java       |   7 +-
- .../browser/omaha/UpdateMenuItemHelper.java   |  89 +++++-
- .../inline/BromiteInlineUpdateController.java | 285 ++++++++++++++++++
- chrome/browser/BUILD.gn                       |   2 +
- chrome/browser/endpoint_fetcher/BUILD.gn      |  32 ++
- chrome/browser/endpoint_fetcher/DEPS          |   3 +
- chrome/browser/endpoint_fetcher/OWNERS        |   1 +
- .../endpoint_fetcher_android.cc               | 109 +++++++
- .../endpoint_fetcher/EndpointFetcher.java     |  63 ++++
- .../EndpointHeaderResponse.java               |  31 ++
- .../endpoint_fetcher/EndpointResponse.java    |  30 ++
- .../flags/android/chrome_feature_list.cc      |   1 +
- .../browser/flags/ChromeFeatureList.java      |   1 +
- .../access_code_cast_discovery_interface.cc   |   2 +-
- chrome/browser/omaha/android/BUILD.gn         |   3 +
- .../chrome/browser/omaha/OmahaPrefUtils.java  |  52 +++-
- .../chrome/browser/omaha/UpdateConfigs.java   |  27 +-
- .../browser/omaha/UpdateStatusProvider.java   | 168 +++++++----
- .../browser/omaha/VersionNumberGetter.java    |   4 +-
- .../omaha/inline/InlineUpdateController.java  |  57 ++++
- .../safety_hub/SafetyHubFetchService.java     |   5 -
- .../browser/save_to_drive/drive_uploader.cc   |   2 +-
- .../strings/android_chrome_strings.grd        |  23 +-
- .../ui/lens/lens_overlay_query_controller.cc  |   2 +-
- components/commerce/core/account_checker.cc   |   2 +-
- .../subscriptions_server_proxy.cc             |   2 +-
- .../internal/composebox_query_controller.cc   |   2 +-
- .../data_sharing_network_loader_impl.cc       |   2 +-
- .../internal/preview_server_proxy.cc          |   2 +-
- .../endpoint_fetcher/endpoint_fetcher.cc      | 127 ++++++--
- .../endpoint_fetcher/endpoint_fetcher.h       |  28 +-
- components/manta/base_provider.cc             |   4 +-
- .../notebooks_network_service_impl.cc         |   2 +-
- .../Bromite-auto-updater.inc                  |   3 +
- .../Bromite-auto-updater.inc                  |   1 +
- 41 files changed, 1151 insertions(+), 105 deletions(-)
- create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java
- create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java
- create mode 100644 chrome/browser/endpoint_fetcher/BUILD.gn
- create mode 100644 chrome/browser/endpoint_fetcher/DEPS
- create mode 100644 chrome/browser/endpoint_fetcher/OWNERS
- create mode 100644 chrome/browser/endpoint_fetcher/endpoint_fetcher_android.cc
- create mode 100644 chrome/browser/endpoint_fetcher/java/src/org/chromium/chrome/browser/endpoint_fetcher/EndpointFetcher.java
- create mode 100644 chrome/browser/endpoint_fetcher/java/src/org/chromium/chrome/browser/endpoint_fetcher/EndpointHeaderResponse.java
- create mode 100644 chrome/browser/endpoint_fetcher/java/src/org/chromium/chrome/browser/endpoint_fetcher/EndpointResponse.java
- create mode 100644 chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InlineUpdateController.java
- create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Bromite-auto-updater.inc
- create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Bromite-auto-updater.inc
+ chrome/browser/BUILD.gn                            |   2 +
+ chrome/browser/endpoint_fetcher/BUILD.gn           |  32 ++++++
+ chrome/browser/endpoint_fetcher/DEPS               |   3 +
+ chrome/browser/endpoint_fetcher/OWNERS             |   1 +
+ .../endpoint_fetcher/endpoint_fetcher_android.cc   | 109 ++++++++++++++++++
+ .../browser/endpoint_fetcher/EndpointFetcher.java  |  63 ++++++++++
+ .../endpoint_fetcher/EndpointHeaderResponse.java   |  31 +++++
+ .../browser/endpoint_fetcher/EndpointResponse.java |  30 +++++
+ .../api/glic_private/glic_private_api.cc           |   2 +-
+ .../access_code_cast_discovery_interface.cc        |   2 +-
+ chrome/browser/save_to_drive/drive_uploader.cc     |   2 +-
+ .../ui/lens/lens_overlay_query_controller.cc       |   2 +-
+ .../upstream_message_client.cc                     |   3 +-
+ components/commerce/core/account_checker.cc        |   2 +-
+ .../subscriptions/subscriptions_server_proxy.cc    |   2 +-
+ .../internal/composebox_query_controller.cc        |   2 +-
+ .../internal/data_sharing_network_loader_impl.cc   |   2 +-
+ .../data_sharing/internal/preview_server_proxy.cc  |   2 +-
+ components/endpoint_fetcher/endpoint_fetcher.cc    | 127 +++++++++++++++++----
+ components/endpoint_fetcher/endpoint_fetcher.h     |  28 ++++-
+ components/manta/base_provider.cc                  |   4 +-
+ .../internal/notebooks_network_service_impl.cc     |   2 +-
+ .../site_token_provider/site_token_provider.cc     |   3 +-
+ components/skills/internal/skills_fetcher.cc       |   2 +-
+ 24 files changed, 417 insertions(+), 41 deletions(-)
 
-diff --git a/build/android/java/templates/BuildConfig.template b/build/android/java/templates/BuildConfig.template
---- a/build/android/java/templates/BuildConfig.template
-+++ b/build/android/java/templates/BuildConfig.template
-@@ -83,6 +83,8 @@ public class BuildConfig {
-     public static boolean CRONET_FOR_AOSP_BUILD;
- #endif
- 
-+    public static String BUILD_TARGET_CPU = QUOTE(_BUILD_TARGET_CPU);
-+
- #if defined(_WRITE_CLANG_PROFILING_DATA)
-     public static boolean WRITE_CLANG_PROFILING_DATA = true;
- #else
-diff --git a/build/config/android/rules.gni b/build/config/android/rules.gni
---- a/build/config/android/rules.gni
-+++ b/build/config/android/rules.gni
-@@ -1990,6 +1990,9 @@ if (!is_robolectric && enable_java_templates) {
-       sources = [ "//build/android/java/templates/BuildConfig.template" ]
-       defines = []
- 
-+      # add arch to org.chromium.build.BuildConfig
-+      defines += [ "_BUILD_TARGET_CPU=${target_cpu}" ]
-+
-       if ((defined(invoker.assertions_implicitly_enabled) &&
-            invoker.assertions_implicitly_enabled) || enable_java_asserts) {
-         defines += [ "_ENABLE_ASSERTS" ]
-diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
---- a/chrome/android/chrome_java_sources.gni
-+++ b/chrome/android/chrome_java_sources.gni
-@@ -941,6 +941,8 @@ chrome_java_sources = [
-   "java/src/org/chromium/chrome/browser/omaha/OmahaBase.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaDelegate.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaDelegateBase.java",
-+  "java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java",
-+  "java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaService.java",
-   "java/src/org/chromium/chrome/browser/omaha/RequestData.java",
-   "java/src/org/chromium/chrome/browser/omaha/RequestGenerator.java",
-diff --git a/chrome/android/java/res/xml/about_chrome_preferences.xml b/chrome/android/java/res/xml/about_chrome_preferences.xml
---- a/chrome/android/java/res/xml/about_chrome_preferences.xml
-+++ b/chrome/android/java/res/xml/about_chrome_preferences.xml
-@@ -9,6 +9,11 @@ found in the LICENSE file.
-     <org.chromium.chrome.browser.about_settings.LongClickCopySummaryPreference
-         android:key="application_version"
-         android:title="@string/application_version_title" />
-+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-+        android:key="allow_inline_update"
-+        android:title="@string/allow_inline_update_title"
-+        android:summary="@string/allow_inline_update_summary"
-+        android:defaultValue="false" />
-     <org.chromium.chrome.browser.about_settings.AboutChromePreferenceOSVersion
-         android:key="os_version"
-         android:title="@string/os_version_title" />
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
-@@ -32,10 +32,15 @@ import org.chromium.ui.widget.Toast;
- 
- import java.util.Calendar;
- 
-+import android.content.SharedPreferences;
-+import org.chromium.chrome.browser.omaha.OmahaPrefUtils;
-+import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
-+
- /** Settings fragment that displays information about Chrome. */
- @NullMarked
- public class AboutChromeSettings extends ChromeBaseSettingsFragment
--        implements EmbeddableSettingsPage, Preference.OnPreferenceClickListener {
-+        implements EmbeddableSettingsPage, Preference.OnPreferenceClickListener,
-+                   Preference.OnPreferenceChangeListener {
-     static {
-         CalendarFactory.warmUp();
-     }
-@@ -43,6 +48,7 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
-     private static final int TAPS_FOR_DEVELOPER_SETTINGS = 7;
- 
-     private static final String PREF_APPLICATION_VERSION = "application_version";
-+    private static final String PREF_ALLOW_INLINE_UPDATE = "allow_inline_update"; // switch preference
-     private static final String PREF_OS_VERSION = "os_version";
-     private static final String PREF_LEGAL_INFORMATION = "legal_information";
- 
-@@ -82,6 +88,13 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
-         calendar.setTimeInMillis(System.currentTimeMillis());
-         int currentYear = calendar.get(Calendar.YEAR);
-         p.setSummary(getString(R.string.legal_information_summary, currentYear));
-+
-+        ChromeSwitchPreference allowInlineUpdate =
-+                (ChromeSwitchPreference) findPreference(PREF_ALLOW_INLINE_UPDATE);
-+        allowInlineUpdate.setChecked(
-+            OmahaPrefUtils.getSharedPreferences()
-+                          .getBoolean(OmahaPrefUtils.PREF_ALLOW_INLINE_UPDATE, false));
-+        allowInlineUpdate.setOnPreferenceChangeListener(this);
-     }
- 
-     @Override
-@@ -152,6 +165,19 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
-         return true;
-     }
- 
-+    @Override
-+    public boolean onPreferenceChange(Preference preference, Object newValue) {
-+        String key = preference.getKey();
-+        if (PREF_ALLOW_INLINE_UPDATE.equals(key)) {
-+            SharedPreferences.Editor sharedPreferenceEditor = OmahaPrefUtils.getSharedPreferences().edit();
-+            sharedPreferenceEditor.putBoolean(OmahaPrefUtils.PREF_ALLOW_INLINE_UPDATE, (boolean) newValue);
-+            sharedPreferenceEditor.apply();
-+
-+            OmahaPrefUtils.resetUpdatePrefs();
-+        }
-+        return true;
-+    }
-+
-     @Override
-     public @SettingsFragment.AnimationType int getAnimationType() {
-         return SettingsFragment.AnimationType.PROPERTY;
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java
-@@ -0,0 +1,42 @@
-+package org.chromium.chrome.browser.omaha;
-+
-+import android.app.Activity;
-+
-+import org.chromium.base.ActivityState;
-+import org.chromium.base.ApplicationStatus;
-+
-+import org.chromium.chrome.browser.app.ChromeActivity;
-+
-+import org.chromium.chrome.browser.omaha.UpdateStatusProvider;
-+import org.chromium.chrome.browser.omaha.inline.BromiteInlineUpdateController;
-+
-+public class CromiteUpdateStatusProvider extends UpdateStatusProvider {
-+    private static final class LazyHolder {
-+        private static final UpdateStatusProvider INSTANCE = new CromiteUpdateStatusProvider();
-+    }
-+
-+    private CromiteUpdateStatusProvider() {
-+        super(new BromiteInlineUpdateController());
-+    }
-+
-+    /** @return Returns a singleton of {@link UpdateStatusProvider}. */
-+    public static UpdateStatusProvider getInstance() {
-+        return LazyHolder.INSTANCE;
-+    }
-+
-+    // ApplicationStateListener implementation.
-+    @Override
-+    public void onActivityStateChange(Activity changedActivity, @ActivityState int newState) {
-+        boolean hasActiveActivity = false;
-+
-+        for (Activity activity : ApplicationStatus.getRunningActivities()) {
-+            if (activity == null || !(activity instanceof ChromeActivity)) continue;
-+
-+            hasActiveActivity |=
-+                    ApplicationStatus.getStateForActivity(activity) == ActivityState.RESUMED;
-+            if (hasActiveActivity) break;
-+        }
-+
-+        mInlineController.setEnabled(hasActiveActivity);
-+    }
-+}
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
-@@ -149,7 +149,8 @@ public class OmahaBase {
-     }
- 
-     static boolean isDisabled() {
--        return sDisabledForTesting;
-+        // do not enable version control via Omaha Update Server
-+        return true;
-     }
- 
-     /**
-@@ -593,6 +594,10 @@ public class OmahaBase {
-     /** Sends the request to the server and returns the response. */
-     static String sendRequestToServer(HttpURLConnection urlConnection, String request)
-             throws RequestFailureException {
-+        if ((true)) {
-+            throw new RequestFailureException("Requests to Omaha server are forbidden.",
-+                        RequestFailureException.ERROR_CONNECTIVITY);
-+        }
-         try {
-             OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
-             OutputStreamWriter writer = new OutputStreamWriter(out);
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
-@@ -9,6 +9,7 @@ import android.content.ActivityNotFoundException;
- import android.content.res.Resources;
- import android.text.TextUtils;
- import android.view.Choreographer;
-+import androidx.annotation.StringRes;
- 
- import org.chromium.base.ApkInfo;
- import org.chromium.base.Callback;
-@@ -23,6 +24,7 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.R;
- import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateState;
- import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateStatus;
-+import org.chromium.chrome.browser.omaha.CromiteUpdateStatusProvider;
- import org.chromium.chrome.browser.preferences.Pref;
- import org.chromium.chrome.browser.profiles.Profile;
- import org.chromium.chrome.browser.profiles.ProfileKeyedMap;
-@@ -115,7 +117,7 @@ public class UpdateMenuItemHelper {
-             return;
-         }
- 
--        UpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
-+        CromiteUpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
-     }
- 
-     /** Unregisters {@code observer} from menu state changes. */
-@@ -140,14 +142,27 @@ public class UpdateMenuItemHelper {
-                 if (TextUtils.isEmpty(mStatus.updateUrl)) return;
- 
-                 try {
--                    UpdateStatusProvider.getInstance()
-+                    CromiteUpdateStatusProvider.getInstance()
-                             .startIntentUpdate(activity, /* newTask= */ false);
-                 } catch (ActivityNotFoundException e) {
-                     Log.e(TAG, "Failed to launch Activity for: %s", mStatus.updateUrl);
-                 }
-                 break;
-+            case UpdateState.VULNERABLE_VERSION:
-+            // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_AVAILABLE:
-+                CromiteUpdateStatusProvider.getInstance().startInlineUpdate(activity);
-+                break;
-+            case UpdateState.INLINE_UPDATE_READY:
-+                CromiteUpdateStatusProvider.getInstance().finishInlineUpdate();
-+                break;
-+            case UpdateState.INLINE_UPDATE_FAILED:
-+                CromiteUpdateStatusProvider.getInstance().retryInlineUpdate(activity);
-+                break;
-             case UpdateState.UNSUPPORTED_OS_VERSION:
-                 // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_DOWNLOADING:
-+            // Intentional fall through.
-             default:
-                 return;
-         }
-@@ -183,7 +198,7 @@ public class UpdateMenuItemHelper {
-         if (mStatus == null) return;
-         if (mStatus.updateState != UpdateState.UNSUPPORTED_OS_VERSION) return;
- 
--        UpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
-+        CromiteUpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
-     }
- 
-     private void handleStateChanged() {
-@@ -196,7 +211,7 @@ public class UpdateMenuItemHelper {
- 
-         mMenuUiState = new MenuUiState();
-         switch (mStatus.updateState) {
--            case UpdateState.UPDATE_AVAILABLE:
-+            case UpdateState.UPDATE_AVAILABLE: // this is not used in Bromite
-                 // The badge is hidden if the update menu item has been clicked until there is an
-                 // even newer version of Chrome available.
-                 showBadge |=
-@@ -254,6 +269,72 @@ public class UpdateMenuItemHelper {
-                 mMenuUiState.itemState.icon = R.drawable.ic_error_24dp_filled;
-                 mMenuUiState.itemState.enabled = false;
-                 break;
-+            case UpdateState.VULNERABLE_VERSION:
-+            // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_AVAILABLE:
-+                // The badge is hidden if the update menu item has been clicked until there is an
-+                // even newer version of Chrome available.
-+                @StringRes int defaultUpdateSummary = R.string.menu_update_summary_default;
-+                if (mStatus.updateState == UpdateState.VULNERABLE_VERSION) {
-+                    // always show badge in case of vulnerable version
-+                    showBadge = true;
-+                    mMenuUiState.buttonState = new MenuButtonState();
-+                    mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
-+                    mMenuUiState.buttonState.darkBadgeIcon =
-+                            R.drawable.ic_error_grey800_24dp_filled;
-+                    mMenuUiState.buttonState.lightBadgeIcon = R.drawable.ic_error_white_24dp_filled;
-+                    mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.ic_error_24dp_filled;
-+                    defaultUpdateSummary = R.string.menu_update_summary_vulnerable;
-+                } else {
-+                    showBadge |= !TextUtils.equals(
-+                        getPrefService().getString(
-+                                Pref.LATEST_VERSION_WHEN_CLICKED_UPDATE_MENU_ITEM),
-+                        mStatus.latestUnsupportedVersion);
-+                    if (showBadge) {
-+                        mMenuUiState.buttonState = new MenuButtonState();
-+                        mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
-+                        mMenuUiState.buttonState.darkBadgeIcon = R.drawable.badge_update_dark;
-+                        mMenuUiState.buttonState.lightBadgeIcon = R.drawable.badge_update_light;
-+                        mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.badge_update;
-+                    }
-+                }
-+
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_update;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary = UpdateConfigs.getCustomSummary();
-+                if (TextUtils.isEmpty(mMenuUiState.itemState.summary)) {
-+                    mMenuUiState.itemState.summary =
-+                            resources.getString(defaultUpdateSummary);
-+                }
-+                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-+            case UpdateState.INLINE_UPDATE_DOWNLOADING:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_downloading;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_secondary_dark;
-+                break;
-+            case UpdateState.INLINE_UPDATE_READY:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_ready;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary =
-+                        resources.getString(R.string.menu_inline_update_ready_summary);
-+                mMenuUiState.itemState.icon = R.drawable.chrome_logo_blue;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-+            case UpdateState.INLINE_UPDATE_FAILED:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_failed;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary = resources.getString(R.string.try_again);
-+                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-             case UpdateState.NONE:
-                 // Intentional fall through.
-             default:
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java
-@@ -0,0 +1,285 @@
-+// Copyright 2021 The Ungoogled Chromium Authors. All rights reserved.
-+//
-+// This file is part of Ungoogled Chromium Android.
-+//
-+// Ungoogled Chromium Android is free software: you can redistribute it
-+// and/or modify it under the terms of the GNU General Public License as
-+// published by the Free Software Foundation, either version 3 of the
-+// License, or any later version.
-+//
-+// Ungoogled Chromium Android is distributed in the hope that it will be
-+// useful, but WITHOUT ANY WARRANTY; without even the implied warranty
-+// of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+// GNU General Public License for more details.
-+//
-+// You should have received a copy of the GNU General Public License
-+// along with Ungoogled Chromium Android.  If not,
-+// see <https://www.gnu.org/licenses/>.
-+
-+package org.chromium.chrome.browser.omaha.inline;
-+
-+import static org.chromium.chrome.browser.omaha.UpdateConfigs.getUpdateNotificationInterval;
-+
-+import android.app.Activity;
-+import android.content.SharedPreferences;
-+import android.os.Build;
-+import android.text.format.DateUtils;
-+import org.chromium.build.BuildConfig;
-+
-+import androidx.annotation.Nullable;
-+
-+import org.chromium.base.Callback;
-+import org.chromium.base.Log;
-+import org.chromium.base.task.AsyncTask;
-+import org.chromium.base.task.PostTask;
-+import org.chromium.base.task.TaskTraits;
-+import org.chromium.chrome.browser.app.ChromeActivity;
-+import org.chromium.chrome.browser.omaha.OmahaBase;
-+import org.chromium.chrome.browser.omaha.OmahaPrefUtils;
-+import org.chromium.chrome.browser.omaha.UpdateConfigs;
-+import org.chromium.chrome.browser.omaha.UpdateStatusProvider;
-+import org.chromium.chrome.browser.omaha.VersionNumber;
-+import org.chromium.chrome.browser.profiles.Profile;
-+import org.chromium.chrome.browser.profiles.ProfileManager;
-+import org.chromium.chrome.browser.tab.TabLaunchType;
-+import org.chromium.chrome.browser.tabmodel.TabCreator;
-+import org.chromium.content_public.browser.LoadUrlParams;
-+import org.chromium.ui.base.PageTransition;
-+import org.chromium.net.NetworkTrafficAnnotationTag;
-+
-+import java.io.BufferedReader;
-+import java.io.IOException;
-+import java.io.InputStreamReader;
-+import java.io.InputStream;
-+import java.net.MalformedURLException;
-+import java.net.URL;
-+import java.net.HttpURLConnection;
-+import java.util.regex.Pattern;
-+
-+import org.chromium.chrome.browser.endpoint_fetcher.EndpointFetcher;
-+import org.chromium.chrome.browser.endpoint_fetcher.EndpointResponse;
-+
-+public class BromiteInlineUpdateController implements InlineUpdateController {
-+
-+    private static final String TAG = "BromiteInlineUpdateController";
-+    private final String REDIRECT_URL_PREFIX = "https://github.com/bromite/bromite/releases/download/";
-+    private static final String UPDATE_VERSION_URL = "https://github.com/bromite/bromite/releases/latest/download/";
-+    private final String UPSTREAM_VERSION_URL = "https://www.bromite.org/upstream.txt";
-+    public static final String VULNERABLE_VERSION_DOC_URL = "https://www.bromite.org/vulnerable-version";
-+
-+    @Override
-+    public String getDownloadUrl() {
-+        return UPDATE_VERSION_URL + BuildConfig.BUILD_TARGET_CPU + "_ChromePublic.apk";
-+    }
-+
-+    @Override
-+    public String getVulnerableVersionDocUrl() {
-+        return VULNERABLE_VERSION_DOC_URL;
-+    }
-+
-+    private static final NetworkTrafficAnnotationTag TRAFFIC_ANNOTATION =
-+            NetworkTrafficAnnotationTag.createComplete("bromite_inline_update_controller",
-+                    "semantics {"
-+                        + "  sender: 'Bromite Inline Update (Android)'"
-+                        + "  description:"
-+                        + "      'Check for update'"
-+                        + "  trigger: 'This request is made once, on first run'"
-+                        + "  data: 'None.'"
-+                        + "  destination: OTHER"
-+                        + "  internal {"
-+                        + "    contacts {"
-+                        + "      email: 'uazo@users.noreply.github.com'"
-+                        + "    }"
-+                        + "    contacts {"
-+                        + "      email: 'uazo@users.noreply.github.com'"
-+                        + "    }"
-+                        + "  }"
-+                        + "  user_data {"
-+                        + "    type: NONE"
-+                        + "  }"
-+                        + "  last_reviewed: '2023-01-01'"
-+                        + "}"
-+                        + "policy {"
-+                        + "  cookies_allowed: NO"
-+                        + "  setting: 'Can be disabled in Settings.'"
-+                        + "  policy_exception_justification: 'Not implemented.'"
-+                        + "}");
-+
-+    private boolean mEnabled = true;
-+    private Runnable mCallback;
-+    private @Nullable @UpdateStatusProvider.UpdateState Integer mUpdateState =
-+                                                    UpdateStatusProvider.UpdateState.NONE;
-+    private String mUpdateUrl = "";
-+
-+    public BromiteInlineUpdateController() {}
-+
-+    @Override
-+    public void setCallback(Runnable callback) {
-+        mCallback = callback;
-+    }
-+
-+    @Override
-+    public void setEnabled(boolean enabled) {
-+        if (mEnabled == enabled) return;
-+
-+        mEnabled = enabled;
-+        // check for an update when state changes
-+        if (mEnabled) pullCurrentState();
-+    }
-+
-+    @Override
-+    public @Nullable @UpdateStatusProvider.UpdateState Integer getStatus() {
-+        if (mEnabled) pullCurrentState();
-+        return mUpdateState;
-+    }
-+
-+    @Override
-+    public String getUpdateUrl() {
-+        // relies on a prior call to getStatus() to have state and URL correctly pulled
-+        return mUpdateUrl;
-+    }
-+
-+    @Override
-+    public void startUpdate(Activity activity) {
-+        assert ChromeActivity.class.isInstance(activity);
-+        ChromeActivity thisActivity = (ChromeActivity) activity;
-+        // Always open in new incognito tab
-+        TabCreator tabCreator = thisActivity.getTabCreator(true);
-+        tabCreator.createNewTab(new LoadUrlParams(mUpdateUrl, PageTransition.AUTO_BOOKMARK),
-+                TabLaunchType.FROM_LINK, thisActivity.getActivityTab());
-+    }
-+
-+    @Override
-+    public void completeUpdate() {
-+    }
-+
-+    private void pullCurrentState() {
-+        if (OmahaPrefUtils.getSharedPreferences()
-+                .getBoolean(OmahaPrefUtils.PREF_ALLOW_INLINE_UPDATE, false) == false) {
-+            Log.i(TAG, "BromiteUpdater: disabled by user");
-+            return;
-+        }
-+
-+        // do not pull state if there is already a state set
-+        if (mUpdateState != UpdateStatusProvider.UpdateState.NONE)
-+            return;
-+
-+        if (shallUpdate() == false)
-+            return;
-+
-+        switch (mUpdateState) {
-+            case UpdateStatusProvider.UpdateState.INLINE_UPDATE_AVAILABLE:
-+                break;
-+            case UpdateStatusProvider.UpdateState.NONE:
-+                OmahaPrefUtils.resetUpdatePrefs();
-+                checkLatestVersion((latestVersion) -> {
-+                    if (latestVersion == null) return;
-+
-+                    if (OmahaPrefUtils.isNewVersionAvailableByVersion(latestVersion)) {
-+                        postStatus(UpdateStatusProvider.UpdateState.INLINE_UPDATE_AVAILABLE, getDownloadUrl());
-+                    } else {
-+                        checkLatestUpstreamVersion((latestUpstreamVersion) -> {
-+                           if (latestUpstreamVersion == null) return;
-+                           if (OmahaPrefUtils.isNewVersionAvailableByVersion(latestUpstreamVersion)) {
-+                               postStatus(UpdateStatusProvider.UpdateState.VULNERABLE_VERSION, VULNERABLE_VERSION_DOC_URL);
-+                           }
-+                        });
-+                    }
-+                });
-+                break;
-+            case UpdateStatusProvider.UpdateState.INLINE_UPDATE_READY:
-+                // Intentional fall through.
-+            case UpdateStatusProvider.UpdateState.INLINE_UPDATE_FAILED:
-+                // Intentional fall through.
-+            case UpdateStatusProvider.UpdateState.INLINE_UPDATE_DOWNLOADING:
-+                // Intentional fall through.
-+            case UpdateStatusProvider.UpdateState.UNSUPPORTED_OS_VERSION:
-+                // Intentional fall through.
-+            case UpdateStatusProvider.UpdateState.VULNERABLE_VERSION:
-+                // Intentional fall through.
-+            default:
-+                return;
-+        }
-+    }
-+
-+    private boolean shallUpdate() {
-+        long currentTime = System.currentTimeMillis();
-+        SharedPreferences preferences = OmahaPrefUtils.getSharedPreferences();
-+        long lastPushedTimeStamp = preferences.getLong(OmahaPrefUtils.PREF_TIMESTAMP_OF_REQUEST, 0);
-+        return currentTime - lastPushedTimeStamp >= getUpdateNotificationInterval();
-+    }
-+
-+    private void checkLatestVersion(final Callback<VersionNumber> callback) {
-+        assert UPDATE_VERSION_URL != null;
-+
-+        String urlToCheck = getDownloadUrl();
-+        Log.i(TAG, "BromiteUpdater: fetching with HEAD '%s'", urlToCheck);
-+
-+        EndpointFetcher.nativeHeadWithNoAuth(
-+                (endpointResponse) -> {
-+                    boolean versionFound = false;
-+                    String redirectURL = endpointResponse.getRedirectUrl();
-+                    if (redirectURL != null) {
-+                        Log.i(TAG, "BromiteUpdater: obtained response '%s' and redirect URL '%s'", endpointResponse.getResponseString(), redirectURL);
-+                        if (redirectURL.indexOf(REDIRECT_URL_PREFIX) == 0) {
-+                            redirectURL = redirectURL.substring(REDIRECT_URL_PREFIX.length());
-+                            String[] parts = redirectURL.split(Pattern.quote("/"));
-+                            if (parts.length > 0) {
-+                                VersionNumber version = VersionNumber.fromString(parts[0]);
-+                                if (version != null) {
-+                                    versionFound = true;
-+                                    if (UPSTREAM_VERSION_URL.equals(""))
-+                                        OmahaPrefUtils.updateLastPushedTimeStamp(System.currentTimeMillis());
-+                                    OmahaPrefUtils.setLatestModifiedVersion(parts[0]);
-+                                    callback.onResult(version);
-+                                    return;
-+                                }
-+                            }
-+                        }
-+                    }
-+                    if (!versionFound) {
-+                        // retry after 1 hour
-+                        OmahaPrefUtils.updateLastPushedTimeStamp(
-+                            System.currentTimeMillis() - getUpdateNotificationInterval() -
-+                            DateUtils.HOUR_IN_MILLIS);
-+                        Log.e(TAG, "BromiteUpdater: failed, will retry in 1 hour");
-+                    }
-+
-+                    callback.onResult(null);
-+                },
-+                ProfileManager.getLastUsedRegularProfile(),
-+                urlToCheck, /*timeout*/5000, /*follow_redirect*/true, TRAFFIC_ANNOTATION);
-+    }
-+
-+    private void checkLatestUpstreamVersion(final Callback<VersionNumber> callback) {
-+        Log.i(TAG, "BromiteUpdater: fetching with GET '%s'", UPSTREAM_VERSION_URL);
-+
-+        EndpointFetcher.nativeFetchWithNoAuth(
-+                (endpointResponse) -> {
-+                    String response = endpointResponse.getResponseString().trim();
-+                    Log.i(TAG, "BromiteUpdater: obtained upstream version update response '%s'", response);
-+                    VersionNumber version = VersionNumber.fromString(response);
-+                    if (version != null) {
-+                        OmahaPrefUtils.updateLastPushedTimeStamp(System.currentTimeMillis());
-+                        OmahaPrefUtils.setLatestUpstreamVersion(response);
-+                        callback.onResult(version);
-+                        return;
-+                    }
-+                    // retry after 1 hour
-+                    OmahaPrefUtils.updateLastPushedTimeStamp(
-+                        System.currentTimeMillis() - getUpdateNotificationInterval() -
-+                        DateUtils.HOUR_IN_MILLIS);
-+                    Log.e(TAG, "BromiteUpdater: failed to fetch upstream version, will retry in 1 hour");
-+
-+                    callback.onResult(null);
-+                },
-+                ProfileManager.getLastUsedRegularProfile(),
-+                UPSTREAM_VERSION_URL, /*timeout*/5000, /*follow_redirect*/false, TRAFFIC_ANNOTATION);
-+    }
-+
-+    private void postStatus(@UpdateStatusProvider.UpdateState int status, String updateUrl) {
-+        mUpdateState = status;
-+        mUpdateUrl = updateUrl;
-+        PostTask.postTask(TaskTraits.UI_DEFAULT, mCallback);
-+    }
-+}
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1645,6 +1645,7 @@ source_set("core") {
+@@ -1477,6 +1477,7 @@ source_set("core") {
        "commerce/android/price_tracking_utils_android.cc",
        "commerce/android/shopping_service_factory_android.cc",
        "composeplate/android/composeplate_utils.cc",
@@ -697,14 +45,14 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
        "icon_loader_android.cc",
        "incognito/android/incognito_utils_android.cc",
        "memory_details_android.cc",
-@@ -1663,6 +1664,7 @@ source_set("core") {
+@@ -1495,6 +1496,7 @@ source_set("core") {
        "//chrome/browser/commerce",
        "//chrome/browser/commerce/android:shopping_service_jni",
        "//chrome/browser/composeplate/android:jni_headers",
 +      "//chrome/browser/endpoint_fetcher:jni_headers",
        "//chrome/browser/dev_ui",
-       "//chrome/browser/facilitated_payments",
        "//chrome/browser/feed",
+       "//chrome/browser/finds/core",
 diff --git a/chrome/browser/endpoint_fetcher/BUILD.gn b/chrome/browser/endpoint_fetcher/BUILD.gn
 new file mode 100644
 --- /dev/null
@@ -1009,28 +357,18 @@ new file mode 100644
 +        return new EndpointResponse(response);
 +    }
 +}
-diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
---- a/chrome/browser/flags/android/chrome_feature_list.cc
-+++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -404,6 +404,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
-     &kInlinePdfV2,
-     &kInlinePdfV2Download,
-     &kInlinePdfV2Incognito,
-+    &kInlineUpdateFlow,
-     &kKeyboardEscBackNavigation,
-     &kLaunchCauseScreenOffFix,
-     &kLensOnQuickActionSearchWidget,
-diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
---- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-+++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -602,6 +602,7 @@ public abstract class ChromeFeatureList {
-     public static final String INLINE_PDF_V2 = "InlinePdfV2";
-     public static final String INLINE_PDF_V2_DOWNLOAD = "InlinePdfV2Download";
-     public static final String INLINE_PDF_V2_INCOGNITO = "InlinePdfV2Incognito";
-+    public static final String INLINE_UPDATE_FLOW = "InlineUpdateFlow";
-     public static final String IN_APP_WINDOW_MANAGER_DEPRECATION = "InAppWindowManagerDeprecation";
-     public static final String KEYBOARD_ESC_BACK_NAVIGATION = "KeyboardEscBackNavigation";
-     public static final String LAUNCH_CAUSE_SCREEN_OFF_FIX = "LaunchCauseScreenOffFix";
+diff --git a/chrome/browser/extensions/api/glic_private/glic_private_api.cc b/chrome/browser/extensions/api/glic_private/glic_private_api.cc
+--- a/chrome/browser/extensions/api/glic_private/glic_private_api.cc
++++ b/chrome/browser/extensions/api/glic_private/glic_private_api.cc
+@@ -337,7 +337,7 @@ void GetPromptFromId(Profile& profile,
+           .SetContentType("application/json")
+           .SetConsentLevel(signin::ConsentLevel::kSignin)
+           .SetPostData(post_data)
+-          .Build());
++          .Build(), traffic_annotation);
+ 
+   auto* fetcher_ptr = fetcher.get();
+   fetcher_ptr->Fetch(base::BindOnce(&OnEndpointFetcherResponse,
 diff --git a/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc b/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
 --- a/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
 +++ b/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
@@ -1043,573 +381,6 @@ diff --git a/chrome/browser/media/router/discovery/access_code/access_code_cast_
  }
  
  void AccessCodeCastDiscoveryInterface::ValidateDiscoveryAccessCode(
-diff --git a/chrome/browser/omaha/android/BUILD.gn b/chrome/browser/omaha/android/BUILD.gn
---- a/chrome/browser/omaha/android/BUILD.gn
-+++ b/chrome/browser/omaha/android/BUILD.gn
-@@ -19,6 +19,9 @@ android_library("java") {
-     "java/src/org/chromium/chrome/browser/omaha/metrics/TrackingProvider.java",
-     "java/src/org/chromium/chrome/browser/omaha/metrics/UpdateSuccessMetrics.java",
-   ]
-+  sources += [
-+    "java/src/org/chromium/chrome/browser/omaha/inline/InlineUpdateController.java",
-+  ]
-   deps = [
-     ":update_proto_java",
-     "//base:base_java",
-diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
---- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
-+++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
-@@ -7,8 +7,10 @@ package org.chromium.chrome.browser.omaha;
- import android.content.Context;
- import android.content.SharedPreferences;
- 
-+import org.chromium.base.Log;
- import org.chromium.base.ContextUtils;
- import org.chromium.build.annotations.NullMarked;
-+import org.chromium.base.version_info.VersionInfo;
- 
- @NullMarked
- public class OmahaPrefUtils {
-@@ -24,7 +26,55 @@ public class OmahaPrefUtils {
-     static final String PREF_TIMESTAMP_FOR_NEW_REQUEST = "timestampForNewRequest";
-     static final String PREF_TIMESTAMP_FOR_NEXT_POST_ATTEMPT = "timestampForNextPostAttempt";
-     static final String PREF_TIMESTAMP_OF_INSTALL = "timestampOfInstall";
--    static final String PREF_TIMESTAMP_OF_REQUEST = "timestampOfRequest";
-+    public static final String PREF_TIMESTAMP_OF_REQUEST = "timestampOfRequest";
-+    static final String PREF_LATEST_MODIFIED_VERSION = "latestModifiedVersion";
-+    static final String PREF_LATEST_UPSTREAM_VERSION = "latestUpstreamVersion";
-+    public static final String PREF_ALLOW_INLINE_UPDATE = "allowInlineUpdate";
-+
-+    static final String TAG = "omaha_utils";
-+
-+    public static boolean isNewVersionAvailableByVersion(VersionNumber latestVersion) {
-+        VersionNumber mCurrentProductVersion = VersionNumber.fromString(VersionInfo.getProductVersion());
-+        if (mCurrentProductVersion == null) {
-+            Log.e(TAG, "BromiteUpdater: current product version is null");
-+            return false;
-+        }
-+
-+        Log.i(TAG, "BromiteUpdater: currentProductVersion=%s, latestVersion=%s",
-+                mCurrentProductVersion.toString(), latestVersion.toString());
-+
-+        return mCurrentProductVersion.isSmallerThan(latestVersion);
-+    }
-+
-+    public static void updateLastPushedTimeStamp(long timeMillis) {
-+        SharedPreferences preferences = getSharedPreferences();
-+        SharedPreferences.Editor editor = preferences.edit();
-+        editor.putLong(PREF_TIMESTAMP_OF_REQUEST, timeMillis);
-+        editor.apply();
-+    }
-+
-+    public static void setLatestModifiedVersion(String version) {
-+        SharedPreferences preferences = getSharedPreferences();
-+        SharedPreferences.Editor editor = preferences.edit();
-+        editor.putString(PREF_LATEST_MODIFIED_VERSION, version);
-+        editor.apply();
-+    }
-+
-+    public static void setLatestUpstreamVersion(String version) {
-+        SharedPreferences preferences = getSharedPreferences();
-+        SharedPreferences.Editor editor = preferences.edit();
-+        editor.putString(PREF_LATEST_UPSTREAM_VERSION, version);
-+        editor.apply();
-+    }
-+
-+    public static void resetUpdatePrefs() {
-+        SharedPreferences preferences = getSharedPreferences();
-+        SharedPreferences.Editor editor = preferences.edit();
-+        editor.putLong(PREF_TIMESTAMP_OF_REQUEST, 0);
-+        editor.putString(PREF_LATEST_MODIFIED_VERSION, "");
-+        editor.putString(PREF_LATEST_UPSTREAM_VERSION, "");
-+        editor.apply();
-+    }
- 
-     /** Returns the Omaha SharedPreferences. */
-     public static SharedPreferences getSharedPreferences() {
-diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateConfigs.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateConfigs.java
---- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateConfigs.java
-+++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateConfigs.java
-@@ -12,6 +12,7 @@ import androidx.annotation.IntDef;
- import org.chromium.base.CommandLine;
- import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.flags.ChromeSwitches;
- import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateState;
- import org.chromium.components.variations.VariationsAssociatedData;
-@@ -38,10 +39,12 @@ public class UpdateConfigs {
-     private static final String UPDATE_AVAILABLE_SWITCH_VALUE = "update_available";
-     private static final String UNSUPPORTED_OS_VERSION_SWITCH_VALUE = "unsupported_os_version";
- 
-+    private static final long DEFAULT_UPDATE_NOTIFICATION_INTERVAL = 3 * DateUtils.DAY_IN_MILLIS;
-     private static final long DEFAULT_UPDATE_ATTRIBUTION_WINDOW_MS = 2 * DateUtils.DAY_IN_MILLIS;
- 
-     /** Possible update flow configurations. */
--    @IntDef({UpdateFlowConfiguration.NEVER_SHOW, UpdateFlowConfiguration.INTENT_ONLY})
-+    @IntDef({UpdateFlowConfiguration.NEVER_SHOW, UpdateFlowConfiguration.INTENT_ONLY,
-+            UpdateFlowConfiguration.INLINE_ONLY})
-     @Retention(RetentionPolicy.SOURCE)
-     public @interface UpdateFlowConfiguration {
-         /** Turns off all update indicators. */
-@@ -51,6 +54,12 @@ public class UpdateConfigs {
-          * Requires Omaha to say an update is available, and only ever Intents out to Play Store.
-          */
-         int INTENT_ONLY = 2;
-+
-+        /**
-+         * Inline updates that contact Bromite official GitHub repository to say whether an update is available.
-+         * Only ever uses the inline update flow.
-+         */
-+        int INLINE_ONLY = 3;
-     }
- 
-     /**
-@@ -126,6 +135,13 @@ public class UpdateConfigs {
-         return DEFAULT_UPDATE_ATTRIBUTION_WINDOW_MS;
-     }
- 
-+    /**
-+     * @return A time interval for scheduling update notification. Unit: mills.
-+     */
-+    public static long getUpdateNotificationInterval() {
-+        return DEFAULT_UPDATE_NOTIFICATION_INTERVAL;
-+    }
-+
-     /**
-      * Gets a String VariationsAssociatedData parameter. Also checks for a command-line switch
-      * with the same name, for easy local testing.
-@@ -139,4 +155,13 @@ public class UpdateConfigs {
-         }
-         return value;
-     }
-+
-+    @UpdateFlowConfiguration
-+    public static int getConfiguration() {
-+        if (!ChromeFeatureList.isEnabled(ChromeFeatureList.INLINE_UPDATE_FLOW)) {
-+            // Always use the the old flow if the inline update flow feature is not enabled.
-+            return UpdateFlowConfiguration.INLINE_ONLY;
-+        }
-+        return UpdateFlowConfiguration.NEVER_SHOW;
-+    }
- }
-diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
---- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
-+++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
-@@ -6,6 +6,7 @@ package org.chromium.chrome.browser.omaha;
- 
- import static org.chromium.build.NullUtil.assumeNonNull;
- 
-+import android.app.Activity;
- import android.content.ActivityNotFoundException;
- import android.content.Context;
- import android.content.Intent;
-@@ -15,9 +16,11 @@ import android.os.StatFs;
- import android.text.TextUtils;
- 
- import androidx.annotation.IntDef;
-+import androidx.annotation.VisibleForTesting;
- 
--import com.google.android.gms.common.GooglePlayServicesUtil;
--
-+import org.chromium.base.ActivityState;
-+import org.chromium.base.ApplicationStatus;
-+import org.chromium.base.ApplicationStatus.ActivityStateListener;
- import org.chromium.base.ApkInfo;
- import org.chromium.base.Callback;
- import org.chromium.base.DeviceInfo;
-@@ -31,6 +34,7 @@ import org.chromium.base.task.TaskTraits;
- import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.build.annotations.RequiresNonNull;
-+import org.chromium.chrome.browser.omaha.inline.InlineUpdateController;
- import org.chromium.chrome.browser.omaha.metrics.UpdateSuccessMetrics;
- import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
- import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-@@ -40,6 +44,11 @@ import java.io.File;
- import java.lang.annotation.Retention;
- import java.lang.annotation.RetentionPolicy;
- 
-+import org.chromium.base.Log;
-+import android.content.SharedPreferences;
-+import android.os.Build;
-+import org.chromium.build.BuildConfig;
-+
- /**
-  * Provides the current update state for Chrome.  This update state is asynchronously determined and
-  * can change as Chrome runs.
-@@ -47,24 +56,26 @@ import java.lang.annotation.RetentionPolicy;
-  * For manually testing this functionality, see {@link UpdateConfigs}.
-  */
- @NullMarked
--public class UpdateStatusProvider {
-+public abstract class UpdateStatusProvider implements ActivityStateListener {
-     /**
-      * Possible update states.
-      * Treat this as append only as it is used by UMA.
-      */
--    @IntDef({UpdateState.NONE, UpdateState.UPDATE_AVAILABLE, UpdateState.UNSUPPORTED_OS_VERSION})
-+    @IntDef({UpdateState.NONE, UpdateState.UPDATE_AVAILABLE, UpdateState.UNSUPPORTED_OS_VERSION,
-+            UpdateState.INLINE_UPDATE_AVAILABLE, UpdateState.INLINE_UPDATE_DOWNLOADING,
-+            UpdateState.INLINE_UPDATE_READY, UpdateState.INLINE_UPDATE_FAILED, UpdateState.VULNERABLE_VERSION})
-     @Retention(RetentionPolicy.SOURCE)
-     public @interface UpdateState {
-         int NONE = 0;
-         int UPDATE_AVAILABLE = 1;
-         int UNSUPPORTED_OS_VERSION = 2;
--        // Inline updates are deprecated.
--        // int INLINE_UPDATE_AVAILABLE = 3;
--        // int INLINE_UPDATE_DOWNLOADING = 4;
--        // int INLINE_UPDATE_READY = 5;
--        // int INLINE_UPDATE_FAILED = 6;
-+        int INLINE_UPDATE_AVAILABLE = 3;
-+        int INLINE_UPDATE_DOWNLOADING = 4;
-+        int INLINE_UPDATE_READY = 5;
-+        int INLINE_UPDATE_FAILED = 6;
-+        int VULNERABLE_VERSION = 7;
- 
--        int NUM_ENTRIES = 7;
-+        int NUM_ENTRIES = 8;
-     }
- 
-     /** A set of properties that represent the current update state for Chrome. */
-@@ -98,6 +109,12 @@ public class UpdateStatusProvider {
-          */
-         private boolean mIsSimulated;
- 
-+        /**
-+         * Whether or not we are currently trying to simulate an inline flow.  Used to allow
-+         * overriding Omaha update state, which usually supersedes inline update states.
-+         */
-+        private boolean mIsInlineSimulated;
-+
-         public UpdateStatus() {}
- 
-         UpdateStatus(UpdateStatus other) {
-@@ -106,11 +123,13 @@ public class UpdateStatusProvider {
-             latestVersion = other.latestVersion;
-             latestUnsupportedVersion = other.latestUnsupportedVersion;
-             mIsSimulated = other.mIsSimulated;
-+            mIsInlineSimulated = other.mIsInlineSimulated;
-         }
-     }
- 
-     private final ObserverList<Callback<UpdateStatus>> mObservers = new ObserverList<>();
- 
-+    protected final InlineUpdateController mInlineController;
-     private final UpdateQuery mOmahaQuery;
-     private final UpdateSuccessMetrics mMetrics;
-     private @Nullable UpdateStatus mStatus;
-@@ -118,11 +137,6 @@ public class UpdateStatusProvider {
-     /** Whether or not we've recorded the initial update status yet. */
-     private boolean mRecordedInitialStatus;
- 
--    /** @return Returns a singleton of {@link UpdateStatusProvider}. */
--    public static UpdateStatusProvider getInstance() {
--        return LazyHolder.INSTANCE;
--    }
--
-     /**
-      * Adds {@code observer} to notify about update state changes.  It is safe to call this multiple
-      * times with the same {@code observer}.  This method will always notify {@code observer} of the
-@@ -178,6 +192,30 @@ public class UpdateStatusProvider {
-         pingObservers();
-     }
- 
-+    /**
-+     * Starts the inline update process, if possible.
-+     * @param activity An {@link Activity} that will be used to interact with Play.
-+     */
-+    public void startInlineUpdate(Activity activity) {
-+        if (mStatus == null || (mStatus.updateState != UpdateState.INLINE_UPDATE_AVAILABLE && mStatus.updateState != UpdateState.VULNERABLE_VERSION)) return;
-+        mInlineController.startUpdate(activity);
-+    }
-+
-+    /**
-+     * Retries the inline update process, if possible.
-+     * @param activity An {@link Activity} that will be used to interact with Play.
-+     */
-+    public void retryInlineUpdate(Activity activity) {
-+        if (mStatus == null || (mStatus.updateState != UpdateState.INLINE_UPDATE_AVAILABLE && mStatus.updateState != UpdateState.VULNERABLE_VERSION)) return;
-+        mInlineController.startUpdate(activity);
-+    }
-+
-+    /** Finishes the inline update process, which may involve restarting the app. */
-+    public void finishInlineUpdate() {
-+        if (mStatus == null || mStatus.updateState != UpdateState.INLINE_UPDATE_READY) return;
-+        mInlineController.completeUpdate();
-+    }
-+
-     /**
-      * Starts the intent update process, if possible
-      * @param context An {@link Context} that will be used to fire off the update intent.
-@@ -185,12 +223,11 @@ public class UpdateStatusProvider {
-      * @return        Whether or not the update intent was sent and had a valid handler.
-      */
-     public boolean startIntentUpdate(Context context, boolean newTask) {
-+        // currently not used in Bromite
-         if (mStatus == null || mStatus.updateState != UpdateState.UPDATE_AVAILABLE) return false;
-         if (TextUtils.isEmpty(mStatus.updateUrl)) return false;
- 
-         try {
--            mMetrics.startUpdate();
--
-             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mStatus.updateUrl));
-             // Ensure that the app vs browser disambiguation dialog is not shown.
-             intent.addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER);
-@@ -203,9 +240,15 @@ public class UpdateStatusProvider {
-         return true;
-     }
- 
--    private UpdateStatusProvider() {
--        mOmahaQuery = new UpdateQuery(this::resolveStatus);
-+    protected UpdateStatusProvider(InlineUpdateController inlineController) {
-+        mInlineController = inlineController;
-+        mInlineController.setCallback(this::resolveStatus);
-+
-+        mOmahaQuery = new UpdateQuery(mInlineController, this::resolveStatus);
-         mMetrics = new UpdateSuccessMetrics();
-+
-+        // Note that as a singleton this class never unregisters.
-+        ApplicationStatus.registerStateListenerForAllActivities(this);
-     }
- 
-     @RequiresNonNull("mStatus")
-@@ -214,35 +257,52 @@ public class UpdateStatusProvider {
-     }
- 
-     private void resolveStatus() {
--        if (mOmahaQuery.getStatus() != Status.FINISHED) {
-+        if (mOmahaQuery.getStatus() != Status.FINISHED || mInlineController.getStatus() == null) {
-             return;
-         }
- 
-         // We pull the Omaha result once as it will never change.
-         if (mStatus == null) mStatus = new UpdateStatus(assumeNonNull(mOmahaQuery.getResult()));
- 
--        if (!mStatus.mIsSimulated) {
--            mStatus.updateState = assumeNonNull(mOmahaQuery.getResult()).updateState;
-+        if (mStatus.mIsSimulated) { // used only during tests
-+            if (mStatus.mIsInlineSimulated) {
-+                @UpdateState
-+                int inlineState = mInlineController.getStatus();
-+                String updateUrl = mInlineController.getUpdateUrl();
-+
-+                if (inlineState == UpdateState.NONE) {
-+                    mStatus.updateState = assumeNonNull(mOmahaQuery.getResult()).updateState;
-+                } else {
-+                    mStatus.updateState = inlineState;
-+                    mStatus.updateUrl = updateUrl;
-+                }
-+            }
-+        } else {
-+            // used by Bromite to resolve update status
-+            // ignores Omaha status
-+            @UpdateState
-+            int inlineState = mInlineController.getStatus();
-+            mStatus.updateState = inlineState;
-+            mStatus.updateUrl = mInlineController.getUpdateUrl();
-         }
- 
-         if (!mRecordedInitialStatus) {
--            mMetrics.analyzeFirstStatus();
-             mRecordedInitialStatus = true;
-         }
- 
-         pingObservers();
-     }
- 
--    private static final class LazyHolder {
--        private static final UpdateStatusProvider INSTANCE = new UpdateStatusProvider();
--    }
--
-     private static final class UpdateQuery extends AsyncTask<UpdateStatus> {
-+        static final String TAG = "UpdateStatusProvider";
-         private final Runnable mCallback;
- 
-         private @Nullable UpdateStatus mStatus;
- 
--        public UpdateQuery(Runnable resultReceiver) {
-+        private InlineUpdateController mInlineController;
-+
-+        public UpdateQuery(InlineUpdateController inlineController, Runnable resultReceiver) {
-+            mInlineController = inlineController;
-             mCallback = resultReceiver;
-         }
- 
-@@ -254,7 +314,7 @@ public class UpdateStatusProvider {
-         protected UpdateStatus doInBackground() {
-             UpdateStatus testStatus = getTestStatus();
-             if (testStatus != null) return testStatus;
--            return getRealStatus();
-+            return getActualStatus();
-         }
- 
-         @Override
-@@ -272,6 +332,8 @@ public class UpdateStatusProvider {
-             status.mIsSimulated = true;
-             status.updateState = forcedUpdateState;
- 
-+            status.mIsInlineSimulated = forcedUpdateState == UpdateState.INLINE_UPDATE_AVAILABLE;
-+
-             // Push custom configurations for certain update states.
-             switch (forcedUpdateState) {
-                 case UpdateState.UPDATE_AVAILABLE:
-@@ -289,31 +351,33 @@ public class UpdateStatusProvider {
-             return status;
-         }
- 
--        private UpdateStatus getRealStatus() {
-+        private UpdateStatus getActualStatus() {
-             UpdateStatus status = new UpdateStatus();
- 
--            if (VersionNumberGetter.isNewerVersionAvailable()) {
--                status.updateUrl = MarketURLGetter.getMarketUrl();
--                status.latestVersion = VersionNumberGetter.getInstance().getLatestKnownVersion();
--
--                boolean allowedToUpdate =
--                        checkForSufficientStorage()
--                                // Disable the version update check for automotive. See b/297925838.
--                                && !DeviceInfo.isAutomotive()
--                                && PackageUtils.isPackageInstalled(
--                                        GooglePlayServicesUtil.GOOGLE_PLAY_STORE_PACKAGE);
--                status.updateState =
--                        allowedToUpdate ? UpdateState.UPDATE_AVAILABLE : UpdateState.NONE;
--
--                ChromeSharedPreferences.getInstance()
--                        .removeKey(ChromePreferenceKeys.LATEST_UNSUPPORTED_VERSION);
--            } else if (!VersionNumberGetter.isCurrentOsVersionSupported()) {
--                status.updateState = UpdateState.UNSUPPORTED_OS_VERSION;
--                status.latestUnsupportedVersion =
--                        ChromeSharedPreferences.getInstance()
--                                .readString(ChromePreferenceKeys.LATEST_UNSUPPORTED_VERSION, null);
--            } else {
--                status.updateState = UpdateState.NONE;
-+            SharedPreferences preferences = OmahaPrefUtils.getSharedPreferences();
-+            status.latestVersion = preferences.getString(OmahaPrefUtils.PREF_LATEST_MODIFIED_VERSION, "");
-+
-+            status.updateState = UpdateState.NONE;
-+            if (status.latestVersion != null && status.latestVersion.length() != 0) {
-+                VersionNumber latestVersion = VersionNumber.fromString(status.latestVersion);
-+                if (latestVersion == null) {
-+                   Log.e(TAG, "BromiteUpdater: stored latest version '%s' is invalid", status.latestVersion);
-+                } else if (OmahaPrefUtils.isNewVersionAvailableByVersion(latestVersion)) {
-+                   status.updateState = UpdateState.INLINE_UPDATE_AVAILABLE;
-+                   status.updateUrl = mInlineController.getDownloadUrl();
-+                   return status;
-+                }
-+                String latestUpstreamVersion = preferences.getString(OmahaPrefUtils.PREF_LATEST_UPSTREAM_VERSION, "");
-+                if (latestUpstreamVersion != null && latestUpstreamVersion.length() != 0) {
-+                   VersionNumber upstreamVersion = VersionNumber.fromString(latestUpstreamVersion);
-+                   if (upstreamVersion == null) {
-+                       Log.e(TAG, "BromiteUpdater: stored latest upstream version '%s' is invalid", latestUpstreamVersion);
-+                   } else if (OmahaPrefUtils.isNewVersionAvailableByVersion(upstreamVersion)) {
-+                       status.updateUrl = mInlineController.getVulnerableVersionDocUrl();
-+                       status.updateState = UpdateState.VULNERABLE_VERSION;
-+                       return status;
-+                   }
-+                }
-             }
- 
-             return status;
-diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
---- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
-+++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
-@@ -24,8 +24,8 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
- public class VersionNumberGetter {
-     private static VersionNumberGetter sInstance = new VersionNumberGetter();
- 
--    /** If true, OmahaClient will never report that a newer version is available. */
--    private static boolean sDisableUpdateDetectionForTesting;
-+    /** it must be true to disable version control via Omaha server. */
-+    private static boolean sDisableUpdateDetectionForTesting = true;
- 
-     @VisibleForTesting
-     static VersionNumberGetter getInstance() {
-diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InlineUpdateController.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InlineUpdateController.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InlineUpdateController.java
-@@ -0,0 +1,57 @@
-+// Copyright 2019 The Chromium Authors. All rights reserved.
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+package org.chromium.chrome.browser.omaha.inline;
-+
-+import android.app.Activity;
-+import android.content.Intent;
-+
-+import androidx.annotation.Nullable;
-+
-+import org.chromium.chrome.browser.omaha.UpdateStatusProvider;
-+
-+/**
-+ * Helper for gluing interactions with the Play store's AppUpdateManager with Chrome.  This
-+ * involves hooking up to Play as a listener for install state changes, should only happen if we are
-+ * in the foreground.
-+ */
-+public interface InlineUpdateController {
-+    void setCallback(Runnable callback);
-+
-+    /**
-+     * Enables or disables the controller. It will trigger an update check when previously disabled.
-+     * @param enabled true iff the controller should be enabled.
-+     */
-+    void setEnabled(boolean enabled);
-+
-+    /**
-+     * @return The current state of the inline update process.  May be {@code null} if the state
-+     * hasn't been determined yet.
-+     */
-+    @Nullable
-+    @UpdateStatusProvider.UpdateState
-+    Integer getStatus();
-+
-+    /**
-+     * @return The current update URL for the inline update process.  May be an empty string if the state
-+     * hasn't been determined yet or if state does not specify one.
-+     */
-+    String getUpdateUrl();
-+
-+    String getDownloadUrl();
-+
-+    String getVulnerableVersionDocUrl();
-+
-+    /**
-+     * Starts the update, if possible.  This will send an {@link Intent} out to play, which may
-+     * cause Chrome to move to the background.
-+     * @param activity The {@link Activity} to use to interact with Play.
-+     */
-+    void startUpdate(Activity activity);
-+
-+    /**
-+     * Completes the Play installation process, if possible.  This may cause Chrome to restart.
-+     */
-+    void completeUpdate();
-+}
-diff --git a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFetchService.java b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFetchService.java
---- a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFetchService.java
-+++ b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFetchService.java
-@@ -90,9 +90,6 @@ public class SafetyHubFetchService implements SigninManager.SignInStateObserver,
-         mLocalPasswordsFetchService =
-                 new SafetyHubPasswordsFetchService(passwordManagerHelper, prefService, null);
- 
--        // Fetch latest update status.
--        UpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
--
-         recordMetricForUnusedSitePermissionsSettingState();
-     }
- 
-@@ -121,8 +118,6 @@ public class SafetyHubFetchService implements SigninManager.SignInStateObserver,
-         if (mSigninManager != null) {
-             mSigninManager.removeSignInStateObserver(this);
-         }
--
--        UpdateStatusProvider.getInstance().removeObserver(mUpdateCallback);
-     }
- 
-     /** See {@link ChromeActivitySessionTracker#onForegroundSessionStart()}. */
 diff --git a/chrome/browser/save_to_drive/drive_uploader.cc b/chrome/browser/save_to_drive/drive_uploader.cc
 --- a/chrome/browser/save_to_drive/drive_uploader.cc
 +++ b/chrome/browser/save_to_drive/drive_uploader.cc
@@ -1622,57 +393,10 @@ diff --git a/chrome/browser/save_to_drive/drive_uploader.cc b/chrome/browser/sav
  }
  
  DriveUploaderType DriveUploader::get_drive_uploader_type() const {
-diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
---- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
-+++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -2343,6 +2343,12 @@ Your Google account may have other forms of browsing history like searches and a
-       <message name="IDS_DEPRECATION_WARNING" desc="Warning about Chrome updates no longer being supported">
-         Chrome updates are no longer supported for this version of Android
-       </message>
-+      <message name="IDS_ALLOW_INLINE_UPDATE_TITLE" desc="Title for allow inline update preference">
-+        Allow checking for updates
-+      </message>
-+      <message name="IDS_ALLOW_INLINE_UPDATE_SUMMARY" desc="Summary for allow inline update preference">
-+        Notify about new releases by periodically checking for their availability
-+      </message>
- 
-       <!-- Account management UI strings. -->
-       <message name="IDS_ACCOUNT_MANAGEMENT_TITLE" desc="Header title for the account management screen. [CHAR_LIMIT=32]">
-@@ -4409,7 +4415,10 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
- 
-       <!-- Main menu items -->
-       <message name="IDS_MENU_UPDATE" desc="Menu item for updating chrome. [CHAR_LIMIT=24]">
--        Update Chrome
-+        Update Bromite
-+      </message>
-+      <message name="IDS_MENU_UPDATE_SUMMARY_VULNERABLE" desc="Content description for the menu button when it is covered by the update icon that is displayed when the current version of Bromite is vulnerable.">
-+        Update not available. Read more
-       </message>
-       <message name="IDS_MENU_UPDATE_SUMMARY_DEFAULT" desc="Summary string for update menu item explaining that a newer version of Chrome is available. [CHAR_LIMIT=30]">
-         Newer version is available
-@@ -4420,6 +4429,18 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
-       <message name="IDS_MENU_UPDATE_UNSUPPORTED_SUMMARY_DEFAULT" desc="Summary string for update menu item explaining that the Android version on the device is unsupported. [CHAR_LIMIT=30]">
-         Android version is unsupported
-       </message>
-+      <message name="IDS_MENU_INLINE_UPDATE_DOWNLOADING" desc="Menu item for when Chrome is in the process of updating. [CHAR_LIMIT=24]">
-+        Downloading…
-+      </message>
-+      <message name="IDS_MENU_INLINE_UPDATE_FAILED" desc="Menu item for when Chrome failed to download an update. [CHAR_LIMIT=24]">
-+        Couldn’t download
-+      </message>
-+      <message name="IDS_MENU_INLINE_UPDATE_READY" desc="Menu item text that is shown when Chrome has downloaded an update for itself and is ready to be restarted, which will apply the update. [CHAR_LIMIT=24]">
-+        Update ready
-+      </message>
-+      <message name="IDS_MENU_INLINE_UPDATE_READY_SUMMARY" desc="Summary text that is shown when Chrome has downloaded an update for itself and is ready to be restarted, which will apply the update.  This lets the user know the update will restart. [CHAR_LIMIT=24]">
-+        Restart Bromite
-+      </message>
-       <message name="IDS_MENU_NEW_WINDOW" desc="Menu item for opening a new window. [CHAR_LIMIT=27]">
-         New window
-       </message>
 diff --git a/chrome/browser/ui/lens/lens_overlay_query_controller.cc b/chrome/browser/ui/lens/lens_overlay_query_controller.cc
 --- a/chrome/browser/ui/lens/lens_overlay_query_controller.cc
 +++ b/chrome/browser/ui/lens/lens_overlay_query_controller.cc
-@@ -714,7 +714,7 @@ LensOverlayQueryController::CreateEndpointFetcher(
+@@ -741,7 +741,7 @@ LensOverlayQueryController::CreateEndpointFetcher(
            .SetTimeout(timeout)
            .SetUrl(fetch_url)
            .SetUploadProgressCallback(std::move(upload_progress_callback))
@@ -1681,12 +405,25 @@ diff --git a/chrome/browser/ui/lens/lens_overlay_query_controller.cc b/chrome/br
  }
  
  void LensOverlayQueryController::SendLatencyGen204IfEnabled(
+diff --git a/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc b/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
+--- a/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
++++ b/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
+@@ -98,7 +98,8 @@ ActuatorUpstreamMessage UpstreamMessageClient::SendUpstreamMessage(
+       .SetConsentLevel(signin::ConsentLevel::kSignin);
+ 
+   auto fetcher = std::make_unique<endpoint_fetcher::EndpointFetcher>(
+-      url_loader_factory_, identity_manager_, params_builder.Build());
++      url_loader_factory_, identity_manager_,
++      params_builder.Build(), traffic_annotation_);
+ 
+   auto* fetcher_ptr = fetcher.get();
+   pending_requests_.emplace(fetcher_ptr, std::move(fetcher));
 diff --git a/components/commerce/core/account_checker.cc b/components/commerce/core/account_checker.cc
 --- a/components/commerce/core/account_checker.cc
 +++ b/components/commerce/core/account_checker.cc
-@@ -326,7 +326,7 @@ std::unique_ptr<EndpointFetcher> AccountChecker::CreateEndpointFetcher(
+@@ -324,7 +324,7 @@ std::unique_ptr<EndpointFetcher> AccountChecker::CreateEndpointFetcher(
+       .SetTimeout(timeout)
        .SetPostData(post_data);
-   MaybeUseAlternateShoppingServer(request_params);
    return std::make_unique<EndpointFetcher>(
 -      url_loader_factory_, identity_manager_, request_params.Build());
 +      url_loader_factory_, identity_manager_, request_params.Build(), annotation_tag);
@@ -1696,9 +433,9 @@ diff --git a/components/commerce/core/account_checker.cc b/components/commerce/c
 diff --git a/components/commerce/core/subscriptions/subscriptions_server_proxy.cc b/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
 --- a/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
 +++ b/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
-@@ -302,7 +302,7 @@ SubscriptionsServerProxy::CreateEndpointFetcher(
+@@ -300,7 +300,7 @@ SubscriptionsServerProxy::CreateEndpointFetcher(
+       .SetTimeout(base::Milliseconds(kTimeoutMs.Get()))
        .SetPostData(post_data);
-   MaybeUseAlternateShoppingServer(request_params);
    return std::make_unique<EndpointFetcher>(
 -      url_loader_factory_, identity_manager_, request_params.Build());
 +      url_loader_factory_, identity_manager_, request_params.Build(), annotation_tag);
@@ -1708,7 +445,7 @@ diff --git a/components/commerce/core/subscriptions/subscriptions_server_proxy.c
 diff --git a/components/contextual_search/internal/composebox_query_controller.cc b/components/contextual_search/internal/composebox_query_controller.cc
 --- a/components/contextual_search/internal/composebox_query_controller.cc
 +++ b/components/contextual_search/internal/composebox_query_controller.cc
-@@ -1450,7 +1450,7 @@ ComposeboxQueryController::CreateEndpointFetcher(
+@@ -1640,7 +1640,7 @@ ComposeboxQueryController::CreateEndpointFetcher(
            .SetTimeout(timeout)
            .SetUploadProgressCallback(std::move(upload_progress_callback))
            .SetUrl(fetch_url)
@@ -1720,7 +457,7 @@ diff --git a/components/contextual_search/internal/composebox_query_controller.c
 diff --git a/components/data_sharing/internal/data_sharing_network_loader_impl.cc b/components/data_sharing/internal/data_sharing_network_loader_impl.cc
 --- a/components/data_sharing/internal/data_sharing_network_loader_impl.cc
 +++ b/components/data_sharing/internal/data_sharing_network_loader_impl.cc
-@@ -63,7 +63,7 @@ DataSharingNetworkLoaderImpl::CreateEndpointFetcher(
+@@ -376,7 +376,7 @@ DataSharingNetworkLoaderImpl::CreateEndpointFetcher(
            .SetUrl(url)
            .SetOAuthConsumerId(signin::OAuthConsumerId::kDataSharingAndroid)
            .SetPostData(post_data)
@@ -1888,7 +625,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
    network::SimpleURLLoader::BodyAsStringCallback body_as_string_callback =
        base::BindOnce(&EndpointFetcher::OnResponseFetched,
                       weak_ptr_factory_.GetWeakPtr(),
-@@ -334,21 +391,6 @@ void EndpointFetcher::OnResponseFetched(
+@@ -335,21 +392,6 @@ void EndpointFetcher::OnResponseFetched(
    std::move(endpoint_fetcher_callback).Run(std::move(response));
  }
  
@@ -1910,7 +647,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
  int EndpointFetcher::GetMaxRetries() const {
    return request_params_.max_retries.value_or(kNumRetries);
  }
-@@ -366,4 +408,39 @@ std::string EndpointFetcher::GetUrlForTesting() {
+@@ -367,4 +409,39 @@ std::string EndpointFetcher::GetUrlForTesting() {
    return request_params_.url().spec();
  }
  
@@ -1980,7 +717,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
    int http_status_code{-1};
    std::optional<FetchErrorType> error_type;
    scoped_refptr<net::HttpResponseHeaders> headers;
-@@ -300,7 +306,16 @@ class EndpointFetcher {
+@@ -305,7 +311,16 @@ class EndpointFetcher {
    EndpointFetcher(
        const scoped_refptr<network::SharedURLLoaderFactory>& url_loader_factory,
        signin::IdentityManager* identity_manager,
@@ -1998,7 +735,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
  
    EndpointFetcher(const EndpointFetcher& endpoint_fetcher) = delete;
    EndpointFetcher& operator=(const EndpointFetcher& endpoint_fetcher) = delete;
-@@ -333,11 +348,17 @@ class EndpointFetcher {
+@@ -338,11 +353,17 @@ class EndpointFetcher {
  
    void OnResponseFetched(EndpointFetcherCallback callback,
                           std::optional<std::string> response_body);
@@ -2016,7 +753,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
  
    // Members set in constructor
    const scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;
-@@ -348,6 +369,8 @@ class EndpointFetcher {
+@@ -353,6 +374,8 @@ class EndpointFetcher {
    // SingleClientSharedTabGroupVersioningSyncTest.ShouldShowVersioningMessagesAfterRestart/kSyncTransportOnly
    const raw_ptr<signin::IdentityManager, DanglingUntriaged> identity_manager_;
  
@@ -2025,7 +762,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
    // The complete definition of the specific network request to be performed.
    // Contains authentication details and response handling preferences.
    const RequestParams request_params_;
-@@ -357,6 +380,9 @@ class EndpointFetcher {
+@@ -362,6 +385,9 @@ class EndpointFetcher {
        access_token_fetcher_;
    std::unique_ptr<network::SimpleURLLoader> simple_url_loader_;
  
@@ -2059,7 +796,7 @@ diff --git a/components/manta/base_provider.cc b/components/manta/base_provider.
 diff --git a/components/notebooks/internal/notebooks_network_service_impl.cc b/components/notebooks/internal/notebooks_network_service_impl.cc
 --- a/components/notebooks/internal/notebooks_network_service_impl.cc
 +++ b/components/notebooks/internal/notebooks_network_service_impl.cc
-@@ -235,7 +235,7 @@ NotebooksNetworkServiceImpl::CreateEndpointFetcher(
+@@ -129,7 +129,7 @@ NotebooksNetworkServiceImpl::CreateEndpointFetcher(
            .SetUrl(url)
            .SetOAuthConsumerId(signin::OAuthConsumerId::kNotebooksService)
            .SetPostData(post_data)
@@ -2068,18 +805,28 @@ diff --git a/components/notebooks/internal/notebooks_network_service_impl.cc b/c
  }
  
  GURL NotebooksNetworkServiceImpl::ConstructServiceURL(std::string_view path) {
-diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Bromite-auto-updater.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Bromite-auto-updater.inc
-new file mode 100644
---- /dev/null
-+++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Bromite-auto-updater.inc
-@@ -0,0 +1,3 @@
-+CROMITE_FEATURE(kInlineUpdateFlow,
-+                "InlineUpdateFlow",
-+                base::FEATURE_ENABLED_BY_DEFAULT);
-diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Bromite-auto-updater.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Bromite-auto-updater.inc
-new file mode 100644
---- /dev/null
-+++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Bromite-auto-updater.inc
-@@ -0,0 +1 @@
-+BASE_DECLARE_FEATURE(kInlineUpdateFlow);
---
+diff --git a/components/site_token_provider/site_token_provider.cc b/components/site_token_provider/site_token_provider.cc
+--- a/components/site_token_provider/site_token_provider.cc
++++ b/components/site_token_provider/site_token_provider.cc
+@@ -134,7 +134,8 @@ class SiteTokenProviderImpl : public SiteTokenProvider {
+         .SetConsentLevel(signin::ConsentLevel::kSignin);
+ 
+     endpoint_fetcher_ = std::make_unique<endpoint_fetcher::EndpointFetcher>(
+-        url_loader_factory_, identity_manager_, builder.Build());
++        url_loader_factory_, identity_manager_,
++        builder.Build(), kTrafficAnnotation);
+ 
+     endpoint_fetcher_->Fetch(
+         base::BindOnce(&SiteTokenProviderImpl::OnFetchComplete,
+diff --git a/components/skills/internal/skills_fetcher.cc b/components/skills/internal/skills_fetcher.cc
+--- a/components/skills/internal/skills_fetcher.cc
++++ b/components/skills/internal/skills_fetcher.cc
+@@ -165,7 +165,7 @@ void SkillsFetcher::FetchDiscoverySkills(OnFetchCompleteCallback callback) {
+           .SetAuthType(endpoint_fetcher::AuthType::OAUTH)
+           .SetOAuthConsumerId(signin::OAuthConsumerId::kSkillsService)
+           .SetConsentLevel(signin::ConsentLevel::kSignin)
+-          .Build());
++          .Build(), kSkillsFetcherNetworkTag);
+ 
+   endpoint_fetcher_->Fetch(base::BindOnce(&SkillsFetcher::OnResponseFetched,
+                                           weak_ptr_factory_.GetWeakPtr(),

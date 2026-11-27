@@ -18,7 +18,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/profile_resetter/reset_report_uploader.cc b/chrome/browser/profile_resetter/reset_report_uploader.cc
 --- a/chrome/browser/profile_resetter/reset_report_uploader.cc
 +++ b/chrome/browser/profile_resetter/reset_report_uploader.cc
-@@ -23,7 +23,7 @@
+@@ -24,7 +24,7 @@
  
  namespace {
  const char kResetReportUrl[] =
@@ -27,4 +27,3 @@ diff --git a/chrome/browser/profile_resetter/reset_report_uploader.cc b/chrome/b
  
  GURL GetClientReportUrl(const std::string& report_url) {
    GURL url(report_url);
---

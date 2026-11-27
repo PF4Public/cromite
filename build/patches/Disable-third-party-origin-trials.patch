@@ -4,30 +4,18 @@ Subject: Disable third-party origin trials
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- android_webview/common/aw_content_client.cc   |  1 -
- .../origin_trials/origin_trial_policy_impl.cc |  7 ++++---
- .../origin_trials/origin_trial_policy_impl.h  |  2 +-
- .../renderer_host/navigation_request.cc       |  1 -
- .../origin_trial_state_host_impl.cc           | 19 -------------------
- content/renderer/render_frame_impl.cc         | 10 +++-------
- .../shell/common/shell_origin_trial_policy.cc | 10 ++++------
- .../origin_trials/trial_token_validator.cc    |  1 +
- .../renderer/core/loader/document_loader.cc   | 18 ++----------------
- .../blink/renderer/core/loader/http_equiv.cc  |  2 +-
- .../origin_trials/origin_trial_context.cc     |  6 ++++--
- 11 files changed, 20 insertions(+), 57 deletions(-)
+ .../origin_trials/origin_trial_policy_impl.cc         |  7 ++++---
+ .../origin_trials/origin_trial_policy_impl.h          |  2 +-
+ content/browser/renderer_host/navigation_request.cc   |  1 -
+ .../renderer_host/origin_trial_state_host_impl.cc     | 19 -------------------
+ content/renderer/render_frame_impl.cc                 | 10 +++-------
+ content/shell/common/shell_origin_trial_policy.cc     | 10 ++++------
+ .../common/origin_trials/trial_token_validator.cc     |  1 +
+ .../blink/renderer/core/loader/document_loader.cc     | 18 ++----------------
+ third_party/blink/renderer/core/loader/http_equiv.cc  |  2 +-
+ .../core/origin_trials/origin_trial_context.cc        |  6 ++++--
+ 10 files changed, 20 insertions(+), 56 deletions(-)
 
-diff --git a/android_webview/common/aw_content_client.cc b/android_webview/common/aw_content_client.cc
---- a/android_webview/common/aw_content_client.cc
-+++ b/android_webview/common/aw_content_client.cc
-@@ -150,7 +150,6 @@ blink::OriginTrialPolicy* AwContentClient::GetOriginTrialPolicy() {
-   // flag to true after construction. This will work because trial token
-   // validator will always get the current instance of policy when needed.
-   if (IsDisableOriginTrialsSafeModeActionOn()) {
--    origin_trial_policy_->SetAllowOnlyDeprecationTrials(true);
-   }
-   return origin_trial_policy_.get();
- }
 diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
 --- a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
 +++ b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
@@ -76,7 +64,7 @@ diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -10838,7 +10838,6 @@ void NavigationRequest::SetSourceSiteInstanceToInitiatorIfNeeded() {
+@@ -11424,7 +11424,6 @@ void NavigationRequest::SetSourceSiteInstanceToInitiatorIfNeeded() {
  void NavigationRequest::ForceEnableOriginTrials(
      const std::vector<std::string>& trials) {
    CHECK(!HasCommitted());
@@ -87,7 +75,7 @@ diff --git a/content/browser/renderer_host/navigation_request.cc b/content/brows
 diff --git a/content/browser/renderer_host/origin_trial_state_host_impl.cc b/content/browser/renderer_host/origin_trial_state_host_impl.cc
 --- a/content/browser/renderer_host/origin_trial_state_host_impl.cc
 +++ b/content/browser/renderer_host/origin_trial_state_host_impl.cc
-@@ -110,25 +110,6 @@ void OriginTrialStateHostImpl::ApplyFeatureDiffForOriginTrial(
+@@ -111,25 +111,6 @@ void OriginTrialStateHostImpl::ApplyFeatureDiffForOriginTrial(
    // This issue should be revisited to avoid silently dropping any feature
    // overrides that are stored in the RFSDocumentData, in these corner cases
    // when the data has become a nullptr.
@@ -190,7 +178,7 @@ diff --git a/third_party/blink/common/origin_trials/trial_token_validator.cc b/t
 diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_party/blink/renderer/core/loader/document_loader.cc
 --- a/third_party/blink/renderer/core/loader/document_loader.cc
 +++ b/third_party/blink/renderer/core/loader/document_loader.cc
-@@ -206,13 +206,6 @@ namespace {
+@@ -208,13 +208,6 @@ namespace {
  Vector<mojom::blink::OriginTrialFeature> CopyInitiatorOriginTrials(
      const std::vector<int>& initiator_origin_trial_features) {
    Vector<mojom::blink::OriginTrialFeature> result;
@@ -204,7 +192,7 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
    return result;
  }
  
-@@ -226,16 +219,13 @@ std::vector<int> CopyInitiatorOriginTrials(
+@@ -228,16 +221,13 @@ std::vector<int> CopyInitiatorOriginTrials(
  Vector<String> CopyForceEnabledOriginTrials(
      const std::vector<WebString>& force_enabled_origin_trials) {
    Vector<String> result;
@@ -223,7 +211,7 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
  }
  
  bool IsPagePopupRunningInWebTest(LocalFrame* frame) {
-@@ -3476,10 +3466,6 @@ void DocumentLoader::CreateParserPostCommit() {
+@@ -3526,10 +3516,6 @@ void DocumentLoader::CreateParserPostCommit() {
            mojom::blink::OriginTrialFeature::kTouchEventFeatureDetection);
      }
  
@@ -237,7 +225,7 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
 diff --git a/third_party/blink/renderer/core/loader/http_equiv.cc b/third_party/blink/renderer/core/loader/http_equiv.cc
 --- a/third_party/blink/renderer/core/loader/http_equiv.cc
 +++ b/third_party/blink/renderer/core/loader/http_equiv.cc
-@@ -114,7 +114,7 @@ void HttpEquiv::ProcessHttpEquivDefaultStyle(Document& document,
+@@ -113,7 +113,7 @@ void HttpEquiv::ProcessHttpEquivDefaultStyle(Document& document,
  
  void HttpEquiv::ProcessHttpEquivOriginTrial(LocalDOMWindow* window,
                                              const AtomicString& content) {
@@ -276,4 +264,3 @@ diff --git a/third_party/blink/renderer/core/origin_trials/origin_trial_context.
    if (trial_name == "FencedFrames")
      return base::FeatureList::IsEnabled(features::kFencedFrames);
  
---

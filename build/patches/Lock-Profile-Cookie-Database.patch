@@ -4,19 +4,17 @@ Subject: Lock Profile Cookie Database
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- chrome/browser/net/profile_network_context_service.cc     | 8 ++++++++
- .../browser_features_cc/Lock-Profile-Cookie-Database.inc  | 7 +++++++
- .../browser_features_h/Lock-Profile-Cookie-Database.inc   | 5 +++++
- services/network/network_context.cc                       | 2 +-
- services/network/public/mojom/network_context.mojom       | 8 ++++++++
- 5 files changed, 29 insertions(+), 1 deletion(-)
- create mode 100644 cromite_flags/chrome/browser/browser_features_cc/Lock-Profile-Cookie-Database.inc
- create mode 100644 cromite_flags/chrome/browser/browser_features_h/Lock-Profile-Cookie-Database.inc
+ .../browser/net/profile_network_context_service.cc |  8 ++++
+ .../Lock-Profile-Cookie-Database.inc               |  7 +++
+ .../Lock-Profile-Cookie-Database.inc               |  5 ++
+ services/network/network_context.cc                | 55 +++++++++++++++++-----
+ .../network/public/mojom/network_context.mojom     | 18 +++++--
+ 5 files changed, 76 insertions(+), 17 deletions(-)
 
 diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -1415,6 +1415,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
+@@ -1417,6 +1417,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
      network_context_params->file_paths->cookie_database_name =
          base::FilePath(chrome::kCookieFilename);
  
@@ -56,7 +54,144 @@ new file mode 100644
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -3482,7 +3482,7 @@ NetworkContext::MakeSessionCleanupCookieStore() const {
+@@ -2261,6 +2261,24 @@ void NetworkContext::CreateWebSocket(
+     const base::UnguessableToken& network_restrictions_id,
+     mojom::IPAddressSpace target_address_space,
+     std::optional<int64_t> target_network) {
++  if (base::FeatureList::IsEnabled(firewall::features::kEnableFirewall)) {
++    auto firewall_service = std::make_unique<firewall::FirewallService>(nullptr);
++    if (!firewall_service->IsAllowed(traffic_annotation.unique_id_hash_code)) {
++      auto entry = firewall_service->GetEntry(traffic_annotation.unique_id_hash_code);
++      LOG(INFO) << "---ABORTED CreateWebSocket: "
++                << (entry.has_value() ? entry->name : "no-name")
++                << "(" << traffic_annotation.unique_id_hash_code << ")"
++                << " url " << url
++                << " path: " << (entry.has_value() ? entry->path : "no-path");
++
++      mojo::Remote<mojom::WebSocketHandshakeClient> handshake_client_remote(
++          std::move(handshake_client));
++      handshake_client_remote->OnFailure("Insufficient resources",
++                                         net::ERR_INSUFFICIENT_RESOURCES, -1);
++      handshake_client_remote.reset();
++      return;
++    }
++  }
+ #if BUILDFLAG(ENABLE_WEBSOCKETS)
+   if (!websocket_factory_) {
+     websocket_factory_ = std::make_unique<WebSocketFactory>(this);
+@@ -2413,6 +2431,7 @@ void NetworkContext::CreateHostResolver(
+ void NetworkContext::VerifyCertInternal(
+     const scoped_refptr<net::X509Certificate>& certificate,
+     const net::HostPortPair& host_port,
++    const net::NetworkAnonymizationKey& network_anonymization_key,
+     const std::string& ocsp_response,
+     const std::string& sct_list,
+     CTVerificationMode ct_verification_mode,
+@@ -2424,6 +2443,7 @@ void NetworkContext::VerifyCertInternal(
+   pending_cert_verify->result = std::make_unique<net::CertVerifyResult>();
+   pending_cert_verify->certificate = certificate;
+   pending_cert_verify->host_port = host_port;
++  pending_cert_verify->network_anonymization_key = network_anonymization_key;
+   net::CertVerifier* cert_verifier =
+       g_cert_verifier_for_testing ? g_cert_verifier_for_testing
+                                   : url_request_context_->cert_verifier();
+@@ -2454,20 +2474,22 @@ void NetworkContext::VerifyCertInternal(
+ void NetworkContext::VerifyCert(
+     const scoped_refptr<net::X509Certificate>& certificate,
+     const net::HostPortPair& host_port,
++    const net::NetworkAnonymizationKey& network_anonymization_key,
+     const std::string& ocsp_response,
+     const std::string& sct_list,
+     VerifyCertCallback callback) {
+-  VerifyCertInternal(certificate, host_port, ocsp_response, sct_list,
++  VerifyCertInternal(certificate, host_port, network_anonymization_key, ocsp_response, sct_list,
+                      CTVerificationMode::kTlsCertificate, std::move(callback));
+ }
+ 
+ void NetworkContext::VerifyCertForSignedExchange(
+     const scoped_refptr<net::X509Certificate>& certificate,
+     const net::HostPortPair& host_port,
++    const net::NetworkAnonymizationKey& network_anonymization_key,
+     const std::string& ocsp_response,
+     const std::string& sct_list,
+     VerifyCertCallback callback) {
+-  VerifyCertInternal(certificate, host_port, ocsp_response, sct_list,
++  VerifyCertInternal(certificate, host_port, network_anonymization_key, ocsp_response, sct_list,
+                      CTVerificationMode::kSignedExchange, std::move(callback));
+ }
+ 
+@@ -2521,17 +2543,19 @@ void NetworkContext::SetCorsOriginAccessListsForOrigin(
+   std::move(callback).Run();
+ }
+ 
+-void NetworkContext::AddHSTS(const std::string& host,
++void NetworkContext::AddHSTS(const net::NetworkAnonymizationKey& nak,
++                             const std::string& host,
+                              base::Time expiry,
+                              bool include_subdomains,
+                              AddHSTSCallback callback) {
+   net::TransportSecurityState* state =
+       url_request_context_->transport_security_state();
+-  state->AddHSTS(host, expiry, include_subdomains);
++  state->AddHSTS(nak, host, expiry, include_subdomains);
+   std::move(callback).Run();
+ }
+ 
+-void NetworkContext::IsHSTSActiveForHost(const std::string& host,
++void NetworkContext::IsHSTSActiveForHost(const net::NetworkAnonymizationKey& nak,
++                                         const std::string& host,
+                                          bool is_top_level_nav,
+                                          IsHSTSActiveForHostCallback callback) {
+   net::TransportSecurityState* security_state =
+@@ -2543,10 +2567,10 @@ void NetworkContext::IsHSTSActiveForHost(const std::string& host,
+   }
+ 
+   std::move(callback).Run(
+-      security_state->ShouldUpgradeToSSL(host, is_top_level_nav));
++      security_state->ShouldUpgradeToSSL(nak, host, is_top_level_nav));
+ }
+ 
+-void NetworkContext::GetHSTSState(const std::string& domain,
++void NetworkContext::GetHSTSState(const net::NetworkAnonymizationKey& nak, const std::string& domain,
+                                   GetHSTSStateCallback callback) {
+   base::DictValue result;
+ 
+@@ -2571,7 +2595,7 @@ void NetworkContext::GetHSTSState(const std::string& domain,
+ 
+       net::TransportSecurityState::STSState dynamic_sts_state;
+       bool found_sts_dynamic = transport_security_state->GetDynamicSTSState(
+-          domain, &dynamic_sts_state);
++          nak, domain, &dynamic_sts_state);
+ 
+       if (found_sts_dynamic) {
+         result.Set("dynamic_upgrade_mode",
+@@ -2597,6 +2621,7 @@ void NetworkContext::GetHSTSState(const std::string& domain,
+ }
+ 
+ void NetworkContext::DeleteDynamicDataForHost(
++    const net::NetworkAnonymizationKey& nak,
+     const std::string& host,
+     DeleteDynamicDataForHostCallback callback) {
+   net::TransportSecurityState* transport_security_state =
+@@ -2607,7 +2632,7 @@ void NetworkContext::DeleteDynamicDataForHost(
+   }
+ 
+   std::move(callback).Run(
+-      transport_security_state->DeleteDynamicDataForHost(host));
++      transport_security_state->DeleteDynamicDataForHost(nak, host));
+ }
+ 
+ void NetworkContext::ReinitializeKeyPinningForTesting(
+@@ -2670,7 +2695,7 @@ void NetworkContext::PreconnectSockets(
+     }
+   }
+ 
+-  GURL url = GetHSTSRedirectForPreconnect(original_url);
++  GURL url = GetHSTSRedirectForPreconnect(network_anonymization_key, original_url);
+ 
+   // |PreconnectSockets| may receive arguments from the renderer, which is not
+   // guaranteed to validate them.
+@@ -3526,7 +3551,7 @@ NetworkContext::MakeSessionCleanupCookieStore() const {
  
  #if BUILDFLAG(IS_WIN)
    const bool enable_exclusive_access =
@@ -65,10 +200,39 @@ diff --git a/services/network/network_context.cc b/services/network/network_cont
  #else
    const bool enable_exclusive_access = false;
  #endif  // BUILDFLAG(IS_WIN)
+@@ -3577,7 +3602,9 @@ void NetworkContext::OnConnectionError() {
+   }
+ }
+ 
+-GURL NetworkContext::GetHSTSRedirectForPreconnect(const GURL& original_url) {
++GURL NetworkContext::GetHSTSRedirectForPreconnect(
++    const net::NetworkAnonymizationKey& network_anonymization_key,
++    const GURL& original_url) {
+   // TODO(lilyhoughton) This needs to be gotten rid of once explicit
+   // construction with a URLRequestContext is no longer supported.
+ 
+@@ -3603,6 +3630,7 @@ GURL NetworkContext::GetHSTSRedirectForPreconnect(const GURL& original_url) {
+   // top-level navigation so we need to disallow HSTS upgrades for every
+   // preconnect.
+   if (!url_request_context_->transport_security_state()->ShouldUpgradeToSSL(
++          network_anonymization_key,
+           original_url.GetHost(), /*is_top_level_nav=*/false)) {
+     RecordHSTSPreconnectUpgradeReason(
+         HSTSRedirectUpgradeReason::kNotUpgradedNoHSTSPin);
+@@ -3664,7 +3692,8 @@ void NetworkContext::OnVerifyCertComplete(uint64_t cert_verify_id, int result) {
+         url_request_context_->transport_security_state()->CheckPublicKeyPins(
+             pending_cert_verify->host_port.host(),
+             pending_cert_verify->result->is_issued_by_known_root,
+-            pending_cert_verify->result->public_key_hashes);
++            pending_cert_verify->result->public_key_hashes,
++            pending_cert_verify->network_anonymization_key);
+     switch (pin_validity) {
+       case net::TransportSecurityState::PKPStatus::VIOLATED:
+         pending_cert_verify->result->cert_status |=
 diff --git a/services/network/public/mojom/network_context.mojom b/services/network/public/mojom/network_context.mojom
 --- a/services/network/public/mojom/network_context.mojom
 +++ b/services/network/public/mojom/network_context.mojom
-@@ -392,6 +392,14 @@ struct NetworkContextParams {
+@@ -396,6 +396,14 @@ struct NetworkContextParams {
    // If true, cookies will be stored encrypted.
    bool enable_encrypted_cookies = true;
  
@@ -83,4 +247,50 @@ diff --git a/services/network/public/mojom/network_context.mojom b/services/netw
    // If the cookie file is given, this controls whether previously written
    // session cookies are restored. Otherwise it should be false.
    bool restore_old_session_cookies = false;
---
+@@ -1769,6 +1777,7 @@ interface NetworkContext {
+   // Checks the given certificate against the CertVerifier and CTVerifier.
+   VerifyCert(X509Certificate certificate,
+              HostPortPair host_port,
++             NetworkAnonymizationKey network_anonymization_key,
+              string ocsp_response,
+              string sct_list)
+       => (int32 error_code, CertVerifyResult cv_result, bool pkp_bypassed);
+@@ -1777,6 +1786,7 @@ interface NetworkContext {
+   // This implementation is specific for use by Signed Exchange.
+   VerifyCertForSignedExchange(X509Certificate certificate,
+                               HostPortPair host_port,
++                              NetworkAnonymizationKey network_anonymization_key,
+                               string ocsp_response,
+                               string sct_list)
+       => (int32 error_code, CertVerifyResult cv_result, bool pkp_bypassed);
+@@ -1790,18 +1800,18 @@ interface NetworkContext {
+ 
+   // Adds explicitly-specified data as if it was processed from an
+   // HSTS header. Used by tests and implementation of chrome://net-internals.
+-  AddHSTS(string host, mojo_base.mojom.Time expiry, bool include_subdomains)
++  AddHSTS(NetworkAnonymizationKey nak, string host, mojo_base.mojom.Time expiry, bool include_subdomains)
+       => ();
+ 
+   // Returns true if it is known that `host` has requested to always be
+   // accessed via HTTPS. `is_top_level_nav` indicates whether or not the query
+   // for the HSTS state is being made by a top-level/primary/outermost frame
+   // navigation request.
+-  IsHSTSActiveForHost(string host, bool is_top_level_nav) => (bool result);
++  IsHSTSActiveForHost(NetworkAnonymizationKey nak, string host, bool is_top_level_nav) => (bool result);
+ 
+   // Retrieve values from the HSTS state from the associated contexts
+   // transport security state.
+-  GetHSTSState(string domain) => (mojo_base.mojom.DictionaryValue state);
++  GetHSTSState(NetworkAnonymizationKey nak, string domain) => (mojo_base.mojom.DictionaryValue state);
+ 
+   // Sets allowed and blocked origins respectively for the URLLoaderFactory
+   // consumers to access beyond the same-origin policy. The list is managed per
+@@ -1820,7 +1830,7 @@ interface NetworkContext {
+   // Deletes any dynamic data stored for |host| from the transport
+   // security state. Returns true iff an entry was deleted.
+   // See net::TransportSecurityState::DeleteDynamicDataForHost for more detail.
+-  DeleteDynamicDataForHost(string host) => (bool result);
++  DeleteDynamicDataForHost(NetworkAnonymizationKey nak, string host) => (bool result);
+ 
+   // Sets whether the HTTP auth cache will be split the NetworkAnonymizationKey.
+   // Only affects server (not proxy) credentials. Whenever the effective value

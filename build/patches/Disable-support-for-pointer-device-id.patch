@@ -9,14 +9,11 @@ see https://groups.google.com/a/chromium.org/g/blink-dev/c/3eU-AHH8x4k
 Need: Add-cromite-flags-support.patch
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../Disable_pointer_deviceid_support.inc             | 12 ++++++++++++
- .../features_cc/Disable_pointer_deviceid_support.inc |  8 ++++++++
- .../features_h/Disable_pointer_deviceid_support.inc  |  7 +++++++
- ui/views/win/pen_id_handler.cc                       |  5 +++++
+ .../about_flags_cc/Disable_pointer_deviceid_support.inc      | 12 ++++++++++++
+ .../ui/base/features_cc/Disable_pointer_deviceid_support.inc |  8 ++++++++
+ .../ui/base/features_h/Disable_pointer_deviceid_support.inc  |  7 +++++++
+ ui/views/win/pen_id_handler.cc                               |  5 +++++
  4 files changed, 32 insertions(+)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Disable_pointer_deviceid_support.inc
- create mode 100644 cromite_flags/ui/base/features_cc/Disable_pointer_deviceid_support.inc
- create mode 100644 cromite_flags/ui/base/features_h/Disable_pointer_deviceid_support.inc
 
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Disable_pointer_deviceid_support.inc b/cromite_flags/chrome/browser/about_flags_cc/Disable_pointer_deviceid_support.inc
 new file mode 100644
@@ -82,4 +79,3 @@ diff --git a/ui/views/win/pen_id_handler.cc b/ui/views/win/pen_id_handler.cc
    // PenDevice API only works properly on WIN11 or Win10 post v19044.
    return base::win::OSInfo::Kernel32Version() >
               base::win::Version::WIN10_21H2 ||
---

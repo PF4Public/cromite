@@ -4,13 +4,13 @@ Subject: Keep ComputePressure disabled
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../renderer/platform/runtime_enabled_features.json5      | 8 +++-----
+ .../blink/renderer/platform/runtime_enabled_features.json5        | 8 +++-----
  1 file changed, 3 insertions(+), 5 deletions(-)
 
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -1319,11 +1319,9 @@
+@@ -1450,11 +1450,9 @@
        status: "experimental",
      },
      {
@@ -25,4 +25,3 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
      },
      {
        // If enabled, allow concurrent animations via native paint worklets to
---

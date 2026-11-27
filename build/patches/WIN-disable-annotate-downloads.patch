@@ -20,4 +20,3 @@ diff --git a/components/download/internal/common/download_file_impl.cc b/compone
    parameters->request_initiator = request_initiator;
    parameters->remote_quarantine = std::move(remote_quarantine);
    RenameWithRetryInternal(std::move(parameters));
---

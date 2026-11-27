@@ -9,91 +9,22 @@ Fix startup crash for debug builds (uazo)
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../browser/firstrun/FirstRunActivityBase.java  |  2 +-
- .../android/ntp/most_visited_sites_bridge.cc    | 17 -----------------
- chrome/browser/browser_process_impl.cc          |  2 +-
- chrome/browser/chrome_content_browser_client.cc |  1 -
- ...ntent_browser_client_navigation_throttles.cc | 13 -------------
- .../chrome_metrics_services_manager_client.cc   |  4 ++++
- .../ui/search/most_visited_metrics_logger.cc    |  6 +-----
- components/ntp_tiles/BUILD.gn                   |  3 ---
- .../ntp_tiles/custom_links_manager_impl.cc      |  1 -
- components/ntp_tiles/most_visited_sites.cc      |  4 ----
- .../site_data/leveldb_site_data_store.cc        |  2 +-
- services/metrics/public/cpp/ukm_recorder.cc     |  1 +
- 12 files changed, 9 insertions(+), 47 deletions(-)
+ chrome/browser/browser_process_impl.cc                      |  2 +-
+ chrome/browser/chrome_content_browser_client.cc             |  1 -
+ .../chrome_content_browser_client_navigation_throttles.cc   | 13 -------------
+ .../metrics/chrome_metrics_services_manager_client.cc       |  4 ++++
+ chrome/browser/ui/search/most_visited_metrics_logger.cc     |  6 +-----
+ components/ntp_tiles/BUILD.gn                               |  3 ---
+ components/ntp_tiles/custom_links_manager_impl.cc           |  1 -
+ components/ntp_tiles/most_visited_sites.cc                  |  4 ----
+ .../persistence/site_data/leveldb_site_data_store.cc        |  2 +-
+ services/metrics/public/cpp/ukm_recorder.cc                 |  1 +
+ 10 files changed, 8 insertions(+), 29 deletions(-)
 
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunActivityBase.java b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunActivityBase.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunActivityBase.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunActivityBase.java
-@@ -59,7 +59,7 @@ public abstract class FirstRunActivityBase extends FullscreenSigninAndHistorySyn
-     static final String SHOW_SEARCH_ENGINE_PAGE = "ShowSearchEnginePage";
-     static final String SHOW_HISTORY_SYNC_PAGE = "ShowHistorySync";
- 
--    public static final boolean DEFAULT_METRICS_AND_CRASH_REPORTING = true;
-+    public static final boolean DEFAULT_METRICS_AND_CRASH_REPORTING = false;
- 
-     private boolean mNativeInitialized;
-     private @Nullable AppHeaderStateProvider mAppHeaderStateProvider;
-diff --git a/chrome/browser/android/ntp/most_visited_sites_bridge.cc b/chrome/browser/android/ntp/most_visited_sites_bridge.cc
---- a/chrome/browser/android/ntp/most_visited_sites_bridge.cc
-+++ b/chrome/browser/android/ntp/most_visited_sites_bridge.cc
-@@ -23,7 +23,6 @@
- #include "chrome/browser/profiles/profile.h"
- #include "components/favicon_base/favicon_types.h"
- #include "components/history/core/browser/history_service.h"
--#include "components/ntp_tiles/metrics.h"
- #include "components/ntp_tiles/most_visited_sites.h"
- #include "components/ntp_tiles/section_type.h"
- #include "components/ntp_tiles/tile_source.h"
-@@ -44,7 +43,6 @@ using ntp_tiles::NTPTilesVector;
- using ntp_tiles::SectionType;
- using ntp_tiles::TileSource;
- using ntp_tiles::TileTitleSource;
--using ntp_tiles::TileVisualType;
- 
- namespace {
- 
-@@ -261,7 +259,6 @@ void MostVisitedSitesBridge::AddOrRemoveBlockedUrl(
- 
- void MostVisitedSitesBridge::RecordPageImpression(JNIEnv* env,
-                                                   int32_t jtiles_count) {
--  ntp_tiles::metrics::RecordPageImpression(jtiles_count);
- }
- 
- void MostVisitedSitesBridge::RecordTileImpression(
-@@ -272,15 +269,6 @@ void MostVisitedSitesBridge::RecordTileImpression(
-     int32_t jtitle_source,
-     int32_t jsource,
-     const JavaRef<jobject>& jurl) {
--  GURL url = url::GURLAndroid::ToNativeGURL(env, jurl);
--  TileTitleSource title_source = static_cast<TileTitleSource>(jtitle_source);
--  TileSource source = static_cast<TileSource>(jsource);
--  TileVisualType visual_type = static_cast<TileVisualType>(jvisual_type);
--  favicon_base::IconType icon_type =
--      static_cast<favicon_base::IconType>(jicon_type);
--
--  ntp_tiles::metrics::RecordTileImpression(ntp_tiles::NTPTileImpression(
--      jindex, source, title_source, visual_type, icon_type, url));
- }
- 
- void MostVisitedSitesBridge::RecordOpenedMostVisitedItem(JNIEnv* env,
-@@ -288,11 +276,6 @@ void MostVisitedSitesBridge::RecordOpenedMostVisitedItem(JNIEnv* env,
-                                                          int32_t tile_type,
-                                                          int32_t title_source,
-                                                          int32_t source) {
--  ntp_tiles::metrics::RecordTileClick(ntp_tiles::NTPTileImpression(
--      index, static_cast<TileSource>(source),
--      static_cast<TileTitleSource>(title_source),
--      static_cast<TileVisualType>(tile_type), favicon_base::IconType::kInvalid,
--      /*url_for_rappor=*/GURL()));
- }
- 
- double MostVisitedSitesBridge::GetSuggestionScore(JNIEnv* env,
 diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_process_impl.cc
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
-@@ -1314,7 +1314,7 @@ void BrowserProcessImpl::RegisterPrefs(PrefRegistrySimple* registry) {
+@@ -1392,7 +1392,7 @@ void BrowserProcessImpl::RegisterPrefs(PrefRegistrySimple* registry) {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
    registry->RegisterBooleanPref(metrics::prefs::kMetricsReportingEnabled,
@@ -105,7 +36,7 @@ diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_pro
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1567,7 +1567,6 @@ ChromeContentBrowserClient::ChromeContentBrowserClient() {
+@@ -1598,7 +1598,6 @@ ChromeContentBrowserClient::ChromeContentBrowserClient() {
    extra_parts_.push_back(
        std::make_unique<android::ChromeContentBrowserClientGuestViewPart>());
  #endif
@@ -116,15 +47,15 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
-@@ -19,7 +19,6 @@
- #include "chrome/browser/glic/glic_navigation_throttle.h"
+@@ -22,7 +22,6 @@
+ #include "chrome/browser/glic/host/glic_guest_navigation_throttle.h"
  #include "chrome/browser/history/history_service_factory.h"
  #include "chrome/browser/interstitials/enterprise_util.h"
 -#include "chrome/browser/lookalikes/lookalike_url_navigation_throttle.h"
  #include "chrome/browser/omnibox/geolocation_navigation_throttle.h"
  #include "chrome/browser/plugins/pdf_iframe_navigation_throttle.h"
  #include "chrome/browser/policy/chrome_policy_blocklist_service_factory.h"
-@@ -285,16 +284,6 @@ void CreateAndAddChromeThrottlesForNavigation(
+@@ -290,16 +289,6 @@ void CreateAndAddChromeThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    content::NavigationHandle& handle = registry.GetNavigationHandle();
    if (handle.IsInMainFrame()) {
@@ -141,7 +72,7 @@ diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.c
      // Appends the X-Geo header to the navigation request if needed.
      if (auto throttle =
              GeolocationNavigationThrottle::MaybeCreateThrottleFor(registry)) {
-@@ -405,8 +394,6 @@ void CreateAndAddChromeThrottlesForNavigation(
+@@ -410,8 +399,6 @@ void CreateAndAddChromeThrottlesForNavigation(
      throttle_manager->MaybeCreateAndAddNavigationThrottles(registry);
    }
  
@@ -197,7 +128,7 @@ diff --git a/chrome/browser/ui/search/most_visited_metrics_logger.cc b/chrome/br
 diff --git a/components/ntp_tiles/BUILD.gn b/components/ntp_tiles/BUILD.gn
 --- a/components/ntp_tiles/BUILD.gn
 +++ b/components/ntp_tiles/BUILD.gn
-@@ -36,8 +36,6 @@ static_library("ntp_tiles") {
+@@ -68,8 +68,6 @@ static_library("ntp_tiles") {
      "icon_cacher.h",
      "icon_cacher_impl.cc",
      "icon_cacher_impl.h",
@@ -206,7 +137,7 @@ diff --git a/components/ntp_tiles/BUILD.gn b/components/ntp_tiles/BUILD.gn
      "most_visited_sites.cc",
      "most_visited_sites.h",
      "ntp_tile.cc",
-@@ -129,7 +127,6 @@ source_set("unit_tests") {
+@@ -164,7 +162,6 @@ source_set("unit_tests") {
      "custom_links_manager_impl_unittest.cc",
      "custom_links_store_unittest.cc",
      "icon_cacher_impl_unittest.cc",
@@ -217,7 +148,7 @@ diff --git a/components/ntp_tiles/BUILD.gn b/components/ntp_tiles/BUILD.gn
 diff --git a/components/ntp_tiles/custom_links_manager_impl.cc b/components/ntp_tiles/custom_links_manager_impl.cc
 --- a/components/ntp_tiles/custom_links_manager_impl.cc
 +++ b/components/ntp_tiles/custom_links_manager_impl.cc
-@@ -218,7 +218,6 @@ void CustomLinksManagerImpl::RemoveCustomLinksForPreinstalledApps() {
+@@ -222,7 +222,6 @@ void CustomLinksManagerImpl::RemoveCustomLinksForPreinstalledApps() {
        }
      }
      if (default_app_links_deleted) {
@@ -228,7 +159,7 @@ diff --git a/components/ntp_tiles/custom_links_manager_impl.cc b/components/ntp_
 diff --git a/components/ntp_tiles/most_visited_sites.cc b/components/ntp_tiles/most_visited_sites.cc
 --- a/components/ntp_tiles/most_visited_sites.cc
 +++ b/components/ntp_tiles/most_visited_sites.cc
-@@ -956,10 +956,6 @@ void MostVisitedSites::SaveTilesAndNotify(
+@@ -969,10 +969,6 @@ void MostVisitedSites::SaveTilesAndNotify(
                                     ? RemoveInvalidPreinstallApps(new_tiles)
                                     : new_tiles;
  
@@ -254,10 +185,9 @@ diff --git a/components/performance_manager/persistence/site_data/leveldb_site_d
 diff --git a/services/metrics/public/cpp/ukm_recorder.cc b/services/metrics/public/cpp/ukm_recorder.cc
 --- a/services/metrics/public/cpp/ukm_recorder.cc
 +++ b/services/metrics/public/cpp/ukm_recorder.cc
-@@ -253,4 +253,5 @@ void UkmRecorder::RemoveObserver(Observer* observer) {
+@@ -263,4 +263,5 @@ void UkmRecorder::RemoveObserver(Observer* observer) {
    observers_.RemoveObserver(observer);
  }
  
 +SET_CROMITE_FEATURE_DISABLED(kUkmFeature);
  }  // namespace ukm
---

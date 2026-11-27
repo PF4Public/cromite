@@ -6,34 +6,17 @@ the patch enables gwp asan in android and changes the activation
 conditions to 50% for all build configs.
 in android there is a test function accessible in the developer settings.
 ---
- android_webview/lib/aw_main_delegate.cc       |  2 +-
- build/config/compiler/compiler.gni            |  3 +-
- chrome/android/java/AndroidManifest.xml       |  1 +
- .../java/res/xml/developer_preferences.xml    |  3 ++
- .../tracing/settings/DeveloperSettings.java   | 20 +++++++++++
- chrome/app/chrome_main_delegate.cc            |  2 +-
- chrome/browser/platform_util_android.cc       | 33 +++++++++++++++++++
- .../chrome/browser/util/PlatformUtil.java     | 10 ++++++
- components/gwp_asan/client/gwp_asan.cc        | 10 +++---
- components/memory_system/memory_system.cc     |  2 ++
- 10 files changed, 78 insertions(+), 8 deletions(-)
+ build/config/compiler/compiler.gni        |  3 ++-
+ chrome/app/chrome_main_delegate.cc        |  2 +-
+ chrome/browser/platform_util_android.cc   | 33 +++++++++++++++++++++++++++++++
+ components/gwp_asan/client/gwp_asan.cc    |  4 ++--
+ components/memory_system/memory_system.cc |  2 ++
+ 5 files changed, 40 insertions(+), 4 deletions(-)
 
-diff --git a/android_webview/lib/aw_main_delegate.cc b/android_webview/lib/aw_main_delegate.cc
---- a/android_webview/lib/aw_main_delegate.cc
-+++ b/android_webview/lib/aw_main_delegate.cc
-@@ -411,7 +411,7 @@ void AwMainDelegate::InitializeMemorySystem(const bool is_browser_process) {
-       *base::CommandLine::ForCurrentProcess();
-   const std::string process_type =
-       command_line.GetSwitchValueASCII(switches::kProcessType);
--  const bool gwp_asan_boost_sampling = is_canary_dev || is_browser_process;
-+  const bool gwp_asan_boost_sampling = ((true)) || is_canary_dev || is_browser_process;
- 
-   // Add PoissonAllocationSampler. On Android WebView we do not have obvious
-   // observers of PoissonAllocationSampler (unless
 diff --git a/build/config/compiler/compiler.gni b/build/config/compiler/compiler.gni
 --- a/build/config/compiler/compiler.gni
 +++ b/build/config/compiler/compiler.gni
-@@ -306,10 +306,11 @@ if (is_chromeos || (enable_cast_receiver && is_linux)) {
+@@ -322,10 +322,11 @@ if (is_chromeos || (enable_cast_receiver && is_linux)) {
      enable_frame_pointers = true
    }
  } else if (is_android) {
@@ -46,84 +29,10 @@ diff --git a/build/config/compiler/compiler.gni b/build/config/compiler/compiler
        # For x86 Android, unwind tables are huge without frame pointers
        # (crbug.com/762629). Enabling frame pointers grows the code size slightly
        # but overall shrinks binaries considerably by avoiding huge unwind
-diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
---- a/chrome/android/java/AndroidManifest.xml
-+++ b/chrome/android/java/AndroidManifest.xml
-@@ -196,6 +196,7 @@ by a child template that "extends" this file.
-     <!-- Set android:largeHeap to "true" to allow more than the default
-          Java heap limit (32Mb on Nexus S, 48Mb on Xoom). -->
-       <application android:name="{% block application_name %}org.chromium.chrome.browser.base.SplitChromeApplication{% endblock %}"
-+        android:gwpAsanMode="always"
-         android:icon="@drawable/ic_launcher"
-         android:roundIcon="@drawable/ic_launcher_round"
-         android:label="Cromite"
-diff --git a/chrome/android/java/res/xml/developer_preferences.xml b/chrome/android/java/res/xml/developer_preferences.xml
---- a/chrome/android/java/res/xml/developer_preferences.xml
-+++ b/chrome/android/java/res/xml/developer_preferences.xml
-@@ -12,6 +12,9 @@ found in the LICENSE file.
-         android:fragment="org.chromium.chrome.browser.tracing.settings.TracingSettings"
-         android:key="tracing"
-         android:title="Tracing" />
-+    <Preference
-+        android:key="test_gwp_asan"
-+        android:title="Test Gwp Asan"/>
-     <org.chromium.components.browser_ui.settings.TextMessagePreference
-         android:layout_width="match_parent"
-         android:layout_height="wrap_content"
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
-@@ -6,7 +6,9 @@ package org.chromium.chrome.browser.tracing.settings;
- 
- import android.content.Context;
- import android.os.Bundle;
-+import android.widget.Toast;
- 
-+import androidx.preference.Preference;
- import org.chromium.base.ResettersForTesting;
- import org.chromium.base.supplier.MonotonicObservableSupplier;
- import org.chromium.base.supplier.NonNullObservableSupplier;
-@@ -24,11 +26,13 @@ import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider
- import org.chromium.components.browser_ui.settings.EmbeddableSettingsPage;
- import org.chromium.components.browser_ui.settings.SettingsUtils;
- import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
-+import org.chromium.chrome.browser.util.PlatformUtil;
- 
- /** Settings fragment containing preferences aimed at Chrome and web developers. */
- @NullMarked
- public class DeveloperSettings extends ChromeBaseSettingsFragment implements EmbeddableSettingsPage {
-     private static final String UI_PREF_BETA_STABLE_HINT = "beta_stable_hint";
-+    private static final String TEST_GWP_ASAN_KEY = "test_gwp_asan";
- 
-     // Non-translated strings:
-     private static final String MSG_DEVELOPER_OPTIONS_TITLE = "Developer options";
-@@ -64,6 +68,22 @@ public class DeveloperSettings extends ChromeBaseSettingsFragment implements Emb
-         if (shouldRemoveBetaStableHint()) {
-             getPreferenceScreen().removePreference(findPreference(UI_PREF_BETA_STABLE_HINT));
-         }
-+
-+        Preference mStartUpdate = findPreference(TEST_GWP_ASAN_KEY);
-+        mStartUpdate.setOnPreferenceClickListener(preference -> {
-+            Toast toast = Toast.makeText(getContext(),
-+                "Test Gwp Asan in progress. Browser should crash.", Toast.LENGTH_LONG);
-+            toast.show();
-+
-+            PlatformUtil.launchTestGwpAsan();
-+
-+            toast = Toast.makeText(getContext(),
-+                "Test Gwp Asan done. Try again, it didn't work.", Toast.LENGTH_LONG);
-+            toast.show();
-+
-+            // handle the click so the default action isn't triggered.
-+            return true;
-+        });
-     }
- 
-     private static boolean shouldRemoveBetaStableHint() {
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -1847,7 +1847,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
+@@ -2030,7 +2030,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
    const std::string process_type =
        command_line->GetSwitchValueASCII(switches::kProcessType);
    const bool is_browser_process = process_type.empty();
@@ -143,7 +52,7 @@ diff --git a/chrome/browser/platform_util_android.cc b/chrome/browser/platform_u
  #include "base/notimplemented.h"
  #include "chrome/browser/platform_util_internal.h"
  #include "ui/android/view_android.h"
-@@ -85,4 +86,36 @@ bool IsVisible(gfx::NativeView view) {
+@@ -81,4 +82,36 @@ bool IsVisible(gfx::NativeView view) {
  
  } // namespace platform_util
  
@@ -180,77 +89,27 @@ diff --git a/chrome/browser/platform_util_android.cc b/chrome/browser/platform_u
 +}
 +
  DEFINE_JNI(PlatformUtil)
-diff --git a/chrome/browser/util/android/java/src/org/chromium/chrome/browser/util/PlatformUtil.java b/chrome/browser/util/android/java/src/org/chromium/chrome/browser/util/PlatformUtil.java
---- a/chrome/browser/util/android/java/src/org/chromium/chrome/browser/util/PlatformUtil.java
-+++ b/chrome/browser/util/android/java/src/org/chromium/chrome/browser/util/PlatformUtil.java
-@@ -11,6 +11,7 @@ import android.net.Uri;
- 
- import org.jni_zero.CalledByNative;
- import org.jni_zero.JniType;
-+import org.jni_zero.NativeMethods;
- 
- import org.chromium.base.ContextUtils;
- import org.chromium.base.Log;
-@@ -47,4 +48,13 @@ public class PlatformUtil {
-             Log.e(TAG, "cannot find activity to launch %s", url, e);
-         }
-     }
-+
-+    public static String launchTestGwpAsan() {
-+        return PlatformUtilJni.get().testGwpAsan();
-+    }
-+
-+    @NativeMethods
-+    interface Natives {
-+        String testGwpAsan();
-+    }
- }
 diff --git a/components/gwp_asan/client/gwp_asan.cc b/components/gwp_asan/client/gwp_asan.cc
 --- a/components/gwp_asan/client/gwp_asan.cc
 +++ b/components/gwp_asan/client/gwp_asan.cc
-@@ -88,21 +88,21 @@ constexpr int kDefaultMaxMetadata = 210;
- constexpr int kDefaultTotalPages = kCpuIs64Bit ? 2048 : kDefaultMaxMetadata * 2;
- constexpr int kDefaultAllocationSamplingMultiplier = 1500;
- constexpr int kDefaultAllocationSamplingRange = 16;
--constexpr double kDefaultProcessSamplingProbability = 0.01;
-+constexpr double kDefaultProcessSamplingProbability = 0.5;
- #elif BUILDFLAG(IS_ANDROID)
- constexpr int kDefaultMaxAllocations = 70;
- constexpr int kDefaultMaxMetadata = 255;
- constexpr int kDefaultTotalPages = 512;
- constexpr int kDefaultAllocationSamplingMultiplier = 2000;
- constexpr int kDefaultAllocationSamplingRange = 20;
--constexpr double kDefaultProcessSamplingProbability = 0.015;
-+constexpr double kDefaultProcessSamplingProbability = 0.5;
- #else
- constexpr int kDefaultMaxAllocations = 70;
- constexpr int kDefaultMaxMetadata = 255;
- constexpr int kDefaultTotalPages = kCpuIs64Bit ? 2048 : kDefaultMaxMetadata * 2;
- constexpr int kDefaultAllocationSamplingMultiplier = 1000;
- constexpr int kDefaultAllocationSamplingRange = 16;
--constexpr double kDefaultProcessSamplingProbability = 0.015;
-+constexpr double kDefaultProcessSamplingProbability = 0.5;
- #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) ||
-         // BUILDFLAG(IS_FUCHSIA)
- constexpr int kDefaultProcessSamplingBoost2 = 10;
-@@ -535,7 +535,7 @@ void EnableForMalloc(bool boost_sampling, std::string_view process_type) {
+@@ -573,7 +573,7 @@ void EnableForMalloc(bool boost_sampling, std::string_view process_type) {
    std::ignore = init_once;
  #else
    std::ignore = internal::kGwpAsanMalloc;
--  DLOG(WARNING) << "base::allocator shims are unavailable for GWP-ASan.";
-+  LOG(WARNING) << "MemorySystem: base::allocator shims are unavailable for GWP-ASan.";
- #endif  // PA_BUILDFLAG(USE_ALLOCATOR_SHIM)
+-  DLOG(WARNING) << "GWP-ASan for malloc is disabled without PartitionAlloc as "
++  LOG(WARNING) << "MemorySystem: GWP-ASan for malloc is disabled without PartitionAlloc as "
+                    "malloc.";
+ #endif  // PA_BUILDFLAG(USE_PARTITION_ALLOC_AS_MALLOC)
  }
- 
-@@ -559,7 +559,7 @@ void EnableForPartitionAlloc(bool boost_sampling,
+@@ -605,7 +605,7 @@ void EnableForPartitionAlloc(bool boost_sampling,
    std::ignore = init_once;
  #else
    std::ignore = internal::kGwpAsanPartitionAlloc;
--  DLOG(WARNING) << "PartitionAlloc hooks are unavailable for GWP-ASan.";
-+  LOG(WARNING) << "MemorySystem: PartitionAlloc hooks are unavailable for GWP-ASan.";
- #endif  // PA_BUILDFLAG(USE_PARTITION_ALLOC)
+-  DLOG(WARNING) << "GWP-ASan for PartitionAlloc is disabled in this build.";
++  LOG(WARNING) << "MemorySystem: GWP-ASan for PartitionAlloc is disabled in this build.";
+ #endif  // PA_BUILDFLAG(USE_PARTITION_ALLOC) &&
+         // !PA_BUILDFLAG(MEMORY_TOOL_REPLACES_ALLOCATOR)
  }
- 
 diff --git a/components/memory_system/memory_system.cc b/components/memory_system/memory_system.cc
 --- a/components/memory_system/memory_system.cc
 +++ b/components/memory_system/memory_system.cc
@@ -262,7 +121,7 @@ diff --git a/components/memory_system/memory_system.cc b/components/memory_syste
  #include "base/allocator/dispatcher/dispatcher.h"
  #include "base/allocator/dispatcher/initializer.h"
  #include "base/debug/crash_logging.h"
-@@ -197,6 +198,7 @@ void MemorySystem::Impl::Initialize(
+@@ -209,6 +210,7 @@ void MemorySystem::Impl::Initialize(
  
    if (gwp_asan_parameters) {
      InitializeGwpASan(*gwp_asan_parameters, initialization_data);
@@ -270,4 +129,3 @@ diff --git a/components/memory_system/memory_system.cc b/components/memory_syste
    }
  
    if (profiling_client_parameters) {
---

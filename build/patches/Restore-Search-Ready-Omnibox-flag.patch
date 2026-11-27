@@ -9,81 +9,9 @@ Disable search-ready omnibox by default
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/browser/flags/android/chrome_feature_list.cc |  1 +
- .../chrome/browser/flags/ChromeFeatureList.java     |  1 +
- .../DropdownItemViewInfoListBuilder.java            |  8 +++++++-
- .../restore-Search-Ready-Omnibox-flag.inc           | 13 +++++++++++++
- .../restore-Search-Ready-Omnibox-flag.inc           |  3 +++
- .../restore-Search-Ready-Omnibox-flag.inc           |  1 +
- 6 files changed, 26 insertions(+), 1 deletion(-)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/restore-Search-Ready-Omnibox-flag.inc
- create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/restore-Search-Ready-Omnibox-flag.inc
- create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/restore-Search-Ready-Omnibox-flag.inc
+ .../about_flags_cc/restore-Search-Ready-Omnibox-flag.inc    | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
 
-diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
---- a/chrome/browser/flags/android/chrome_feature_list.cc
-+++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -450,6 +450,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
-     &kReadAloudIPHMenuButtonHighlightCCT,
-     &kRecordSuppressionMetrics,
-     &kReengagementNotification,
-+    &kSearchReadyOmniboxFeature,
-     &kRelatedSearchesAllLanguage,
-     &kRelatedSearchesSwitch,
-     &kReloadTabUiResourcesIfChanged,
-diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
---- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-+++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -627,6 +627,7 @@ public abstract class ChromeFeatureList {
-     public static final String MIGRATE_MANAGEMENT_TO_WEBUI_ON_MOBILE =
-             "MigrateManagementPageToWebUIOnMobile";
-     public static final String MOST_VISITED_TILES_CUSTOMIZATION = "MostVisitedTilesCustomization";
-+    public static final String SEARCH_READY_OMNIBOX = "SearchReadyOmnibox";
-     public static final String MOST_VISITED_TILES_RESELECT = "MostVisitedTilesReselect";
-     public static final String MOVE_TO_FRONT_IN_LAUNCH_INTENT_DISPATCHER =
-             "MoveToFrontInLaunchIntentDispatcher";
-diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/DropdownItemViewInfoListBuilder.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/DropdownItemViewInfoListBuilder.java
---- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/DropdownItemViewInfoListBuilder.java
-+++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/DropdownItemViewInfoListBuilder.java
-@@ -14,6 +14,7 @@ import org.chromium.build.annotations.Initializer;
- import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.omnibox.UrlBarEditingTextStateProvider;
- import org.chromium.chrome.browser.omnibox.styles.OmniboxImageSupplier;
- import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
-@@ -55,6 +56,7 @@ class DropdownItemViewInfoListBuilder {
-     private @Nullable OmniboxImageSupplier mImageSupplier;
-     private final BookmarkState mBookmarkState;
-     private final MonotonicObservableSupplier<@ControlsPosition Integer> mToolbarPositionSupplier;
-+    private EditUrlSuggestionProcessor mEditUrlSuggestionProcessor;
- 
-     DropdownItemViewInfoListBuilder(
-             Supplier<@Nullable Tab> tabSupplier,
-@@ -116,10 +118,11 @@ class DropdownItemViewInfoListBuilder {
-         AutocompleteUIContext uiContext =
-                 createUIContext(context, host, textProvider, actionDelegate);
- 
--        registerSuggestionProcessor(new EditUrlSuggestionProcessor(uiContext));
-+        mEditUrlSuggestionProcessor = new EditUrlSuggestionProcessor(uiContext);
-         registerSuggestionProcessor(new AnswerSuggestionProcessor(uiContext));
-         registerSuggestionProcessor(new ClipboardSuggestionProcessor(uiContext));
-         registerSuggestionProcessor(new EntitySuggestionProcessor(uiContext));
-+        registerSuggestionProcessor(mEditUrlSuggestionProcessor);
-         registerSuggestionProcessor(new TailSuggestionProcessor(uiContext));
-         registerSuggestionProcessor(new MostVisitedTilesProcessor(uiContext));
-         registerSuggestionProcessor(new TabGroupSuggestionProcessor(uiContext));
-@@ -185,6 +188,9 @@ class DropdownItemViewInfoListBuilder {
-             mImageSupplier.onNativeInitialized();
-         }
- 
-+        if (ChromeFeatureList.isEnabled(ChromeFeatureList.SEARCH_READY_OMNIBOX) == false) {
-+            mPriorityOrderedSuggestionProcessors.remove(mEditUrlSuggestionProcessor);
-+        }
-         for (int index = 0; index < mPriorityOrderedSuggestionProcessors.size(); index++) {
-             mPriorityOrderedSuggestionProcessors.get(index).onNativeInitialized();
-         }
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/restore-Search-Ready-Omnibox-flag.inc b/cromite_flags/chrome/browser/about_flags_cc/restore-Search-Ready-Omnibox-flag.inc
 new file mode 100644
 --- /dev/null
@@ -102,18 +30,3 @@ new file mode 100644
 +#endif
 +
 +#endif
-diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/restore-Search-Ready-Omnibox-flag.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/restore-Search-Ready-Omnibox-flag.inc
-new file mode 100644
---- /dev/null
-+++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/restore-Search-Ready-Omnibox-flag.inc
-@@ -0,0 +1,3 @@
-+CROMITE_FEATURE(kSearchReadyOmniboxFeature,
-+               "SearchReadyOmnibox",
-+               base::FEATURE_ENABLED_BY_DEFAULT);
-diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/restore-Search-Ready-Omnibox-flag.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/restore-Search-Ready-Omnibox-flag.inc
-new file mode 100644
---- /dev/null
-+++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/restore-Search-Ready-Omnibox-flag.inc
-@@ -0,0 +1 @@
-+BASE_DECLARE_FEATURE(kSearchReadyOmniboxFeature);
---

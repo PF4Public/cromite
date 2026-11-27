@@ -15,22 +15,18 @@ fonts-fingerprint-mitigation flag, which is active by default.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../Fonts-fingerprinting-mitigation.inc       |   8 +
- .../Fonts-fingerprinting-mitigation.inc       |   1 +
- .../Fonts-fingerprinting-mitigation.inc       |  10 +
- skia/ext/skia_utils_win.cc                    |  20 ++
- skia/ext/skia_utils_win.h                     |   3 +
- third_party/blink/public/common/features.h    |   3 +
- third_party/blink/renderer/platform/BUILD.gn  |   1 +
- .../renderer/platform/fonts/font_cache.h      |   2 +-
- .../fonts/skia/bromite_allowed_fonts.h        | 271 ++++++++++++++++++
- .../platform/fonts/skia/font_cache_skia.cc    |  46 ++-
- .../platform/fonts/win/font_cache_skia_win.cc |   9 +-
+ .../Fonts-fingerprinting-mitigation.inc            |   8 +
+ .../Fonts-fingerprinting-mitigation.inc            |   1 +
+ .../Fonts-fingerprinting-mitigation.inc            |  10 +
+ skia/ext/skia_utils_win.cc                         |  20 ++
+ skia/ext/skia_utils_win.h                          |   3 +
+ third_party/blink/public/common/features.h         |   3 +
+ third_party/blink/renderer/platform/BUILD.gn       |   1 +
+ .../blink/renderer/platform/fonts/font_cache.h     |   2 +-
+ .../platform/fonts/skia/bromite_allowed_fonts.h    | 271 +++++++++++++++++++++
+ .../platform/fonts/skia/font_cache_skia.cc         |  46 +++-
+ .../platform/fonts/win/font_cache_skia_win.cc      |   9 +-
  11 files changed, 363 insertions(+), 11 deletions(-)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Fonts-fingerprinting-mitigation.inc
- create mode 100644 cromite_flags/content/common/features_cc/Fonts-fingerprinting-mitigation.inc
- create mode 100644 cromite_flags/third_party/blink/common/features_cc/Fonts-fingerprinting-mitigation.inc
- create mode 100644 third_party/blink/renderer/platform/fonts/skia/bromite_allowed_fonts.h
 
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Fonts-fingerprinting-mitigation.inc b/cromite_flags/chrome/browser/about_flags_cc/Fonts-fingerprinting-mitigation.inc
 new file mode 100644
@@ -119,7 +115,7 @@ diff --git a/skia/ext/skia_utils_win.h b/skia/ext/skia_utils_win.h
 diff --git a/third_party/blink/public/common/features.h b/third_party/blink/public/common/features.h
 --- a/third_party/blink/public/common/features.h
 +++ b/third_party/blink/public/common/features.h
-@@ -441,6 +441,9 @@ BASE_DECLARE_FEATURE_PARAM(bool, kDeferFadeOutScrollbarUntilMouseWheelEnded);
+@@ -465,6 +465,9 @@ BASE_DECLARE_FEATURE_PARAM(bool, kDeferFadeOutScrollbarUntilMouseWheelEnded);
  
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kFencedFrames);
  
@@ -132,7 +128,7 @@ diff --git a/third_party/blink/public/common/features.h b/third_party/blink/publ
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -804,6 +804,7 @@ component("platform") {
+@@ -877,6 +877,7 @@ component("platform") {
      "fonts/simple_font_data.cc",
      "fonts/simple_font_data.h",
      "fonts/skia/font_cache_skia.cc",
@@ -143,7 +139,7 @@ diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/re
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.h b/third_party/blink/renderer/platform/fonts/font_cache.h
 --- a/third_party/blink/renderer/platform/fonts/font_cache.h
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.h
-@@ -283,7 +283,7 @@ class PLATFORM_EXPORT FontCache final {
+@@ -288,7 +288,7 @@ class PLATFORM_EXPORT FontCache final {
  
    sk_sp<SkTypeface> CreateTypeface(const FontDescription&,
                                     const FontFaceCreationParams&,
@@ -431,7 +427,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc
 --- a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc
 +++ b/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc
-@@ -63,12 +63,35 @@
+@@ -65,12 +65,35 @@
  #error This file should not be used by MacOS.
  #endif
  
@@ -467,7 +463,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b
  namespace {
  const FontPlatformData* CreateFontPlatformDataForTypeface(
      sk_sp<SkTypeface> typeface,
-@@ -262,7 +285,7 @@ const SimpleFontData* FontCache::GetLastResortFallbackFont(
+@@ -276,7 +299,7 @@ const SimpleFontData* FontCache::GetLastResortFallbackFont(
  sk_sp<SkTypeface> FontCache::CreateTypeface(
      const FontDescription& font_description,
      const FontFaceCreationParams& creation_params,
@@ -476,7 +472,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b
  #if !BUILDFLAG(IS_WIN) && !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_FUCHSIA)
    // TODO(fuchsia): Revisit this and other font code for Fuchsia.
  
-@@ -280,6 +303,16 @@ sk_sp<SkTypeface> FontCache::CreateTypeface(
+@@ -294,6 +317,16 @@ sk_sp<SkTypeface> FontCache::CreateTypeface(
    DCHECK_NE(family, font_family_names::kSystemUi);
    // convert the name to utf8
    name = family.Utf8();
@@ -493,7 +489,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b
  
  #if BUILDFLAG(IS_ANDROID)
    // If this is a locale-specific family, try looking up locale-specific
-@@ -287,12 +320,12 @@ sk_sp<SkTypeface> FontCache::CreateTypeface(
+@@ -301,12 +334,12 @@ sk_sp<SkTypeface> FontCache::CreateTypeface(
    if (const char* locale_family = GetLocaleSpecificFamilyName(family)) {
      if (sk_sp<SkTypeface> typeface =
              CreateLocaleSpecificTypeface(font_description, locale_family))
@@ -508,7 +504,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b
  }
  
  #if !BUILDFLAG(IS_WIN)
-@@ -302,6 +335,7 @@ const FontPlatformData* FontCache::CreateFontPlatformData(
+@@ -316,6 +349,7 @@ const FontPlatformData* FontCache::CreateFontPlatformData(
      float font_size,
      AlternateFontName alternate_name) {
    std::string name;
@@ -516,7 +512,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc b
  
    sk_sp<SkTypeface> typeface;
  #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
-@@ -319,12 +353,12 @@ const FontPlatformData* FontCache::CreateFontPlatformData(
+@@ -333,12 +367,12 @@ const FontPlatformData* FontCache::CreateFontPlatformData(
  #endif
    if (alternate_name == AlternateFontName::kLocalUniqueFace ||
        noto_color_emoji_from_gmscore) {
@@ -573,4 +569,3 @@ diff --git a/third_party/blink/renderer/platform/fonts/win/font_cache_skia_win.c
          if (!typeface ||
              !TypefacesMatchesFamily(typeface.get(), adjusted_name)) {
            return nullptr;
---

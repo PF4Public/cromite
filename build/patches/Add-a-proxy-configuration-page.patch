@@ -16,82 +16,35 @@ Credits to @uazo for the LocalState integration.
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/android/java/res/values/values.xml     |   3 +
- .../java/res/xml/privacy_preferences.xml      |   4 +
- .../privacy/settings/PrivacySettings.java     |   1 +
- .../chrome_autocomplete_provider_client.cc    |   1 +
- chrome/browser/browser_resources.grd          |   3 +
- chrome/browser/net/proxy_service_factory.cc   |  25 +-
- chrome/browser/net/proxy_service_factory.h    |   3 +
- chrome/browser/prefs/browser_prefs.cc         |   2 +
- .../prefs/chrome_command_line_pref_store.cc   |   2 +-
- chrome/browser/resources/proxy_config.css     |  61 +++
- chrome/browser/resources/proxy_config.html    |  77 ++++
- chrome/browser/resources/proxy_config.js      | 278 +++++++++++++
- chrome/browser/ui/webui/BUILD.gn              |   2 +
- .../browser/ui/webui/chrome_web_ui_configs.cc |   3 +
- chrome/browser/ui/webui/proxy_config_ui.cc    | 393 ++++++++++++++++++
- chrome/browser/ui/webui/proxy_config_ui.h     |  41 ++
- chrome/common/webui_url_constants.cc          |   1 +
- chrome/common/webui_url_constants.h           |   2 +
- .../pref_proxy_config_tracker_impl.cc         |   5 +-
- .../proxy_config/proxy_config_dictionary.cc   |  30 +-
- .../proxy_config/proxy_config_dictionary.h    |   7 +-
- .../proxy_config/proxy_policy_handler.cc      |   2 +-
- .../browser/api/proxy/proxy_api_helpers.cc    |   3 +-
- net/features.gni                              |   2 +-
- net/proxy_resolution/pac_file_fetcher_impl.cc |   8 -
- net/proxy_resolution/proxy_config.cc          |  53 ++-
- net/proxy_resolution/proxy_config.h           |   3 +
- 27 files changed, 989 insertions(+), 26 deletions(-)
- create mode 100644 chrome/browser/resources/proxy_config.css
- create mode 100644 chrome/browser/resources/proxy_config.html
- create mode 100644 chrome/browser/resources/proxy_config.js
- create mode 100644 chrome/browser/ui/webui/proxy_config_ui.cc
- create mode 100644 chrome/browser/ui/webui/proxy_config_ui.h
+ .../chrome_autocomplete_provider_client.cc         |   1 +
+ chrome/browser/browser_resources.grd               |   3 +
+ chrome/browser/net/proxy_service_factory.cc        |  91 ++++-
+ chrome/browser/net/proxy_service_factory.h         |   3 +
+ chrome/browser/prefs/browser_prefs.cc              |   2 +
+ .../prefs/chrome_command_line_pref_store.cc        |   2 +-
+ chrome/browser/resources/proxy_config.css          |  61 ++++
+ chrome/browser/resources/proxy_config.html         |  77 ++++
+ chrome/browser/resources/proxy_config.js           | 278 +++++++++++++++
+ chrome/browser/ui/webui/chrome_web_ui_configs.cc   |   3 +
+ chrome/browser/ui/webui/proxy_config_ui.cc         | 393 +++++++++++++++++++++
+ chrome/browser/ui/webui/proxy_config_ui.h          |  41 +++
+ chrome/common/webui_url_constants.cc               |   1 +
+ chrome/common/webui_url_constants.h                |   2 +
+ .../proxy_config/pref_proxy_config_tracker_impl.cc |   5 +-
+ components/proxy_config/proxy_config_dictionary.cc |  30 +-
+ components/proxy_config/proxy_config_dictionary.h  |   7 +-
+ components/proxy_config/proxy_policy_handler.cc    |   2 +-
+ extensions/browser/api/proxy/proxy_api_helpers.cc  |   3 +-
+ net/features.gni                                   |   2 +-
+ net/proxy_resolution/pac_file_fetcher_impl.cc      |   8 -
+ net/proxy_resolution/proxy_config.cc               |  53 ++-
+ net/proxy_resolution/proxy_config.h                |   3 +
+ 23 files changed, 1043 insertions(+), 28 deletions(-)
 
-diff --git a/chrome/android/java/res/values/values.xml b/chrome/android/java/res/values/values.xml
---- a/chrome/android/java/res/values/values.xml
-+++ b/chrome/android/java/res/values/values.xml
-@@ -22,6 +22,9 @@ found in the LICENSE file.
-     <!-- Compositor Tab Title Text -->
-     <bool name="compositor_tab_title_fake_bold_text">true</bool>
- 
-+    <string name="proxy_title">Proxy configuration</string>
-+    <string name="proxy_url">chrome://proxy</string>
-+
-     <!-- Download InfoBar animation. -->
-     <integer name="downloading_fill_animation_fill_in_delay">1200</integer>
-     <integer name="downloading_fill_animation_fill_out_delay">200</integer>
-diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
---- a/chrome/android/java/res/xml/privacy_preferences.xml
-+++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -10,6 +10,10 @@ found in the LICENSE file.
-     <PreferenceCategory
-         android:key="privacy_section"
-         android:title="@string/privacy_section_title" />
-+    <org.chromium.chrome.browser.about_settings.HyperlinkPreference
-+        android:key="proxy"
-+        android:title="@string/proxy_title"
-+        app:url="@string/proxy_url" />
-     <Preference
-         android:key="clear_browsing_data"
-         android:title="@string/clear_browsing_data_title"
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -105,6 +105,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-     private static final String PREF_PASSWORD_LEAK_DETECTION = "password_leak_detection";
-     private static final String PREF_SYNC_AND_SERVICES_LINK = "sync_and_services_link";
-     private static final String PREF_PRIVACY_GUIDE = "privacy_guide";
-+    private static final String PREF_PROXY_OPTIONS = "proxy";
-     private static final String PREF_INCOGNITO_LOCK = "incognito_lock";
-     private static final String PREF_JAVASCRIPT_OPTIMIZER = "javascript_optimizer";
-     @VisibleForTesting static final String PREF_DO_NOT_TRACK = "do_not_track";
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-@@ -454,6 +454,7 @@ ChromeAutocompleteProviderClient::GetBuiltinsToProvideAsUserTypes() {
+@@ -468,6 +468,7 @@ ChromeAutocompleteProviderClient::GetBuiltinsToProvideAsUserTypes() {
    builtins_to_provide.push_back(chrome::kChromeUISettingsURL16);
  #endif
    builtins_to_provide.push_back(chrome::kChromeUIVersionURL16);
@@ -102,7 +55,7 @@ diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc 
 diff --git a/chrome/browser/browser_resources.grd b/chrome/browser/browser_resources.grd
 --- a/chrome/browser/browser_resources.grd
 +++ b/chrome/browser/browser_resources.grd
-@@ -196,6 +196,9 @@
+@@ -200,6 +200,9 @@
        <if expr="_google_chrome">
          <include name="IDR_PREF_HASH_SEED_BIN" file="resources\settings\internal\pref_hash_seed.bin" type="BINDATA" />
        </if>
@@ -115,28 +68,100 @@ diff --git a/chrome/browser/browser_resources.grd b/chrome/browser/browser_resou
 diff --git a/chrome/browser/net/proxy_service_factory.cc b/chrome/browser/net/proxy_service_factory.cc
 --- a/chrome/browser/net/proxy_service_factory.cc
 +++ b/chrome/browser/net/proxy_service_factory.cc
-@@ -6,6 +6,7 @@
+@@ -6,6 +6,8 @@
  
  #include <utility>
  
 +#include "base/logging.h"
++#include "base/memory/raw_ptr.h"
  #include "base/task/single_thread_task_runner.h"
  #include "build/build_config.h"
  #include "build/chromeos_buildflags.h"
-@@ -13,6 +14,9 @@
+@@ -13,6 +15,12 @@
  #include "content/public/browser/browser_task_traits.h"
  #include "content/public/browser/browser_thread.h"
  #include "net/proxy_resolution/proxy_config_service.h"
++#include "net/proxy_resolution/proxy_config_with_annotation.h"
 +#include "components/proxy_config/proxy_config_pref_names.h"
++#include "components/proxy_config/proxy_prefs.h"
++#include "components/prefs/pref_change_registrar.h"
 +#include "components/prefs/pref_service.h"
 +#include "components/prefs/pref_registry_simple.h"
  
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chromeos/ash/components/network/proxy/proxy_config_service_impl.h"
-@@ -59,8 +63,22 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfProfile(
+@@ -20,6 +28,64 @@
+ 
+ using content::BrowserThread;
+ 
++namespace {
++
++// Tracks the proxy preference in both the profile's preferences and in the
++// global Local State. The chrome.proxy extension API writes to the profile's
++// preferences while the chrome://proxy page (added by the
++// Add-a-proxy-configuration-page patch) and the command line switches write
++// to the Local State. The profile's setting takes precedence while it is
++// explicitly set (policy, extension or user); otherwise the Local State
++// setting is used.
++class ProfileAndLocalStateProxyTracker : public PrefProxyConfigTrackerImpl {
++ public:
++  ProfileAndLocalStateProxyTracker(
++      PrefService* profile_prefs,
++      PrefService* local_state_prefs,
++      policy::PolicyService* policy_service,
++      enterprise_net::EnterpriseProxyService* enterprise_proxy_service)
++      : PrefProxyConfigTrackerImpl(
++            profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
++            policy_service, enterprise_proxy_service),
++        policy_service_(policy_service) {
++    local_state_registrar_.Init(local_state_prefs);
++    local_state_registrar_.Add(
++        proxy_config::prefs::kProxy,
++        base::BindRepeating(
++            &ProfileAndLocalStateProxyTracker::OnLocalStateProxyPrefChanged,
++            base::Unretained(this)));
++    Reevaluate();
++  }
++
++ private:
++  // The base class forwards profile preference changes here.
++  void OnProxyConfigChanged(ProxyPrefs::ConfigState config_state,
++                            const net::ProxyConfigWithAnnotation& config)
++      override {
++    Reevaluate();
++  }
++
++  void OnLocalStateProxyPrefChanged() { Reevaluate(); }
++
++  void Reevaluate() {
++    net::ProxyConfigWithAnnotation config;
++    ProxyPrefs::ConfigState state =
++        ReadPrefConfig(prefs(), &config, policy_service_);
++    if (!PrefPrecedes(state)) {
++      // The profile's proxy setting is at its default (or invalid); use the
++      // global Local State setting instead.
++      state = ReadPrefConfig(local_state_registrar_.prefs(), &config,
++                             policy_service_);
++    }
++    PrefProxyConfigTrackerImpl::OnProxyConfigChanged(state, config);
++  }
++
++  raw_ptr<policy::PolicyService> policy_service_;
++  PrefChangeRegistrar local_state_registrar_;
++};
++
++}  // namespace
++
+ // static
+ std::unique_ptr<net::ProxyConfigService>
+ ProxyServiceFactory::CreateProxyConfigService(PrefProxyConfigTracker* tracker,
+@@ -60,9 +126,23 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfProfile(
    return std::make_unique<ash::ProxyConfigServiceImpl>(
        profile_prefs, local_state_prefs, nullptr);
  #else
+-  return std::make_unique<PrefProxyConfigTrackerImpl>(
+-      profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
+-      policy_service, enterprise_proxy_service);
 +  // Migrate from profile_prefs to local_state_prefs
 +  if (!local_state_prefs->GetBoolean("proxy_migrated")) {
 +    const base::DictValue& dict =
@@ -151,13 +176,13 @@ diff --git a/chrome/browser/net/proxy_service_factory.cc b/chrome/browser/net/pr
 +    local_state_prefs->SetBoolean("proxy_migrated", true);
 +    local_state_prefs->CommitPendingWrite();
 +  }
-   return std::make_unique<PrefProxyConfigTrackerImpl>(
--      profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
-+      local_state_prefs, /*proxy_config_service_task_runner=*/nullptr,
-       policy_service, enterprise_proxy_service);
++  return std::make_unique<ProfileAndLocalStateProxyTracker>(
++      profile_prefs, local_state_prefs, policy_service,
++      enterprise_proxy_service);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  }
-@@ -78,3 +96,8 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfLocalState(
+ 
+@@ -79,3 +159,8 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfLocalState(
        /*proxy_config_service_task_runner=*/nullptr, /*policy_service=*/nullptr);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  }
@@ -197,7 +222,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #include "chrome/browser/net/system_network_context_manager.h"
  #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
  #include "chrome/browser/notifications/notification_display_service_impl.h"
-@@ -1478,6 +1479,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1768,6 +1769,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    ProfileAttributesEntry::RegisterLocalStatePrefs(registry);
    ProfileAttributesStorage::RegisterPrefs(registry);
    ProfileNetworkContextService::RegisterLocalStatePrefs(registry);
@@ -208,7 +233,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
 diff --git a/chrome/browser/prefs/chrome_command_line_pref_store.cc b/chrome/browser/prefs/chrome_command_line_pref_store.cc
 --- a/chrome/browser/prefs/chrome_command_line_pref_store.cc
 +++ b/chrome/browser/prefs/chrome_command_line_pref_store.cc
-@@ -161,7 +161,7 @@ void ChromeCommandLinePrefStore::ApplyProxyMode() {
+@@ -162,7 +162,7 @@ void ChromeCommandLinePrefStore::ApplyProxyMode() {
          command_line()->GetSwitchValueASCII(switches::kProxyBypassList);
      SetValue(proxy_config::prefs::kProxy,
               base::Value(ProxyConfigDictionary::CreateFixedServers(
@@ -648,30 +673,18 @@ new file mode 100644
 +
 +  return ProxyConfigView;
 +})();
-diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
---- a/chrome/browser/ui/webui/BUILD.gn
-+++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -35,6 +35,8 @@ source_set("configs") {
-     "chrome_untrusted_web_ui_configs.h",
-     "chrome_web_ui_configs.cc",
-     "chrome_web_ui_configs.h",
-+    "proxy_config_ui.cc",
-+    "proxy_config_ui.h",
-   ]
- 
-   configs += [ "//build/config/compiler:wexit_time_destructors" ]
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -50,6 +50,7 @@
- #include "chrome/browser/ui/webui/omnibox/omnibox_ui.h"
+@@ -49,6 +49,7 @@
+ #include "chrome/browser/ui/webui/omnibox_internals/omnibox_internals_ui.h"
  #include "chrome/browser/ui/webui/policy/policy_ui.h"
  #include "chrome/browser/ui/webui/predictors/predictors_ui.h"
 +#include "chrome/browser/ui/webui/proxy_config_ui.h"
  #include "chrome/browser/ui/webui/regional_capabilities_internals/regional_capabilities_internals_ui.h"
  #include "chrome/browser/ui/webui/saved_tab_groups_unsupported/saved_tab_groups_unsupported_ui.h"
  #include "chrome/browser/ui/webui/segmentation_internals/segmentation_internals_ui.h"
-@@ -485,6 +486,8 @@ void RegisterChromeWebUIConfigs() {
+@@ -512,6 +513,8 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<SigninEmailConfirmationUIConfig>());
  #endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
  
@@ -1127,7 +1140,7 @@ new file mode 100644
 diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_constants.cc
 --- a/chrome/common/webui_url_constants.cc
 +++ b/chrome/common/webui_url_constants.cc
-@@ -120,6 +120,7 @@ bool IsSystemWebUIHost(std::string_view host) {
+@@ -119,6 +119,7 @@ bool IsSystemWebUIHost(std::string_view host) {
  // Add hosts here to be suggested by BuiltinProvider.
  base::span<const base::cstring_view> ChromeURLHosts() {
    static constexpr auto kChromeURLHosts = std::to_array<base::cstring_view>({
@@ -1138,7 +1151,7 @@ diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_cons
 diff --git a/chrome/common/webui_url_constants.h b/chrome/common/webui_url_constants.h
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
-@@ -222,6 +222,8 @@ inline constexpr char kChromeUINetInternalsHost[] = "net-internals";
+@@ -224,6 +224,8 @@ inline constexpr char kChromeUINetInternalsHost[] = "net-internals";
  inline constexpr char kChromeUINetInternalsURL[] = "chrome://net-internals/";
  inline constexpr char kChromeUINewTabHost[] = "newtab";
  inline constexpr char kChromeUINewTabFooterHost[] = "newtab-footer";
@@ -1157,9 +1170,9 @@ diff --git a/components/proxy_config/pref_proxy_config_tracker_impl.cc b/compone
 -                                   ProxyConfigDictionary::CreateSystem());
 +                                   ProxyConfigDictionary::CreateDirect());
    registry->RegisterListPref(proxy_config::prefs::kProxyOverrideRules);
- #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
-   registry->RegisterIntegerPref(
-@@ -599,7 +599,7 @@ void PrefProxyConfigTrackerImpl::RegisterPrefs(PrefRegistrySimple* registry) {
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
+     BUILDFLAG(IS_ANDROID)
+@@ -601,7 +601,7 @@ void PrefProxyConfigTrackerImpl::RegisterPrefs(PrefRegistrySimple* registry) {
  void PrefProxyConfigTrackerImpl::RegisterProfilePrefs(
      PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref(proxy_config::prefs::kProxy,
@@ -1167,8 +1180,8 @@ diff --git a/components/proxy_config/pref_proxy_config_tracker_impl.cc b/compone
 +                                   ProxyConfigDictionary::CreateDirect());
    registry->RegisterBooleanPref(proxy_config::prefs::kUseSharedProxies, false);
    registry->RegisterListPref(proxy_config::prefs::kProxyOverrideRules);
- #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
-@@ -801,6 +801,7 @@ bool PrefProxyConfigTrackerImpl::PrefConfigToNetConfig(
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
+@@ -805,6 +805,7 @@ bool PrefProxyConfigTrackerImpl::PrefConfigToNetConfig(
        if (proxy_dict.GetBypassList(&proxy_bypass)) {
          proxy_config.proxy_rules().bypass_rules.ParseFromString(proxy_bypass);
        }
@@ -1330,7 +1343,7 @@ diff --git a/extensions/browser/api/proxy/proxy_api_helpers.cc b/extensions/brow
 diff --git a/net/features.gni b/net/features.gni
 --- a/net/features.gni
 +++ b/net/features.gni
-@@ -61,7 +61,7 @@ declare_args() {
+@@ -75,7 +75,7 @@ declare_args() {
    # Bracketed URIs parsing is only available for debug builds.
    # TODO(crbug.com/365771838): Ensure tests are updated if needed if this
    # feature is changed at all.
@@ -1440,4 +1453,3 @@ diff --git a/net/proxy_resolution/proxy_config.h b/net/proxy_resolution/proxy_co
  
      // Returns one of {&proxies_for_http, &proxies_for_https, &proxies_for_ftp,
      // &fallback_proxies}, or NULL if there is no proxy to use.
---

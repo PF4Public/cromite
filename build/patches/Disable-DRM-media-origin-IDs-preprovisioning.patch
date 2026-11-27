@@ -4,9 +4,8 @@ Subject: Disable DRM media origin IDs preprovisioning
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../disable-DRM-media-origin-IDs-preprovisioning.inc         | 5 +++++
+ .../disable-DRM-media-origin-IDs-preprovisioning.inc                 | 5 +++++
  1 file changed, 5 insertions(+)
- create mode 100644 cromite_flags/media/base/media_switches_cc/disable-DRM-media-origin-IDs-preprovisioning.inc
 
 diff --git a/cromite_flags/media/base/media_switches_cc/disable-DRM-media-origin-IDs-preprovisioning.inc b/cromite_flags/media/base/media_switches_cc/disable-DRM-media-origin-IDs-preprovisioning.inc
 new file mode 100644
@@ -18,4 +17,3 @@ new file mode 100644
 +SET_CROMITE_FEATURE_DISABLED(kMediaDrmPreprovisioning);
 +
 +#endif
---

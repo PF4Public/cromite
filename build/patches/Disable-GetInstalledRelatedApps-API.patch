@@ -4,30 +4,16 @@ Subject: Disable GetInstalledRelatedApps API
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../components/installedapp/InstalledAppProviderImpl.java  | 1 +
- .../browser/installedapp/installed_app_provider_impl.cc    | 2 +-
- .../features_cc/Disable-GetInstalledRelatedApps-API.inc    | 7 +++++++
- .../Disable-GetInstalledRelatedApps-API.inc                | 2 ++
- .../blink/renderer/platform/runtime_enabled_features.json5 | 3 +--
- 5 files changed, 12 insertions(+), 3 deletions(-)
- create mode 100644 cromite_flags/content/common/features_cc/Disable-GetInstalledRelatedApps-API.inc
- create mode 100644 cromite_flags/content/public/common/content_features_cc/Disable-GetInstalledRelatedApps-API.inc
+ content/browser/installedapp/installed_app_provider_impl.cc        | 2 +-
+ .../common/features_cc/Disable-GetInstalledRelatedApps-API.inc     | 7 +++++++
+ .../content_features_cc/Disable-GetInstalledRelatedApps-API.inc    | 2 ++
+ third_party/blink/renderer/platform/runtime_enabled_features.json5 | 3 +--
+ 4 files changed, 11 insertions(+), 3 deletions(-)
 
-diff --git a/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java b/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
---- a/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
-+++ b/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
-@@ -137,6 +137,7 @@ public class InstalledAppProviderImpl implements InstalledAppProvider {
-             final Url manifestUrl,
-             final boolean addSavedRelatedApplications,
-             final FilterInstalledApps_Response callback) {
-+        assert false;
-         GURL url = mRenderFrameHost.getLastCommittedURL();
-         final GURL frameUrl = url == null ? GURL.emptyGURL() : url;
-         int numTasks = Math.min(relatedApps.length, MAX_ALLOWED_RELATED_APPS);
 diff --git a/content/browser/installedapp/installed_app_provider_impl.cc b/content/browser/installedapp/installed_app_provider_impl.cc
 --- a/content/browser/installedapp/installed_app_provider_impl.cc
 +++ b/content/browser/installedapp/installed_app_provider_impl.cc
-@@ -62,7 +62,7 @@ void InstalledAppProviderImpl::FilterInstalledApps(
+@@ -63,7 +63,7 @@ void InstalledAppProviderImpl::FilterInstalledApps(
      bool add_saved_related_applications,
      FilterInstalledAppsCallback callback) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -58,7 +44,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3713,9 +3713,8 @@
+@@ -4031,9 +4031,8 @@
        status: "stable",
      },
      {
@@ -69,4 +55,3 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
        base_feature: "none",
      },
      {
---

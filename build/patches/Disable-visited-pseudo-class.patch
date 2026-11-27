@@ -62,4 +62,3 @@ diff --git a/components/visitedlink/common/visitedlink_common.cc b/components/vi
    // Go through the table until we find the item or an empty spot (meaning it
    // wasn't found). This loop will terminate as long as the table isn't full,
    // which should be enforced by AddFingerprint.
---

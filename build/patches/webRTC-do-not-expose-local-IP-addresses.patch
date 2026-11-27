@@ -10,9 +10,9 @@ See also:
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/browser/ui/browser_ui_prefs.cc                        | 2 +-
- .../blink/common/peerconnection/webrtc_ip_handling_policy.cc | 5 ++++-
- .../peerconnection/peer_connection_dependency_factory.cc     | 2 +-
+ chrome/browser/ui/browser_ui_prefs.cc                                | 2 +-
+ third_party/blink/common/peerconnection/webrtc_ip_handling_policy.cc | 5 ++++-
+ .../modules/peerconnection/peer_connection_dependency_factory.cc     | 2 +-
  3 files changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
@@ -45,7 +45,7 @@ diff --git a/third_party/blink/common/peerconnection/webrtc_ip_handling_policy.c
 diff --git a/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc b/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
 --- a/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
 +++ b/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
-@@ -1110,7 +1110,7 @@ PeerConnectionDependencyFactory::CreatePortAllocator(
+@@ -1111,7 +1111,7 @@ PeerConnectionDependencyFactory::CreatePortAllocator(
            break;
        }
  
@@ -54,4 +54,3 @@ diff --git a/third_party/blink/renderer/modules/peerconnection/peer_connection_d
                << ToString(webrtc_ip_handling_policy)
                << ", multiple_routes: " << port_config.enable_multiple_routes
                << ", nonproxied_udp: " << port_config.enable_nonproxied_udp
---

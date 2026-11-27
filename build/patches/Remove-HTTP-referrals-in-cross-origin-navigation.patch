@@ -11,393 +11,26 @@ A preference is also introduced to completely removes referrals management, for 
 Original License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/android/chrome_java_resources.gni      |  2 +
- chrome/android/chrome_java_sources.gni        |  2 +
- ...button_group_referer_policy_preference.xml | 47 +++++++++
- .../java/res/xml/privacy_preferences.xml      |  4 +
- .../res/xml/referer_policy_preferences.xml    | 31 ++++++
- .../privacy/settings/PrivacySettings.java     |  6 ++
- .../RadioButtonGroupRefererSettings.java      | 89 +++++++++++++++++
- .../settings/RefererSettingsFragment.java     | 98 +++++++++++++++++++
- .../api/settings_private/prefs_util.cc        |  5 +
- .../net/system_network_context_manager.cc     |  4 +
- chrome/browser/renderer_preferences_util.cc   |  1 +
- .../settings/privacy_page/privacy_page.html   | 10 ++
- .../settings/privacy_page/privacy_page.ts     | 18 ++++
- .../strings/android_chrome_strings.grd        | 24 +++++
- chrome/browser/ui/prefs/pref_watcher.cc       |  2 +
- chrome/browser/ui/prefs/prefs_tab_helper.cc   |  2 +
- .../settings_localized_strings_provider.cc    |  4 +
- chrome/common/pref_names.h                    |  3 +
- ...-referrals-in-cross-origin-navigation.grdp | 18 ++++
- .../content/internal/context_menu_download.cc | 10 ++
- .../renderer_host/navigation_request.cc       |  9 ++
- .../network/public/cpp/resource_request.h     |  2 +-
- .../renderer_preferences.h                    |  1 +
- 23 files changed, 391 insertions(+), 1 deletion(-)
- create mode 100644 chrome/android/java/res/layout/radio_button_group_referer_policy_preference.xml
- create mode 100644 chrome/android/java/res/xml/referer_policy_preferences.xml
- create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java
- create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RefererSettingsFragment.java
- create mode 100644 components/cromite_components_strings_grd/Remove-HTTP-referrals-in-cross-origin-navigation.grdp
+ .../extensions/api/settings_private/prefs_util.cc  |  5 +++
+ .../browser/net/system_network_context_manager.cc  |  4 ++
+ chrome/browser/renderer_preferences_util.cc        |  1 +
+ .../settings/privacy_page/privacy_page.html        | 22 +++++++++++
+ .../settings/privacy_page/privacy_page.ts          | 43 ++++++++++++++++++++++
+ chrome/browser/ui/prefs/pref_watcher.cc            |  2 +
+ chrome/browser/ui/prefs/prefs_tab_helper.cc        |  2 +
+ .../settings_localized_strings_provider.cc         |  4 ++
+ chrome/common/pref_names.h                         |  3 ++
+ ...-HTTP-referrals-in-cross-origin-navigation.grdp | 18 +++++++++
+ .../content/internal/context_menu_download.cc      | 10 +++++
+ .../browser/renderer_host/navigation_request.cc    |  9 +++++
+ services/network/public/cpp/resource_request.h     |  2 +-
+ .../renderer_preferences/renderer_preferences.h    |  1 +
+ 14 files changed, 125 insertions(+), 1 deletion(-)
 
-diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_java_resources.gni
---- a/chrome/android/chrome_java_resources.gni
-+++ b/chrome/android/chrome_java_resources.gni
-@@ -695,6 +695,8 @@ chrome_java_resources = [
-   "java/res/xml/personalize_google_services_preferences.xml",
-   "java/res/xml/incognito_preferences.xml",
-   "java/res/xml/privacy_preferences.xml",
-+  "java/res/xml/referer_policy_preferences.xml",
-+  "java/res/layout/radio_button_group_referer_policy_preference.xml",
-   "java/res/xml/search_widget_info.xml",
-   "java/res/xml/tracing_preferences.xml",
-   "java/res/xml/unified_account_settings_preferences.xml",
-diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
---- a/chrome/android/chrome_java_sources.gni
-+++ b/chrome/android/chrome_java_sources.gni
-@@ -1031,6 +1031,8 @@ chrome_java_sources = [
-   "java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java",
-   "java/src/org/chromium/chrome/browser/privacy/settings/IncognitoSettings.java",
-   "java/src/org/chromium/chrome/browser/privacy_sandbox/CctHandler.java",
-+  "java/src/org/chromium/chrome/browser/privacy/settings/RefererSettingsFragment.java",
-+  "java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java",
-   "java/src/org/chromium/chrome/browser/provider/BaseColumns.java",
-   "java/src/org/chromium/chrome/browser/provider/BookmarkColumns.java",
-   "java/src/org/chromium/chrome/browser/provider/ChromeBrowserProviderImpl.java",
-diff --git a/chrome/android/java/res/layout/radio_button_group_referer_policy_preference.xml b/chrome/android/java/res/layout/radio_button_group_referer_policy_preference.xml
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/res/layout/radio_button_group_referer_policy_preference.xml
-@@ -0,0 +1,47 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+-->
-+
-+<org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout
-+    xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:focusable="false">
-+
-+    <org.chromium.components.browser_ui.widget.RadioButtonWithDescription
-+        android:id="@+id/no_cross_origin_top_frame_policy"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        app:primaryText="@string/no_cross_origin_top_frame_policy_title"
-+        app:descriptionText="@string/no_cross_origin_top_frame_policy_summary" />
-+
-+    <org.chromium.components.browser_ui.widget.RadioButtonWithDescription
-+        android:id="@+id/standard_referer_policy"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        app:primaryText="@string/standard_referer_policy_title"
-+        app:descriptionText="@string/standard_referer_policy_summary" />
-+
-+    <org.chromium.components.browser_ui.widget.RadioButtonWithDescription
-+        android:id="@+id/disable_referer_policy"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        app:primaryText="@string/disable_referer_policy_title"
-+        app:descriptionText="@string/disable_referer_policy_summary" />
-+
-+</org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
-diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
---- a/chrome/android/java/res/xml/privacy_preferences.xml
-+++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -108,6 +108,10 @@ found in the LICENSE file.
-         android:title="@string/close_tabs_on_exit_title"
-         android:summary="@string/close_tabs_on_exit_summary"
-         android:defaultValue="false" />
-+    <Preference
-+        android:key="referers_policy"
-+        android:title="@string/referers_policy_title"
-+        android:fragment="org.chromium.chrome.browser.privacy.settings.RefererSettingsFragment"/>
-     <PreferenceCategory
-         android:key="services_category"
-         android:title="@string/services_category_title">
-diff --git a/chrome/android/java/res/xml/referer_policy_preferences.xml b/chrome/android/java/res/xml/referer_policy_preferences.xml
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/res/xml/referer_policy_preferences.xml
-@@ -0,0 +1,31 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+-->
-+
-+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto">
-+
-+    <org.chromium.components.browser_ui.settings.TextMessagePreference
-+        android:key="summary"
-+        android:summary="@string/referers_policy_summary"
-+        app:allowDividerBelow="false" />
-+    <org.chromium.chrome.browser.privacy.settings.RadioButtonGroupRefererSettings
-+        android:key="referer_page_radio_button_group"
-+        android:selectable="false"
-+        app:allowDividerAbove="false"
-+        app:allowDividerBelow="false" />
-+</PreferenceScreen>
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -43,6 +43,7 @@ import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
- import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
- import org.chromium.chrome.browser.preferences.Pref;
- import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsFragment;
-+import org.chromium.chrome.browser.privacy.settings.RefererSettingsFragment;
- import org.chromium.chrome.browser.privacy.secure_dns.SecureDnsSettings;
- import org.chromium.chrome.browser.privacy_guide.PrivacyGuideFragment;
- import org.chromium.chrome.browser.privacy_guide.PrivacyGuideInteractions;
-@@ -118,6 +119,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-     private static final String PREF_SAFE_BROWSING = "safe_browsing";
-     private static final String PREF_PASSWORD_LEAK_DETECTION = "password_leak_detection";
-     private static final String PREF_SYNC_AND_SERVICES_LINK = "sync_and_services_link";
-+    private static final String PREF_REFERER_POLICY = "referers_policy";
-     private static final String PREF_PRIVACY_GUIDE = "privacy_guide";
-     private static final String PREF_PROXY_OPTIONS = "proxy";
-     private static final String PREF_INCOGNITO_LOCK = "incognito_lock";
-@@ -522,6 +524,10 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-                             : R.string.text_off);
-         }
- 
-+        Preference refererPolicyPref = findPreference(PREF_REFERER_POLICY);
-+        refererPolicyPref.setSummary(
-+                RefererSettingsFragment.getRefererSummaryString(getContext()));
-+
-         Preference preloadPagesPreference = findPreference(PREF_PRELOAD_PAGES);
-         if (preloadPagesPreference != null) {
-             preloadPagesPreference.setSummary(
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java
-@@ -0,0 +1,89 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.chrome.browser.privacy.settings;
-+
-+import android.content.Context;
-+import android.util.AttributeSet;
-+import android.view.View;
-+import android.widget.RadioGroup;
-+
-+import androidx.preference.Preference;
-+import androidx.preference.PreferenceViewHolder;
-+
-+import org.chromium.chrome.R;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
-+import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
-+import org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout;
-+
-+public class RadioButtonGroupRefererSettings extends Preference
-+        implements RadioGroup.OnCheckedChangeListener {
-+
-+    private RadioButtonWithDescription mStandardReferer;
-+    private RadioButtonWithDescription mNoCrossOriginReferer;
-+    private RadioButtonWithDescription mNoReferer;
-+    private int mRefererPolicy;
-+
-+    public RadioButtonGroupRefererSettings(Context context, AttributeSet attrs) {
-+        super(context, attrs);
-+        setLayoutResource(R.layout.radio_button_group_referer_policy_preference);
-+    }
-+
-+    public void init(boolean enableReferer, int refererPolicy) {
-+        if (!enableReferer)
-+            mRefererPolicy = 0;
-+        else
-+            mRefererPolicy = refererPolicy;
-+    }
-+
-+    @Override
-+    public void onCheckedChanged(RadioGroup group, int checkedId) {
-+        if (checkedId == mStandardReferer.getId()) {
-+            mRefererPolicy = 1;
-+        } else if (checkedId == mNoCrossOriginReferer.getId()) {
-+            mRefererPolicy = 2;
-+        } else if (checkedId == mNoReferer.getId()) {
-+            mRefererPolicy = 0;
-+        } else {
-+            assert false : "Should not be reached.";
-+        }
-+        callChangeListener(mRefererPolicy);
-+    }
-+
-+    @Override
-+    public void onBindViewHolder(PreferenceViewHolder holder) {
-+        super.onBindViewHolder(holder);
-+
-+        mStandardReferer = (RadioButtonWithDescription) holder.findViewById(
-+                R.id.standard_referer_policy);
-+        mNoCrossOriginReferer = (RadioButtonWithDescription) holder.findViewById(
-+                R.id.no_cross_origin_top_frame_policy);
-+        mNoReferer = (RadioButtonWithDescription) holder.findViewById(R.id.disable_referer_policy);
-+
-+        RadioButtonWithDescriptionLayout groupLayout =
-+                (RadioButtonWithDescriptionLayout) mNoReferer.getRootView();
-+        setCheckedState(mRefererPolicy);
-+        groupLayout.setOnCheckedChangeListener(this);
-+    }
-+
-+    public void setCheckedState(int checkedState) {
-+        mRefererPolicy = checkedState;
-+        mStandardReferer.setChecked(checkedState == 1);
-+        mNoCrossOriginReferer.setChecked(checkedState == 2);
-+        mNoReferer.setChecked(checkedState == 0);
-+    }
-+}
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RefererSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RefererSettingsFragment.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RefererSettingsFragment.java
-@@ -0,0 +1,98 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.chrome.browser.privacy.settings;
-+
-+import android.os.Bundle;
-+import android.content.Context;
-+
-+import androidx.preference.Preference;
-+import androidx.preference.PreferenceFragmentCompat;
-+
-+import org.chromium.base.supplier.MonotonicObservableSupplier;
-+import org.chromium.base.supplier.ObservableSuppliers;
-+import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
-+
-+import org.chromium.chrome.R;
-+import org.chromium.chrome.browser.preferences.Pref;
-+import org.chromium.chrome.browser.profiles.Profile;
-+import org.chromium.chrome.browser.profiles.ProfileManager;
-+import org.chromium.chrome.browser.settings.ChromeBaseSettingsFragment;
-+import org.chromium.components.browser_ui.settings.SettingsFragment;
-+import org.chromium.components.browser_ui.settings.SettingsUtils;
-+import org.chromium.components.browser_ui.settings.TextMessagePreference;
-+import org.chromium.components.prefs.PrefService;
-+import org.chromium.components.user_prefs.UserPrefs;
-+
-+public class RefererSettingsFragment extends ChromeBaseSettingsFragment
-+        implements Preference.OnPreferenceChangeListener {
-+
-+    static final String PREF_REFERER_POLICY = "referer_page_radio_button_group";
-+
-+    private RadioButtonGroupRefererSettings mRefererPreference;
-+    private final PrefService prefService = UserPrefs.get(ProfileManager.getLastUsedRegularProfile());
-+
-+    private final SettableMonotonicObservableSupplier<String> mPageTitle =
-+        ObservableSuppliers.createMonotonic();
-+
-+    public static String getRefererSummaryString(Context context) {
-+        int policy = UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-+                              .getInteger(Pref.REFERRERS_POLICY);
-+
-+        if (policy == 0) {
-+            return context.getString(R.string.disable_referer_policy_title);
-+        }
-+        if (policy == 1) {
-+            return context.getString(R.string.standard_referer_policy_title);
-+        }
-+        if (policy == 2) {
-+            return context.getString(R.string.no_cross_origin_top_frame_policy_title);
-+        }
-+        assert false : "Should not be reached";
-+        return "";
-+    }
-+
-+    @Override
-+    public @SettingsFragment.AnimationType int getAnimationType() {
-+        return SettingsFragment.AnimationType.PROPERTY;
-+    }
-+
-+    @Override
-+    public MonotonicObservableSupplier<String> getPageTitle() {
-+        return mPageTitle;
-+    }
-+
-+    @Override
-+    public void onCreatePreferences(Bundle bundle, String s) {
-+        SettingsUtils.addPreferencesFromResource(this, R.xml.referer_policy_preferences);
-+        getActivity().setTitle(R.string.referers_policy_title);
-+
-+        mRefererPreference = findPreference(PREF_REFERER_POLICY);
-+        mRefererPreference.init(prefService.getBoolean(Pref.ENABLE_REFERRERS),
-+                                prefService.getInteger(Pref.REFERRERS_POLICY));
-+        mRefererPreference.setOnPreferenceChangeListener(this);
-+    }
-+
-+    @Override
-+    public boolean onPreferenceChange(Preference preference, Object newValue) {
-+        UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-+                 .setInteger(Pref.REFERRERS_POLICY, (int)newValue);
-+        UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-+                 .setBoolean(Pref.ENABLE_REFERRERS, (int)newValue != 0);
-+        return true;
-+    }
-+}
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -313,6 +313,11 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -320,6 +320,11 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[::prefs::kExpireDaysThreshold] =
        settings_api::PrefType::kNumber;
  
@@ -412,7 +45,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/net/system_network_context_manager.cc b/chrome/browser/net/system_network_context_manager.cc
 --- a/chrome/browser/net/system_network_context_manager.cc
 +++ b/chrome/browser/net/system_network_context_manager.cc
-@@ -674,6 +674,9 @@ SystemNetworkContextManager::SystemNetworkContextManager(
+@@ -692,6 +692,9 @@ SystemNetworkContextManager::SystemNetworkContextManager(
        base::BindRepeating(&SystemNetworkContextManager::UpdateReferrersEnabled,
                            base::Unretained(this)));
  
@@ -422,7 +55,7 @@ diff --git a/chrome/browser/net/system_network_context_manager.cc b/chrome/brows
    pref_change_registrar_.Add(
        prefs::kExplicitlyAllowedNetworkPorts,
        base::BindRepeating(
-@@ -756,6 +759,7 @@ void SystemNetworkContextManager::RegisterPrefs(PrefRegistrySimple* registry) {
+@@ -775,6 +778,7 @@ void SystemNetworkContextManager::RegisterPrefs(PrefRegistrySimple* registry) {
    // the system NetworkContext, and the per-profile pref values are used for
    // the profile NetworkContexts.
    registry->RegisterBooleanPref(prefs::kEnableReferrers, true);
@@ -433,18 +66,44 @@ diff --git a/chrome/browser/net/system_network_context_manager.cc b/chrome/brows
 diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
-@@ -151,6 +151,7 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+@@ -155,6 +155,7 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
    prefs->caret_blink_interval =
        ui::NativeTheme::GetInstanceForNativeUi()->caret_blink_interval();
    prefs->enable_referrers = pref_service->GetBoolean(prefs::kEnableReferrers);
 +  prefs->referrers_policy = pref_service->GetInteger(prefs::kReferrersPolicy);
    prefs->enable_do_not_track =
        pref_service->GetBoolean(prefs::kEnableDoNotTrack);
-   prefs->enable_encrypted_media =
+   // TODO(crbug.com/40745270): Clean up kGlobalPrivacyControlForce &
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -52,6 +52,16 @@
+@@ -5,6 +5,13 @@
+           @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
+       </settings-clear-browsing-data-dialog>
+     ` : ''}
++    ${this.showClearBrowsingAtCloseDataDialog_ ? html`
++      <settings-clear-browsing-data-dialog
++          clear-browsing-dialog-at-close="true"
++          @close="${this.onCbdDialogClose_}"
++          @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
++      </settings-clear-browsing-data-dialog>
++    ` : ''}
+     ${this.showPrivacyGuideDialog_ ? html`
+       <settings-privacy-guide-dialog id="privacyGuideDialog"
+           @close="${this.onPrivacyGuideDialogClose_}">
+@@ -15,6 +22,11 @@
+         label="$i18n{clearBrowsingData}"
+         sub-label="$i18n{clearBrowsingDataDescription}"
+         @click="${this.onClearBrowsingDataClick_}"></cr-link-row>
++    <cr-link-row id="clearBrowsingDataAtClose"
++        start-icon="cr:delete"
++        label="$i18n{clearBrowsingDataAtClose}"
++        sub-label="$i18n{clearBrowsingDataAtCloseDescription}"
++        @click="${this.onClearBrowsingDataAtCloseClick_}"></cr-link-row>
+     ${this.isPrivacyGuideAvailable ? html`
+       <cr-link-row id="privacyGuideLinkRow" class="hr"
+           start-icon="privacy20:signpost"
+@@ -51,6 +63,16 @@
            menu-options="[[historyExpireDaysThresholdOptions_]]">
        </settings-dropdown-menu>
      </div>
@@ -459,14 +118,29 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/
 +      </settings-dropdown-menu>
 +    </div>
      <cr-toast id="deleteBrowsingDataToast" duration="5000">
-       <div>[[dbdDeletionConfirmationToastLabel_]]</div>
+       <div>${this.dbdDeletionConfirmationToastLabel_}</div>
      </cr-toast>
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -83,6 +83,17 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-       showClearBrowsingDataDialog_: Boolean,
-       showPrivacyGuideDialog_: Boolean,
+@@ -10,6 +10,8 @@
+ import 'chrome://resources/cr_elements/icons.html.js';
+ import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
++import '../controls/settings_dropdown_menu.js';
++import type {DropdownMenuOptionList} from '../controls/settings_dropdown_menu.js';
+ import '../icons.html.js';
+ import '../privacy_icons.html.js';
+ import '../settings_page/settings_section.js';
+@@ -73,9 +75,23 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+ 
+   static override get properties() {
+     return {
++      historyExpireDaysThresholdOptions_: {type: Array},
++
+       showClearBrowsingDataDialog_: {type: Boolean},
++      showClearBrowsingAtCloseDataDialog_: {type: Boolean},
+       showPrivacyGuideDialog_: {type: Boolean},
  
 +      referersPolicyOptions_: {
 +        readOnly: true,
@@ -481,66 +155,69 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +      },
        // The label of the confirmation toast that is displayed after deletion
        // from 'Delete Browsing data' is completed.
-       dbdDeletionConfirmationToastLabel_: {
-@@ -100,6 +111,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-   declare private historyExpireDaysThresholdOptions_: object[];
-   declare private showClearBrowsingDataDialog_: boolean;
-   declare private showPrivacyGuideDialog_: boolean;
-+  declare private referersPolicyOptions_: object[];
-   declare private dbdDeletionConfirmationToastLabel_: string;
-   declare private shouldShowDbdDeletionConfirmationToast_: boolean;
- 
-@@ -128,6 +140,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-     Router.getInstance().navigateTo(routes.COOKIES);
+       dbdDeletionConfirmationToastLabel_: {type: String},
+@@ -86,7 +102,19 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+     };
    }
  
++  protected accessor historyExpireDaysThresholdOptions_:
++      DropdownMenuOptionList = [
++        {value: 0, name: loadTimeData.getString('noHistory')},
++        {value: 1, name: '1 ' + loadTimeData.getString('dayHistory')},
++        {value: 7, name: '7 ' + loadTimeData.getString('daysHistory')},
++        {value: 15, name: '15 ' + loadTimeData.getString('daysHistory')},
++        {value: 30, name: '30 ' + loadTimeData.getString('daysHistory')},
++        {value: 60, name: '60 ' + loadTimeData.getString('daysHistory')},
++        {value: 90, name: '90 ' + loadTimeData.getString('daysHistory')},
++        {value: 0xFFFF, name: loadTimeData.getString('foreverHistory')},
++      ];
+   protected accessor showClearBrowsingDataDialog_: boolean = false;
++  protected accessor showClearBrowsingAtCloseDataDialog_: boolean = false;
+   protected accessor showPrivacyGuideDialog_: boolean = false;
+   protected accessor dbdDeletionConfirmationToastLabel_: string = '';
+   private accessor showUniversalOptOutSettings_: boolean =
+@@ -109,8 +137,11 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+ 
+     this.showClearBrowsingDataDialog_ =
+         Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA;
++    this.showClearBrowsingAtCloseDataDialog_ =
++        Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA_AT_CLOSE;
+     this.showPrivacyGuideDialog_ =
+         Router.getInstance().getCurrentRoute() === routes.PRIVACY_GUIDE &&
++  declare private referersPolicyOptions_: object[];
+         this.isPrivacyGuideAvailable;
+   }
+ 
+@@ -120,6 +151,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+     Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA);
+   }
+ 
++  protected onClearBrowsingDataAtCloseClick_() {
++    this.interactedWithPage_();
++
++    Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA_AT_CLOSE);
++  }
++
+   protected onCookiesClick_() {
+     this.interactedWithPage_();
+ 
+@@ -142,6 +179,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+       focusWithoutInk(this.$.clearBrowsingData);
+     });
+   }
 +  private onReferersPolicyChanged_(): void {
 +    const policy =
 +        this.getPref('referrers_policy').value;
 +    this.setPrefValue('enable_referrers', policy != 0);
 +  }
 +
-   private onCbdDialogClosed_() {
-     Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA.parent!);
  
-diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
---- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
-+++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1245,6 +1245,30 @@ For more settings that use data to improve your Chrome experience, go to <ph nam
- 
- For example, some websites may respond to this request by showing you ads that aren’t based on other websites you’ve visited. Many websites will still collect and use your browsing data — for example to improve security, to provide content, ads and recommendations, and to generate reporting statistics.
-       </message>
-+      <message name="IDS_REFERERS_POLICY_TITLE" desc="Title for 'Enable referers' preference">
-+        HTTP Referer header policy
-+      </message>
-+      <message name="IDS_REFERERS_POLICY_SUMMARY" desc="Summary for a section in Settings that controls referer policy.">
-+        Allow to change default HTTP Referer header policy
-+      </message>
-+      <message name="IDS_STANDARD_REFERER_POLICY_TITLE" desc="Title for 'standard referer' preference">
-+        Standard HTTP Referrer header policy
-+      </message>
-+      <message name="IDS_STANDARD_REFERER_POLICY_SUMMARY" desc="Summary for 'standard referer' preference">
-+        Send only origin if the request is cross-origin
-+      </message>
-+      <message name="IDS_NO_CROSS_ORIGIN_TOP_FRAME_POLICY_TITLE" desc="Title for 'standard referer' preference">
-+        Disable if cross-origin and user begins navigation
-+      </message>
-+      <message name="IDS_NO_CROSS_ORIGIN_TOP_FRAME_POLICY_SUMMARY" desc="Summary for 'no cross origin referer' preference">
-+        Remove referrer if the navigation is cross-origin and occurs in the top frame otherwise send only origin if the request is cross-origin
-+      </message>
-+      <message name="IDS_DISABLE_REFERER_POLICY_TITLE" desc="Title for 'disable referer' preference">
-+        Disable all referrers
-+      </message>
-+      <message name="IDS_DISABLE_REFERER_POLICY_SUMMARY" desc="Summary for 'disable referer' preference">
-+        Disable all referrers, may break navigation
-+      </message>
-       <message name="IDS_CAN_MAKE_PAYMENT_TITLE" desc="Title for preference to allow websites to know whether you have payment methods available through PaymentRequest.CanMakePayment interface">
-         Access payment methods
-       </message>
+   protected onPrivacyGuideDialogClose_() {
+     Router.getInstance().navigateToPreviousRoute();
 diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/pref_watcher.cc
 --- a/chrome/browser/ui/prefs/pref_watcher.cc
 +++ b/chrome/browser/ui/prefs/pref_watcher.cc
-@@ -136,6 +136,8 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
+@@ -139,6 +139,8 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kEnableReferrers,
                                       renderer_callback);
@@ -552,7 +229,7 @@ diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/p
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -388,6 +388,8 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -408,6 +408,8 @@ void PrefsTabHelper::RegisterProfilePrefs(
    registry->RegisterBooleanPref(
        prefs::kEnableReferrers,
        !base::FeatureList::IsEnabled(features::kNoReferrers));
@@ -564,7 +241,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2619,6 +2619,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2733,6 +2733,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"dayHistory", IDS_SETTINGS_DAY_HISTORY_DESCRIPTION},
        {"daysHistory", IDS_SETTINGS_DAYS_HISTORY_DESCRIPTION},
        {"foreverHistory", IDS_SETTINGS_FOREVER_HISTORY_DESCRIPTION},
@@ -578,7 +255,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -910,6 +910,9 @@ inline constexpr char kEnableDoNotTrack[] = "enable_do_not_track";
+@@ -886,6 +886,9 @@ inline constexpr char kEnableDoNotTrack[] = "enable_do_not_track";
  inline constexpr char kEnableEncryptedMedia[] =
      "webkit.webprefs.encrypted_media_enabled";
  
@@ -614,7 +291,7 @@ new file mode 100644
 diff --git a/components/download/content/internal/context_menu_download.cc b/components/download/content/internal/context_menu_download.cc
 --- a/components/download/content/internal/context_menu_download.cc
 +++ b/components/download/content/internal/context_menu_download.cc
-@@ -13,6 +13,8 @@
+@@ -14,6 +14,8 @@
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/referrer.h"
  #include "net/traffic_annotation/network_traffic_annotation.h"
@@ -623,7 +300,7 @@ diff --git a/components/download/content/internal/context_menu_download.cc b/com
  
  namespace download {
  
-@@ -32,6 +34,14 @@ void CreateContextMenuDownload(const GURL& url,
+@@ -33,6 +35,14 @@ void CreateContextMenuDownload(const GURL& url,
    content::Referrer referrer = content::Referrer::SanitizeForRequest(
        url,
        content::Referrer(referring_url.GetAsReferrer(), params.referrer_policy));
@@ -641,7 +318,7 @@ diff --git a/components/download/content/internal/context_menu_download.cc b/com
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -415,6 +415,15 @@ void AddAdditionalRequestHeaders(
+@@ -428,6 +428,15 @@ void AddAdditionalRequestHeaders(
          blink::mojom::Referrer(GURL(), network::mojom::ReferrerPolicy::kNever);
    }
  
@@ -660,7 +337,7 @@ diff --git a/content/browser/renderer_host/navigation_request.cc b/content/brows
 diff --git a/services/network/public/cpp/resource_request.h b/services/network/public/cpp/resource_request.h
 --- a/services/network/public/cpp/resource_request.h
 +++ b/services/network/public/cpp/resource_request.h
-@@ -215,7 +215,7 @@ struct COMPONENT_EXPORT(NETWORK_CPP_BASE) ResourceRequest {
+@@ -211,7 +211,7 @@ struct COMPONENT_EXPORT(NETWORK_CPP_BASE) ResourceRequest {
    std::vector<GURL> navigation_redirect_chain;
  
    GURL referrer;
@@ -680,4 +357,3 @@ diff --git a/third_party/blink/public/common/renderer_preferences/renderer_prefe
    bool allow_cross_origin_auth_prompt{false};
    bool enable_do_not_track{false};
    bool enable_encrypted_media{true};
---

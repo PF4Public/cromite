@@ -6,47 +6,42 @@ Remove translate offer
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/browser/BUILD.gn                       |   1 +
- chrome/browser/accessibility/BUILD.gn         |   4 +
- .../accessibility/live_caption/BUILD.gn       |   8 +
- .../live_translate_controller_factory.cc      |  13 --
- chrome/browser/global_features.h              |   2 +
- .../xml/languages_detailed_preferences.xml    |  41 -----
- .../java/res/xml/languages_preferences.xml    |   4 -
- .../language/settings/LanguageSettings.java   | 153 ------------------
- chrome/browser/on_device_translation/BUILD.gn |   2 +-
- .../on_device_speech_recognition_impl.cc      |   2 +
- .../on_device_speech_recognition_impl.h       |   2 +
- .../strings/android_chrome_strings.grd        |   3 -
- .../on_device_translation_internals/BUILD.gn  |   3 +
- ...translation_internals_page_handler_impl.cc |   8 +
- chrome/test/BUILD.gn                          |  10 +-
- components/live_caption/BUILD.gn              |   3 +
- components/live_caption/features.cc           |   1 +
- .../buildflags/features.gni                   |   2 +-
- .../public/mojom/BUILD.gn                     |   2 +-
- .../core/browser/translate_manager.cc         |   5 +-
- .../core/browser/translate_script.cc          |  17 +-
- ...n_device_speech_recognition_engine_impl.cc |   2 +
- ...on_device_speech_recognition_engine_impl.h |   2 +
- media/base/media_switches.cc                  |   1 +
- 24 files changed, 56 insertions(+), 235 deletions(-)
+ chrome/browser/BUILD.gn                                 |  1 +
+ chrome/browser/accessibility/BUILD.gn                   |  4 ++++
+ chrome/browser/accessibility/live_caption/BUILD.gn      |  8 ++++++++
+ .../live_caption/live_translate_controller_factory.cc   | 13 -------------
+ chrome/browser/global_features.h                        |  2 ++
+ chrome/browser/on_device_translation/BUILD.gn           |  2 +-
+ .../browser/speech/on_device_speech_recognition_impl.cc |  2 ++
+ .../browser/speech/on_device_speech_recognition_impl.h  |  2 ++
+ .../ui/webui/on_device_translation_internals/BUILD.gn   |  3 +++
+ ...on_device_translation_internals_page_handler_impl.cc |  8 ++++++++
+ components/live_caption/BUILD.gn                        |  3 +++
+ components/live_caption/features.cc                     |  1 +
+ .../on_device_translation/buildflags/features.gni       |  2 +-
+ components/on_device_translation/public/mojom/BUILD.gn  |  2 +-
+ components/translate/core/browser/translate_manager.cc  |  5 +++--
+ components/translate/core/browser/translate_script.cc   | 17 +++++------------
+ .../speech/on_device_speech_recognition_engine_impl.cc  |  2 ++
+ .../speech/on_device_speech_recognition_engine_impl.h   |  2 ++
+ media/base/media_switches.cc                            |  1 +
+ 19 files changed, 50 insertions(+), 30 deletions(-)
 
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -3560,6 +3560,7 @@ source_set("browser") {
-       "//chrome/browser/updates:impl",
-       "//chrome/browser/updates:update_metrics",
-       "//chrome/updater:browser_sources",
+@@ -3086,6 +3086,7 @@ source_set("browser") {
+       "//chrome/browser/ui/color:mixers",
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/commerce:impl",
 +      # "//components/on_device_translation",
-       "//components/supervised_user/core/common:features",
-       "//components/themes:policy",
-     ]
+       "//chrome/browser/ui/content_settings",
+       "//chrome/browser/ui/content_settings:impl",
+       "//chrome/browser/ui/customize_chrome",
 diff --git a/chrome/browser/accessibility/BUILD.gn b/chrome/browser/accessibility/BUILD.gn
 --- a/chrome/browser/accessibility/BUILD.gn
 +++ b/chrome/browser/accessibility/BUILD.gn
-@@ -105,6 +105,10 @@ source_set("impl") {
+@@ -114,6 +114,10 @@ source_set("impl") {
        "//components/live_caption:live_translate",
        "//components/on_device_translation",
      ]
@@ -70,9 +65,9 @@ diff --git a/chrome/browser/accessibility/live_caption/BUILD.gn b/chrome/browser
 +  ]
 +
    if (is_chromeos) {
-     deps += [ "//chrome/browser/ash/accessibility" ]
-   }
-@@ -125,6 +130,9 @@ source_set("browser_tests") {
+     deps += [
+       "//chrome/browser/ash/accessibility",
+@@ -139,6 +144,9 @@ source_set("browser_tests") {
      "//content/test:test_support",
      "//testing/gtest",
    ]
@@ -108,10 +103,10 @@ diff --git a/chrome/browser/accessibility/live_caption/live_translate_controller
 diff --git a/chrome/browser/global_features.h b/chrome/browser/global_features.h
 --- a/chrome/browser/global_features.h
 +++ b/chrome/browser/global_features.h
-@@ -300,8 +300,10 @@ class GlobalFeatures {
- #endif  // BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
- 
+@@ -361,8 +361,10 @@ class GlobalFeatures {
  #if !BUILDFLAG(IS_ANDROID)
+   std::unique_ptr<child_module::ChildModuleManager> child_module_manager_;
+ 
 +#if false  // BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
    std::unique_ptr<on_device_translation::OnDeviceTranslationInstaller>
        on_device_translation_installer_;
@@ -119,274 +114,6 @@ diff --git a/chrome/browser/global_features.h b/chrome/browser/global_features.h
  
    std::unique_ptr<ProfileLaunchObserver> profile_launch_observer_;
  
-diff --git a/chrome/browser/language/android/java/res/xml/languages_detailed_preferences.xml b/chrome/browser/language/android/java/res/xml/languages_detailed_preferences.xml
---- a/chrome/browser/language/android/java/res/xml/languages_detailed_preferences.xml
-+++ b/chrome/browser/language/android/java/res/xml/languages_detailed_preferences.xml
-@@ -40,45 +40,4 @@ found in the LICENSE file.
- 
-     </PreferenceCategory>
- 
--    <PreferenceCategory
--        android:key="translation_settings_section"
--        android:order="5"
--        android:title="@string/languages_settings_translation_title"
--        app:allowDividerAbove="true"
--        app:allowDividerBelow="false">
--
--        <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
--            android:key="translate_switch"
--            android:title="@string/languages_send_translate_switch"
--            app:allowDividerAbove="false"
--            app:allowDividerBelow="true"/>
--
--        <PreferenceCategory
--            android:key="translation_advanced_settings_section"
--            android:title="@string/languages_settings_advanced"
--            app:allowDividerAbove="true"
--            app:allowDividerBelow="false">
--
--            <org.chromium.chrome.browser.language.settings.LanguageItemPickerPreference
--                android:key="translate_settings_target_language"
--                android:title="@string/languages_settings_target"
--                app:allowDividerAbove="false"
--                app:allowDividerBelow="false" />
--
--            <org.chromium.chrome.browser.language.settings.LanguageItemListPreference
--              android:key="translate_settings_always_languages"
--              android:title="@string/languages_settings_automatic"
--              app:allowDividerAbove="false"
--              app:allowDividerBelow="false" />
--
--            <org.chromium.chrome.browser.language.settings.LanguageItemListPreference
--              android:key="translate_settings_never_languages"
--              android:title="@string/languages_settings_dont_offer_langs"
--              app:allowDividerAbove="false"
--              app:allowDividerBelow="false" />
--
--        </PreferenceCategory>
--
--    </PreferenceCategory>
--
- </PreferenceScreen>
-diff --git a/chrome/browser/language/android/java/res/xml/languages_preferences.xml b/chrome/browser/language/android/java/res/xml/languages_preferences.xml
---- a/chrome/browser/language/android/java/res/xml/languages_preferences.xml
-+++ b/chrome/browser/language/android/java/res/xml/languages_preferences.xml
-@@ -19,8 +19,4 @@ found in the LICENSE file.
-         android:selectable="false"
-         android:widgetLayout="@layout/accept_languages_list" />
- 
--    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
--        android:key="translate_switch"
--        android:title="@string/languages_offer_translate_switch" />
--
- </PreferenceScreen>
-diff --git a/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettings.java b/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettings.java
---- a/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettings.java
-+++ b/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettings.java
-@@ -34,7 +34,6 @@ import org.chromium.chrome.browser.settings.ChromeBaseSettingsFragment;
- import org.chromium.chrome.browser.settings.ChromeManagedPreferenceDelegate;
- import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
- import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
--import org.chromium.chrome.browser.translate.TranslateBridge;
- import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
- import org.chromium.components.browser_ui.settings.SettingsUtils;
- import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
-@@ -59,12 +58,6 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
-     static final String APP_LANGUAGE_PREFERENCE_KEY = "app_language_preference";
-     static final String PREFERRED_LANGUAGES_KEY = "preferred_languages";
-     static final String CONTENT_LANGUAGES_KEY = "content_languages_preference";
--    static final String TRANSLATE_SWITCH_KEY = "translate_switch";
--
--    static final String TRANSLATION_ADVANCED_SECTION = "translation_advanced_settings_section";
--    static final String TARGET_LANGUAGE_KEY = "translate_settings_target_language";
--    static final String ALWAYS_LANGUAGES_KEY = "translate_settings_always_languages";
--    static final String NEVER_LANGUAGES_KEY = "translate_settings_never_languages";
- 
-     private static final String TAG = "LanguageSettings";
- 
-@@ -113,35 +106,6 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
-         ContentLanguagesPreference languageListPref =
-                 (ContentLanguagesPreference) findPreference(PREFERRED_LANGUAGES_KEY);
-         languageListPref.initialize(this, getProfile(), getPrefService());
--
--        ChromeSwitchPreference translateSwitch =
--                (ChromeSwitchPreference) findPreference(TRANSLATE_SWITCH_KEY);
--        boolean isTranslateEnabled = getPrefService().getBoolean(Pref.OFFER_TRANSLATE_ENABLED);
--        translateSwitch.setChecked(isTranslateEnabled);
--
--        translateSwitch.setOnPreferenceChangeListener(
--                new Preference.OnPreferenceChangeListener() {
--                    @Override
--                    public boolean onPreferenceChange(Preference preference, Object newValue) {
--                        boolean enabled = (boolean) newValue;
--                        getPrefService().setBoolean(Pref.OFFER_TRANSLATE_ENABLED, enabled);
--                        languageListPref.notifyPrefChanged();
--                        LanguagesManager.recordAction(
--                                enabled
--                                        ? LanguagesManager.LanguageSettingsActionType
--                                                .ENABLE_TRANSLATE_GLOBALLY
--                                        : LanguagesManager.LanguageSettingsActionType
--                                                .DISABLE_TRANSLATE_GLOBALLY);
--                        return true;
--                    }
--                });
--        translateSwitch.setManagedPreferenceDelegate(
--                new ChromeManagedPreferenceDelegate(getProfile()) {
--                    @Override
--                    public boolean isPreferenceControlledByPolicy(Preference preference) {
--                        return getPrefService().isManagedPreference(Pref.OFFER_TRANSLATE_ENABLED);
--                    }
--                });
-     }
- 
-     /**
-@@ -156,8 +120,6 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
-         ContentLanguagesPreference languageListPref =
-                 (ContentLanguagesPreference) findPreference(CONTENT_LANGUAGES_KEY);
-         languageListPref.initialize(this, getProfile(), getPrefService());
--
--        setupTranslateSection(languageListPref);
-     }
- 
-     /** Setup the App Language section with a title and preference to choose the app language. */
-@@ -181,95 +143,6 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
-         mAppLanguageDelegate.setup(this, appLanguagePreference, getProfile());
-     }
- 
--    /**
--     * Setup the translate preferences section. A switch preferences controls if translate is
--     * enabled/disabled and will hide all advanced settings when disabled.
--     *
--     * @param contentLanguagesPreference ContentLanguagesPreference reference to update about state
--     *     changes.
--     */
--    private void setupTranslateSection(ContentLanguagesPreference contentLanguagesPreference) {
--        // Setup expandable advanced settings section.
--        PreferenceCategory translationAdvancedSection =
--                (PreferenceCategory) findPreference(TRANSLATION_ADVANCED_SECTION);
--        translationAdvancedSection.setOnExpandButtonClickListener(
--                () -> {
--                    // Lambda for PreferenceGroup.OnExpandButtonClickListener.
--                    LanguagesManager.recordImpression(
--                            LanguagesManager.LanguageSettingsPageType.ADVANCED_LANGUAGE_SETTINGS);
--                });
--        translationAdvancedSection.setVisible(
--                getPrefService().getBoolean(Pref.OFFER_TRANSLATE_ENABLED));
--
--        // Setup target language preference.
--        LanguageItemPickerPreference targetLanguagePreference =
--                (LanguageItemPickerPreference) findPreference(TARGET_LANGUAGE_KEY);
--        targetLanguagePreference.setLanguageItem(
--                getProfile(), TranslateBridge.getTargetLanguageForChromium(getProfile()));
--        setSelectLanguageLauncher(
--                targetLanguagePreference,
--                LanguagesManager.LanguageListType.TARGET_LANGUAGES,
--                REQUEST_CODE_CHANGE_TARGET_LANGUAGE,
--                LanguagesManager.LanguageSettingsPageType.CHANGE_TARGET_LANGUAGE);
--        mPrefChangeRegistrar.addObserver(
--                Pref.PREF_TRANSLATE_RECENT_TARGET,
--                () -> {
--                    targetLanguagePreference.setLanguageItem(
--                            getProfile(),
--                            TranslateBridge.getTargetLanguageForChromium(getProfile()));
--                });
--
--        // Setup always translate preference.
--        LanguageItemListPreference alwaysTranslatePreference =
--                (LanguageItemListPreference) findPreference(ALWAYS_LANGUAGES_KEY);
--        alwaysTranslatePreference.setFragmentListDelegate(
--                new AlwaysTranslateListFragment.ListDelegate(getProfile()));
--        mPrefChangeRegistrar.addObserver(
--                Pref.PREF_ALWAYS_TRANSLATE_LIST, alwaysTranslatePreference);
--        setLanguageListPreferenceClickListener(alwaysTranslatePreference);
--
--        // Setup never translate preference.
--        LanguageItemListPreference neverTranslatePreference =
--                (LanguageItemListPreference) findPreference(NEVER_LANGUAGES_KEY);
--        neverTranslatePreference.setFragmentListDelegate(
--                new NeverTranslateListFragment.ListDelegate(getProfile()));
--        mPrefChangeRegistrar.addObserver(Pref.BLOCKED_LANGUAGES, neverTranslatePreference);
--        setLanguageListPreferenceClickListener(neverTranslatePreference);
--
--        // Setup translate switch to toggle advanced section on and off.
--        ChromeSwitchPreference translateSwitch =
--                (ChromeSwitchPreference) findPreference(TRANSLATE_SWITCH_KEY);
--        boolean isTranslateEnabled = getPrefService().getBoolean(Pref.OFFER_TRANSLATE_ENABLED);
--        translateSwitch.setChecked(isTranslateEnabled);
--
--        translateSwitch.setOnPreferenceChangeListener(
--                new Preference.OnPreferenceChangeListener() {
--                    @Override
--                    public boolean onPreferenceChange(Preference preference, Object newValue) {
--                        boolean enabled = (boolean) newValue;
--                        getPrefService().setBoolean(Pref.OFFER_TRANSLATE_ENABLED, enabled);
--                        updateTranslateAdvancedSectionIndex(enabled, /* refreshResult= */ true);
--                        contentLanguagesPreference.notifyPrefChanged();
--                        translationAdvancedSection.setVisible(enabled);
--                        notifyPreferencesUpdated();
--                        LanguagesManager.recordAction(
--                                enabled
--                                        ? LanguagesManager.LanguageSettingsActionType
--                                                .ENABLE_TRANSLATE_GLOBALLY
--                                        : LanguagesManager.LanguageSettingsActionType
--                                                .DISABLE_TRANSLATE_GLOBALLY);
--                        return true;
--                    }
--                });
--        translateSwitch.setManagedPreferenceDelegate(
--                new ChromeManagedPreferenceDelegate(getProfile()) {
--                    @Override
--                    public boolean isPreferenceControlledByPolicy(Preference preference) {
--                        return getPrefService().isManagedPreference(Pref.OFFER_TRANSLATE_ENABLED);
--                    }
--                });
--    }
--
-     @Override
-     public void onStart() {
-         super.onStart();
-@@ -324,17 +197,9 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
-             // Get the actual default system language to set as target language.
-             code = GlobalAppLocaleController.getInstance().getOriginalSystemLocale().getLanguage();
-         }
--        // Set the default target language to match the new app language.
--        TranslateBridge.setDefaultTargetLanguage(getProfile(), code);
-     }
- 
-     private void onChangeTargetLanguage(String code) {
--        LanguageItemPickerPreference targetLanguagePreference =
--                (LanguageItemPickerPreference) findPreference(TARGET_LANGUAGE_KEY);
--        targetLanguagePreference.setLanguageItem(getProfile(), code);
--        TranslateBridge.setDefaultTargetLanguage(getProfile(), code);
--        LanguagesManager.recordAction(
--                LanguagesManager.LanguageSettingsActionType.CHANGE_TARGET_LANGUAGE);
-     }
- 
-     /**
-@@ -482,23 +347,5 @@ public class LanguageSettings extends ChromeBaseSettingsFragment
- 
-     private static void updateTranslateAdvancedSectionIndex(
-             boolean enabled, boolean refreshResult) {
--        var indexData = SettingsIndexData.getInstance();
--        if (indexData == null) return;
--
--        String prefFrag = LanguageSettings.class.getName();
--        if (enabled) {
--            indexData.addEntryForKey(
--                    prefFrag, TARGET_LANGUAGE_KEY, R.string.languages_settings_target);
--            indexData.addEntryForKey(
--                    prefFrag, ALWAYS_LANGUAGES_KEY, R.string.languages_settings_automatic);
--            indexData.addEntryForKey(
--                    prefFrag, NEVER_LANGUAGES_KEY, R.string.languages_settings_dont_offer_langs);
--            indexData.resolveIndex(); // Restores the header of the added entries.
--        } else {
--            indexData.removeEntryForKey(prefFrag, TARGET_LANGUAGE_KEY);
--            indexData.removeEntryForKey(prefFrag, ALWAYS_LANGUAGES_KEY);
--            indexData.removeEntryForKey(prefFrag, NEVER_LANGUAGES_KEY);
--        }
--        if (refreshResult) indexData.setRefreshResult(true);
-     }
- }
 diff --git a/chrome/browser/on_device_translation/BUILD.gn b/chrome/browser/on_device_translation/BUILD.gn
 --- a/chrome/browser/on_device_translation/BUILD.gn
 +++ b/chrome/browser/on_device_translation/BUILD.gn
@@ -402,7 +129,7 @@ diff --git a/chrome/browser/on_device_translation/BUILD.gn b/chrome/browser/on_d
 diff --git a/chrome/browser/speech/on_device_speech_recognition_impl.cc b/chrome/browser/speech/on_device_speech_recognition_impl.cc
 --- a/chrome/browser/speech/on_device_speech_recognition_impl.cc
 +++ b/chrome/browser/speech/on_device_speech_recognition_impl.cc
-@@ -292,6 +292,7 @@ void OnDeviceSpeechRecognitionImpl::Install(
+@@ -300,6 +300,7 @@ void OnDeviceSpeechRecognitionImpl::Install(
      language_installation_callbacks_[language_names_key].push_back(
          std::move(callback));
  
@@ -410,7 +137,7 @@ diff --git a/chrome/browser/speech/on_device_speech_recognition_impl.cc b/chrome
      model_broker_client_ =
          optimization_guide_keyed_service->CreateModelBrokerClient();
  
-@@ -310,6 +311,7 @@ void OnDeviceSpeechRecognitionImpl::Install(
+@@ -318,6 +319,7 @@ void OnDeviceSpeechRecognitionImpl::Install(
          base::BindOnce(&OnDeviceSpeechRecognitionImpl::OnModelClientAvailable,
                         weak_ptr_factory_.GetWeakPtr(), language_names_key));
      return;
@@ -431,19 +158,6 @@ diff --git a/chrome/browser/speech/on_device_speech_recognition_impl.h b/chrome/
  #endif  // !BUILDFLAG(IS_ANDROID)
  
    mojo::Receiver<media::mojom::OnDeviceSpeechRecognition> receiver_{this};
-diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
---- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
-+++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1988,9 +1988,6 @@ Your Google account may have other forms of browsing history like searches and a
-       <message name="IDS_LANGUAGES_LIST_DESCRIPTION" desc="Description on the Languages settings screen. Appears above a list of one or more languages that the user selects, to tell Chrome which languages they prefer to use to read website content.">
-         Let websites know the languages you speak. They’ll show content in those languages, when possible.
-       </message>
--      <message name="IDS_LANGUAGES_OFFER_TRANSLATE_SWITCH" desc="Appears next to the 'offer to translate' switch that controls whether or not Chrome will display the Google Translate UI on web pages that are not in the user's preferred language(s).">
--        Offer to translate pages in other languages
--      </message>
-       <message name="IDS_LANGUAGES_SEND_TRANSLATE_SWITCH" desc="Appears next to the switch controlling whether or not Chrome will offer to translate pages in other languages.  When enabled the Google Translate UI will be displayed on web pages that are not in the user's preferred language(s).">
-         Offer to send pages in other languages to Google Translate
-       </message>
 diff --git a/chrome/browser/ui/webui/on_device_translation_internals/BUILD.gn b/chrome/browser/ui/webui/on_device_translation_internals/BUILD.gn
 --- a/chrome/browser/ui/webui/on_device_translation_internals/BUILD.gn
 +++ b/chrome/browser/ui/webui/on_device_translation_internals/BUILD.gn
@@ -510,26 +224,6 @@ diff --git a/chrome/browser/ui/webui/on_device_translation_internals/on_device_t
    page_->OnLanguagePackStatus(std::move(info_list));
  }
  
-diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
---- a/chrome/test/BUILD.gn
-+++ b/chrome/test/BUILD.gn
-@@ -9433,10 +9433,12 @@ if (!is_android && !is_chromeos_device) {
- 
-     sources += [ "../browser/media/router/discovery/access_code/access_code_cast_sink_service_browsertest.cc" ]
- 
--    deps += [
--      "//components/on_device_translation:public",
--      "//components/soda",
--    ]
-+    if (enable_on_device_translation) {
-+      deps += [
-+        "//components/on_device_translation:public",
-+        "//components/soda",
-+      ]
-+    }
- 
-     if (safe_browsing_mode == 1) {
-       sources += [ "../browser/safe_browsing/safe_browsing_navigation_observer_interactive_test.cc" ]
 diff --git a/components/live_caption/BUILD.gn b/components/live_caption/BUILD.gn
 --- a/components/live_caption/BUILD.gn
 +++ b/components/live_caption/BUILD.gn
@@ -546,7 +240,7 @@ diff --git a/components/live_caption/BUILD.gn b/components/live_caption/BUILD.gn
 diff --git a/components/live_caption/features.cc b/components/live_caption/features.cc
 --- a/components/live_caption/features.cc
 +++ b/components/live_caption/features.cc
-@@ -8,6 +8,7 @@ namespace live_caption {
+@@ -10,6 +10,7 @@ namespace live_caption {
  
  // Enables the on-device translation model by default.
  BASE_FEATURE(kLiveCaptionOnDeviceTranslation, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -579,7 +273,7 @@ diff --git a/components/on_device_translation/public/mojom/BUILD.gn b/components
 diff --git a/components/translate/core/browser/translate_manager.cc b/components/translate/core/browser/translate_manager.cc
 --- a/components/translate/core/browser/translate_manager.cc
 +++ b/components/translate/core/browser/translate_manager.cc
-@@ -915,8 +915,9 @@ void TranslateManager::FilterIsTranslatePossible(
+@@ -967,8 +967,9 @@ void TranslateManager::FilterIsTranslatePossible(
          TriggerDecision::kDisabledOffline);
    }
  
@@ -623,7 +317,7 @@ diff --git a/components/translate/core/browser/translate_script.cc b/components/
 diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.cc b/content/browser/speech/on_device_speech_recognition_engine_impl.cc
 --- a/content/browser/speech/on_device_speech_recognition_engine_impl.cc
 +++ b/content/browser/speech/on_device_speech_recognition_engine_impl.cc
-@@ -182,6 +182,7 @@ void OnDeviceSpeechRecognitionEngine::Core::CreateModelClient(
+@@ -201,6 +201,7 @@ void OnDeviceSpeechRecognitionEngine::Core::CreateModelClient(
      return;
    }
  
@@ -631,7 +325,7 @@ diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.cc 
    model_broker_client_ = GetContentClient()->browser()->CreateModelBrokerClient(
        rfh->GetBrowserContext());
  
-@@ -197,6 +198,7 @@ void OnDeviceSpeechRecognitionEngine::Core::CreateModelClient(
+@@ -217,6 +218,7 @@ void OnDeviceSpeechRecognitionEngine::Core::CreateModelClient(
      model_broker_client_->GetSubscriber(feature).WaitForClient(base::BindOnce(
          &Core::OnModelClientAvailable, weak_factory_.GetWeakPtr()));
    }
@@ -642,20 +336,20 @@ diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.cc 
 diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.h b/content/browser/speech/on_device_speech_recognition_engine_impl.h
 --- a/content/browser/speech/on_device_speech_recognition_engine_impl.h
 +++ b/content/browser/speech/on_device_speech_recognition_engine_impl.h
-@@ -89,7 +89,9 @@ class CONTENT_EXPORT OnDeviceSpeechRecognitionEngine
+@@ -93,7 +93,9 @@ class CONTENT_EXPORT OnDeviceSpeechRecognitionEngine
  
      mojo::Remote<on_device_model::mojom::Session> session_;
      base::WeakPtr<optimization_guide::ModelClient> model_client_;
 +#if false
      std::unique_ptr<optimization_guide::ModelBrokerClient> model_broker_client_;
 +#endif
+     base::WeakPtr<OptimizationGuideLogger> logger_;
  
      std::optional<int> sample_rate_hz_;
-     std::string language_;
 diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
 --- a/media/base/media_switches.cc
 +++ b/media/base/media_switches.cc
-@@ -1861,6 +1861,7 @@ bool IsIamfAudioDecodingSupported() {
+@@ -1910,6 +1910,7 @@ bool IsIamfAudioDecodingSupported() {
  }
  
  bool IsLiveTranslateEnabled() {
@@ -663,4 +357,3 @@ diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
  #if BUILDFLAG(IS_CHROMEOS)
    return base::FeatureList::IsEnabled(kFeatureManagementLiveTranslateCrOS);
  #else
---

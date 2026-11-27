@@ -11,45 +11,10 @@ such as desktop systems with optional touchscreen hardware.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../java/src/org/chromium/ui/base/TouchDevice.java     | 10 +++++-----
- ui/base/pointer/pointer_device_linux.cc                |  4 ++++
- ui/base/pointer/pointer_device_win.cc                  |  3 +++
- 3 files changed, 12 insertions(+), 5 deletions(-)
+ ui/base/pointer/pointer_device_linux.cc | 4 ++++
+ ui/base/pointer/pointer_device_win.cc   | 3 +++
+ 2 files changed, 7 insertions(+)
 
-diff --git a/ui/android/java/src/org/chromium/ui/base/TouchDevice.java b/ui/android/java/src/org/chromium/ui/base/TouchDevice.java
---- a/ui/android/java/src/org/chromium/ui/base/TouchDevice.java
-+++ b/ui/android/java/src/org/chromium/ui/base/TouchDevice.java
-@@ -40,18 +40,17 @@ public class TouchDevice {
-         } else if (ContextUtils.getApplicationContext()
-                 .getPackageManager()
-                 .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT)) {
--            return 2;
-+            return 5;
-         } else if (ContextUtils.getApplicationContext()
-                 .getPackageManager()
-                 .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH)) {
--            return 2;
-+            return 5;
-         } else if (ContextUtils.getApplicationContext()
-                 .getPackageManager()
-                 .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
--            return 1;
--        } else {
--            return 0;
-+            return 5;
-         }
-+        return 0;
-     }
- 
-     /**
-@@ -62,6 +61,7 @@ public class TouchDevice {
-      */
-     @CalledByNative
-     private static int[] availablePointerAndHoverTypes() {
-+        if ((true)) return new int[] {PointerType.COARSE, HoverType.NONE};
-         int pointerTypes = 0;
-         int hoverTypes = 0;
- 
 diff --git a/ui/base/pointer/pointer_device_linux.cc b/ui/base/pointer/pointer_device_linux.cc
 --- a/ui/base/pointer/pointer_device_linux.cc
 +++ b/ui/base/pointer/pointer_device_linux.cc
@@ -112,4 +77,3 @@ diff --git a/ui/base/pointer/pointer_device_win.cc b/ui/base/pointer/pointer_dev
    return IsTouchDevicePresent() ? GetSystemMetrics(SM_MAXIMUMTOUCHES) : 0;
  }
  
---

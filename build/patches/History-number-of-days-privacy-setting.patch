@@ -10,152 +10,26 @@ Some parts authored by csagan5.
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../java/res/xml/privacy_preferences.xml      |  6 ++
- .../privacy/settings/PrivacySettings.java     | 63 +++++++++++++++++++
- .../api/settings_private/prefs_util.cc        |  4 ++
- .../history/history_service_factory.cc        |  2 +
- chrome/browser/profiles/profile_impl.cc       |  1 +
- .../settings/privacy_page/privacy_page.html   |  9 +++
- .../settings/privacy_page/privacy_page.ts     | 20 ++++++
- .../strings/android_chrome_strings.grd        | 12 ++++
- .../settings_localized_strings_provider.cc    |  5 ++
- .../preference_spinner_single_line.xml        | 26 ++++++--
- .../java/res/layout/preference_spinner.xml    |  7 +++
- .../layout/preference_spinner_single_line.xml |  7 +++
- .../settings/SpinnerPreference.java           |  7 +++
- ...istory-number-of-days-privacy-setting.grdp | 18 ++++++
- .../core/browser/browsing_history_service.cc  |  4 +-
- .../core/browser/expire_history_backend.cc    | 13 +++-
- .../core/browser/expire_history_backend.h     |  2 +
- .../history/core/browser/history_backend.cc   | 17 +++++
- .../history/core/browser/history_backend.h    |  6 +-
- .../history/core/browser/history_service.cc   | 33 ++++++++++
- .../history/core/browser/history_service.h    |  8 +++
- components/history/core/common/pref_names.cc  |  4 ++
- components/history/core/common/pref_names.h   |  1 +
- .../history_embeddings/core/sql_database.cc   |  2 +-
- .../omnibox/browser/shortcuts_backend.cc      |  4 +-
- .../utility/safari_data_importer.cc           |  2 +-
- 26 files changed, 266 insertions(+), 17 deletions(-)
- create mode 100644 components/cromite_components_strings_grd/History-number-of-days-privacy-setting.grdp
+ .../extensions/api/settings_private/prefs_util.cc  |  4 +++
+ chrome/browser/history/history_service_factory.cc  |  2 ++
+ chrome/browser/profiles/profile_impl.cc            |  1 +
+ .../settings/privacy_page/privacy_page.html        |  9 ++++++
+ .../settings_localized_strings_provider.cc         |  5 ++++
+ .../History-number-of-days-privacy-setting.grdp    | 18 ++++++++++++
+ .../core/browser/browsing_history_service.cc       |  4 +--
+ .../history/core/browser/expire_history_backend.cc | 13 ++++++++-
+ .../history/core/browser/expire_history_backend.h  |  2 ++
+ components/history/core/browser/history_backend.cc | 17 +++++++++++
+ components/history/core/browser/history_backend.h  |  6 ++--
+ components/history/core/browser/history_service.cc | 33 ++++++++++++++++++++++
+ components/history/core/browser/history_service.h  |  8 ++++++
+ components/history/core/common/pref_names.cc       |  4 +++
+ components/history/core/common/pref_names.h        |  1 +
+ components/history_embeddings/core/sql_database.cc |  2 +-
+ components/omnibox/browser/shortcuts_backend.cc    |  4 +--
+ .../utility/safari_data_importer.cc                |  2 +-
+ 18 files changed, 124 insertions(+), 11 deletions(-)
 
-diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
---- a/chrome/android/java/res/xml/privacy_preferences.xml
-+++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -119,6 +119,12 @@ found in the LICENSE file.
-         android:key="javascript_optimizer"
-         android:title="@string/website_settings_privacy_and_security_javascript_optimizer_row_label"
-         android:fragment="org.chromium.components.browser_ui.site_settings.SingleCategorySettings" />
-+    <org.chromium.components.browser_ui.settings.SpinnerPreference
-+        android:key="history_expire_days_threshold"
-+        android:persistent="false"
-+        android:title="@string/history_expire_days_threshold_title"
-+        android:summary="@string/history_expire_days_threshold_summary"
-+        app:singleLine="true" />
-     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-         android:key="can_make_payment"
-         android:title="@string/can_make_payment_title"
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -66,6 +66,7 @@ import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
- import org.chromium.components.browser_ui.settings.SettingsFragment;
- import org.chromium.components.browser_ui.settings.SettingsNavigation;
- import org.chromium.components.browser_ui.settings.SettingsUtils;
-+import org.chromium.components.browser_ui.settings.SpinnerPreference;
- import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
- import org.chromium.components.browser_ui.site_settings.ContentSettingsResources;
- import org.chromium.components.browser_ui.site_settings.SingleCategorySettings;
-@@ -100,6 +101,9 @@ import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
- import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
- import org.chromium.components.browser_ui.settings.ManagedPreferenceDelegate;
- 
-+import java.util.ArrayList;
-+import java.util.List;
-+
- /** Fragment to keep track of the all the privacy related preferences. */
- @NullMarked
- public class PrivacySettings extends ChromeBaseSettingsFragment
-@@ -170,6 +174,8 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-     private ChromeSwitchPreference allowCustomTabIntentsPref;
-     private ChromeSwitchPreference openExternalLinksPref;
- 
-+    private static final String PREF_HISTORY_EXPIRE_DAYS_THRESHOLD = "history_expire_days_threshold";
-+
-     @Override
-     public void onCreatePreferencesCromite(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-         mPageTitle.set(getString(R.string.prefs_privacy_security));
-@@ -291,6 +297,40 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-         Preference syncAndServicesLink = findPreference(PREF_SYNC_AND_SERVICES_LINK);
-         syncAndServicesLink.setSummary(buildFooterString());
- 
-+        // set up history expire days threshold preference
-+        List<TimeFrequencySpinnerOption> options = new ArrayList<>();
-+        options.add(new TimeFrequencySpinnerOption(0,
-+                            getActivity().getString(R.string.history_expire_days_no_history)));
-+        options.add(new TimeFrequencySpinnerOption(1));
-+        options.add(new TimeFrequencySpinnerOption(7));
-+        options.add(new TimeFrequencySpinnerOption(15));
-+        options.add(new TimeFrequencySpinnerOption(30));
-+        options.add(new TimeFrequencySpinnerOption(60));
-+        options.add(new TimeFrequencySpinnerOption(90));
-+        options.add(new TimeFrequencySpinnerOption(0xFFFF,
-+                            getActivity().getString(R.string.history_expire_days_keep_forever)));
-+        TimeFrequencySpinnerOption[] spinnerOptions = options.toArray(new TimeFrequencySpinnerOption[0]);
-+
-+        int selectedTimeFrequency = UserPrefs.get(getProfile())
-+                                             .getInteger(Pref.EXPIRE_DAYS_THRESHOLD);
-+        int spinnerOptionIndex = -1;
-+        for (int i = 0; i < spinnerOptions.length; ++i) {
-+            if (spinnerOptions[i].getDays() == selectedTimeFrequency) {
-+                spinnerOptionIndex = i;
-+                break;
-+            }
-+        }
-+
-+        SpinnerPreference spinner = (SpinnerPreference) findPreference(PREF_HISTORY_EXPIRE_DAYS_THRESHOLD);
-+        spinner.setOptions(spinnerOptions, spinnerOptionIndex);
-+        spinner.setSummary(getResources().getString(R.string.history_expire_days_threshold_summary));
-+        spinner.setOnPreferenceChangeListener((preference, newValue) -> {
-+             UserPrefs.get(getProfile())
-+                .setInteger(Pref.EXPIRE_DAYS_THRESHOLD,
-+                    ((TimeFrequencySpinnerOption) newValue).getDays());
-+            return true;
-+        });
-+
-         Preference thirdPartyCookies = findPreference(PREF_THIRD_PARTY_COOKIES);
-         if (thirdPartyCookies != null) {
-             thirdPartyCookies
-@@ -653,6 +693,29 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
-         builder.append(text, new ChromeBulletSpan(context), 0);
-     }
- 
-+    class TimeFrequencySpinnerOption {
-+        private int mDays;
-+        private String mDescription;
-+
-+        public TimeFrequencySpinnerOption(int days) {
-+            this(days, Integer.toString(days));
-+        }
-+
-+        public TimeFrequencySpinnerOption(int days, String description) {
-+            mDays = days;
-+            mDescription = description;
-+        }
-+
-+        public int getDays() {
-+            return mDays;
-+        }
-+
-+        @Override
-+        public String toString() {
-+            return mDescription;
-+        }
-+    }
-+
-     @Override
-     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-         menu.clear();
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
@@ -167,7 +41,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  #include "components/embedder_support/pref_names.h"
  #include "components/language/core/browser/pref_names.h"
  #include "components/live_caption/pref_names.h"
-@@ -309,6 +310,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -316,6 +317,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[::prefs::kSplitViewDragAndDropEnabled] =
        settings_api::PrefType::kBoolean;
  
@@ -180,10 +54,10 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/history/history_service_factory.cc
 --- a/chrome/browser/history/history_service_factory.cc
 +++ b/chrome/browser/history/history_service_factory.cc
-@@ -29,6 +29,8 @@ std::unique_ptr<KeyedService> BuildHistoryService(
-           context->GetPath(), chrome::GetChannel()))) {
-     return nullptr;
-   }
+@@ -27,6 +27,8 @@ std::unique_ptr<KeyedService> BuildHistoryService(
+       /*device_info_tracker=*/nullptr, /*local_device_info_provider=*/nullptr);
+   history_service->Init(history::HistoryDatabaseParamsForPath(
+       context->GetPath(), chrome::GetChannel()));
 +  Profile* profile = Profile::FromBrowserContext(context);
 +  history_service->InitFromPreferences(profile->GetPrefs());
    return history_service;
@@ -192,7 +66,7 @@ diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/
 diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
 --- a/chrome/browser/profiles/profile_impl.cc
 +++ b/chrome/browser/profiles/profile_impl.cc
-@@ -397,6 +397,7 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
+@@ -413,6 +413,7 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
  void ProfileImpl::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kSavingBrowserHistoryDisabled, false);
@@ -203,9 +77,9 @@ diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/p
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -43,6 +43,15 @@
+@@ -42,6 +42,15 @@
          sub-label="$i18n{siteSettingsSublabel}"
-         on-click="onSiteSettingsLinkRowClick_"
+         @click="${this.onSiteSettingsLinkRowClick_}"
          role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
 +    <div class="cr-row">
 +      <div class="flex cr-padded-text" aria-hidden="true">
@@ -217,85 +91,12 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/
 +      </settings-dropdown-menu>
 +    </div>
      <cr-toast id="deleteBrowsingDataToast" duration="5000">
-       <div>[[dbdDeletionConfirmationToastLabel_]]</div>
+       <div>${this.dbdDeletionConfirmationToastLabel_}</div>
      </cr-toast>
-diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
---- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-+++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -8,6 +8,7 @@
-  * security settings.
-  */
- import '/shared/settings/prefs/prefs.js';
-+import '../controls/settings_dropdown_menu.js';
- import 'chrome://resources/cr_elements/icons.html.js';
- import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
- import 'chrome://resources/cr_elements/cr_shared_style.css.js';
-@@ -25,6 +26,7 @@ import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js';
- import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
- import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
- import {afterNextRender, PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-+import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
- 
- import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
- import {MetricsBrowserProxyImpl, PrivacyGuideInteractions} from '../metrics_browser_proxy.js';
-@@ -61,6 +63,23 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
- 
-   static get properties() {
-     return {
-+      historyExpireDaysThresholdOptions_: {
-+        readOnly: true,
-+        type: Array,
-+        value() {
-+          return [
-+            {value: 0, name: loadTimeData.getString('noHistory')},
-+            {value: 1, name: "1 " + loadTimeData.getString('dayHistory')},
-+            {value: 7, name: "7 " + loadTimeData.getString('daysHistory')},
-+            {value: 15, name: "15 " + loadTimeData.getString('daysHistory')},
-+            {value: 30, name: "30 " + loadTimeData.getString('daysHistory')},
-+            {value: 60, name: "60 " + loadTimeData.getString('daysHistory')},
-+            {value: 90, name: "90 " + loadTimeData.getString('daysHistory')},
-+            {value: 0xFFFF, name: loadTimeData.getString('foreverHistory')},
-+          ];
-+        },
-+      },
-+
-       showClearBrowsingDataDialog_: Boolean,
-       showPrivacyGuideDialog_: Boolean,
- 
-@@ -78,6 +97,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-     };
-   }
- 
-+  declare private historyExpireDaysThresholdOptions_: object[];
-   declare private showClearBrowsingDataDialog_: boolean;
-   declare private showPrivacyGuideDialog_: boolean;
-   declare private dbdDeletionConfirmationToastLabel_: string;
-diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
---- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
-+++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1260,6 +1260,18 @@ Your Google account may have other forms of browsing history like searches and a
-       <message name="IDS_CLEAR_HISTORY_TITLE" desc="Title for Clear History in Clear Browsing Data dialog">
-         Browsing history
-       </message>
-+      <message name="IDS_HISTORY_EXPIRE_DAYS_THRESHOLD_TITLE" desc="Title for history expire days threshold">
-+        Expire history days threshold
-+      </message>
-+      <message name="IDS_HISTORY_EXPIRE_DAYS_NO_HISTORY" desc="Title for history expire days option to keep no navigation history">
-+        No history
-+      </message>
-+      <message name="IDS_HISTORY_EXPIRE_DAYS_KEEP_FOREVER" desc="Title for history expire days option to keep navigation history forever">
-+        Forever
-+      </message>
-+      <message name="IDS_HISTORY_EXPIRE_DAYS_THRESHOLD_SUMMARY" desc="Summary for history expire days threshold">
-+        Number of days to keep navigation history
-+      </message>
-       <message name="IDS_CLEAR_COOKIES_AND_SITE_DATA_TITLE" desc="Title for Clear Cookies and site data in Clear Browsing Data dialog">
-         Cookies and site data
-       </message>
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2614,6 +2614,11 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2728,6 +2728,11 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
         IDS_SETTINGS_SAFEBROWSING_ENHANCED_THINGS_TO_CONSIDER_BULLET_THREE},
        {"safeBrowsingStandard", IDS_SETTINGS_SAFEBROWSING_STANDARD},
        {"safeBrowsingStandardDesc", IDS_SETTINGS_SAFEBROWSING_STANDARD_DESC},
@@ -307,107 +108,6 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
        {"safeBrowsingStandardDescProxy",
         IDS_SETTINGS_SAFEBROWSING_STANDARD_DESC_PROXY},
-diff --git a/components/browser_ui/settings/android/java/res/layout-sw360dp/preference_spinner_single_line.xml b/components/browser_ui/settings/android/java/res/layout-sw360dp/preference_spinner_single_line.xml
---- a/components/browser_ui/settings/android/java/res/layout-sw360dp/preference_spinner_single_line.xml
-+++ b/components/browser_ui/settings/android/java/res/layout-sw360dp/preference_spinner_single_line.xml
-@@ -13,19 +13,33 @@ found in the LICENSE file.
-     android:layout_height="wrap_content"
-     android:orientation="horizontal"
-     android:paddingEnd="@dimen/pref_spinner_padding_end"
--    android:paddingTop="12dp"
-+    android:paddingTop="0dp"
-     android:paddingBottom="6dp">
- 
--    <TextView
--        android:id="@+id/title"
--        style="@style/PreferenceTitle"
--        android:textAppearance="@style/TextAppearance.TextLarge.Secondary"
-+    <LinearLayout
-+        android:orientation="vertical"
-         android:textAlignment="viewStart"
-         android:layout_height="wrap_content"
-         android:layout_width="0dp"
-         android:layout_weight="1"
-         android:paddingTop="12dp"
--        android:paddingBottom="12dp"/>
-+        android:paddingBottom="12dp">
-+
-+        <TextView
-+            android:id="@+id/title"
-+            style="@style/PreferenceTitle"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:textAppearance="@style/TextAppearance.TextLarge.Secondary" />
-+
-+        <TextView
-+            android:id="@+id/summary"
-+            style="@style/PreferenceSummary"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:visibility="gone" />
-+
-+    </LinearLayout>
- 
-     <Spinner
-         android:id="@+id/spinner"
-diff --git a/components/browser_ui/settings/android/java/res/layout/preference_spinner.xml b/components/browser_ui/settings/android/java/res/layout/preference_spinner.xml
---- a/components/browser_ui/settings/android/java/res/layout/preference_spinner.xml
-+++ b/components/browser_ui/settings/android/java/res/layout/preference_spinner.xml
-@@ -20,6 +20,13 @@ found in the LICENSE file.
-         android:layout_width="match_parent"
-         style="@style/PreferenceTitle" />
- 
-+    <TextView
-+        android:id="@+id/summary"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        style="@style/PreferenceSummary"
-+        android:visibility="gone" />
-+
-     <Spinner
-         android:id="@+id/spinner"
-         android:layout_height="wrap_content"
-diff --git a/components/browser_ui/settings/android/java/res/layout/preference_spinner_single_line.xml b/components/browser_ui/settings/android/java/res/layout/preference_spinner_single_line.xml
---- a/components/browser_ui/settings/android/java/res/layout/preference_spinner_single_line.xml
-+++ b/components/browser_ui/settings/android/java/res/layout/preference_spinner_single_line.xml
-@@ -22,6 +22,13 @@ found in the LICENSE file.
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent" />
- 
-+    <TextView
-+        android:id="@+id/summary"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        style="@style/PreferenceSummary"
-+        android:visibility="gone" />
-+
-     <Spinner
-         android:id="@+id/spinner"
-         android:layout_height="wrap_content"
-diff --git a/components/browser_ui/settings/android/widget/java/src/org/chromium/components/browser_ui/settings/SpinnerPreference.java b/components/browser_ui/settings/android/widget/java/src/org/chromium/components/browser_ui/settings/SpinnerPreference.java
---- a/components/browser_ui/settings/android/widget/java/src/org/chromium/components/browser_ui/settings/SpinnerPreference.java
-+++ b/components/browser_ui/settings/android/widget/java/src/org/chromium/components/browser_ui/settings/SpinnerPreference.java
-@@ -9,6 +9,7 @@ import static org.chromium.components.browser_ui.widget.containment.ContainmentU
- 
- import android.content.Context;
- import android.content.res.TypedArray;
-+import android.text.TextUtils;
- import android.util.AttributeSet;
- import android.view.View;
- import android.widget.AdapterView;
-@@ -105,6 +106,12 @@ public class SpinnerPreference extends Preference
-         super.onBindViewHolder(holder);
- 
-         ((TextView) holder.findViewById(R.id.title)).setText(getTitle());
-+        CharSequence summary = getSummary();
-+        TextView summaryView = ((TextView) holder.findViewById(R.id.summary));
-+        if (summaryView != null && !TextUtils.isEmpty(summary)) {
-+            summaryView.setText(summary);
-+            summaryView.setVisibility(View.VISIBLE);
-+        }
-         mSpinner = (Spinner) holder.findViewById(R.id.spinner);
-         assert mSpinner != null;
-         // Set the inner spinner to non-focusable/clickable, this allows the screen reader to
 diff --git a/components/cromite_components_strings_grd/History-number-of-days-privacy-setting.grdp b/components/cromite_components_strings_grd/History-number-of-days-privacy-setting.grdp
 new file mode 100644
 --- /dev/null
@@ -434,7 +134,7 @@ new file mode 100644
 diff --git a/components/history/core/browser/browsing_history_service.cc b/components/history/core/browser/browsing_history_service.cc
 --- a/components/history/core/browser/browsing_history_service.cc
 +++ b/components/history/core/browser/browsing_history_service.cc
-@@ -803,7 +803,7 @@ void BrowsingHistoryService::QueryComplete(
+@@ -835,7 +835,7 @@ void BrowsingHistoryService::QueryComplete(
      // Exhausted the local results; continue querying to get remote results.
      // Start querying at the point where local history ends.
      base::Time expiry_treshold =
@@ -443,12 +143,12 @@ diff --git a/components/history/core/browser/browsing_history_service.cc b/compo
      if (state->remote_end_time_for_continuation.is_null()) {
        state->remote_end_time_for_continuation = base::Time::Max();
      }
-@@ -888,7 +888,7 @@ void BrowsingHistoryService::RecordResultsMetrics(
+@@ -930,7 +930,7 @@ void BrowsingHistoryService::RecordResultsMetrics(
    // Count the number of local, remote, and combined entries, each split by
    // entries before vs after the local expiry threshold (90 days).
    const base::Time local_expiry_threshold =
--      clock_->Now() - base::Days(HistoryBackend::kExpireDaysThreshold);
-+      clock_->Now() - base::Days(90); // dont care
+-      now - base::Days(HistoryBackend::kExpireDaysThreshold);
++      now - base::Days(90); // dont care
    base::flat_map<HistoryEntry::EntryType, size_t> pre_expiry_counts;
    base::flat_map<HistoryEntry::EntryType, size_t> post_expiry_counts;
    for (const HistoryEntry& entry : results) {
@@ -504,7 +204,7 @@ diff --git a/components/history/core/browser/expire_history_backend.h b/componen
 diff --git a/components/history/core/browser/history_backend.cc b/components/history/core/browser/history_backend.cc
 --- a/components/history/core/browser/history_backend.cc
 +++ b/components/history/core/browser/history_backend.cc
-@@ -168,6 +168,10 @@ const int kCommitIntervalSeconds = 10;
+@@ -173,6 +173,10 @@ const int kCommitIntervalSeconds = 10;
  // deleting some.
  const int kMaxRedirectCount = 32;
  
@@ -515,7 +215,7 @@ diff --git a/components/history/core/browser/history_backend.cc b/components/his
  // The maximum number of days for which domain visit metrics are computed
  // each time HistoryBackend::GetDomainDiversity() is called.
  constexpr int kDomainDiversityMaxBacktrackedDays = 7;
-@@ -1356,6 +1360,19 @@ void HistoryBackend::InitImpl(
+@@ -1398,6 +1402,19 @@ void HistoryBackend::InitImpl(
    expirer_.StartExpiringOldStuff(base::Days(kExpireDaysThreshold));
  }
  
@@ -538,7 +238,7 @@ diff --git a/components/history/core/browser/history_backend.cc b/components/his
 diff --git a/components/history/core/browser/history_backend.h b/components/history/core/browser/history_backend.h
 --- a/components/history/core/browser/history_backend.h
 +++ b/components/history/core/browser/history_backend.h
-@@ -203,10 +203,6 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+@@ -211,10 +211,6 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
    // Check if the transition should increment the typed_count of a visit.
    static bool IsTypedIncrement(ui::PageTransition transition);
  
@@ -546,10 +246,10 @@ diff --git a/components/history/core/browser/history_backend.h b/components/hist
 -  // and is deleted.
 -  static constexpr int kExpireDaysThreshold = 90;
 -
-   // Init must be called to complete object creation. This object can be
-   // constructed on any thread, but all other functions including Init() must
-   // be called on the history thread.
-@@ -234,6 +230,8 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+   // The maximum redirect chain depth to traverse before stopping. Prevents
+   // quadratic sql query floods on unbounded client-redirect chains.
+   static constexpr size_t kMaxRedirectChainLength = 30;
+@@ -255,6 +251,8 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
    void Init(bool force_fail,
              const HistoryDatabaseParams& history_database_params);
  
@@ -561,7 +261,7 @@ diff --git a/components/history/core/browser/history_backend.h b/components/hist
 diff --git a/components/history/core/browser/history_service.cc b/components/history/core/browser/history_service.cc
 --- a/components/history/core/browser/history_service.cc
 +++ b/components/history/core/browser/history_service.cc
-@@ -38,6 +38,9 @@
+@@ -40,6 +40,9 @@
  #include "base/time/time.h"
  #include "base/trace_event/trace_event.h"
  #include "build/build_config.h"
@@ -571,7 +271,7 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
  #include "components/history/core/browser/download_row.h"
  #include "components/history/core/browser/features.h"
  #include "components/history/core/browser/history_backend.h"
-@@ -513,6 +516,33 @@ base::CancelableTaskTracker::TaskId HistoryService::ScheduleDBTask(
+@@ -564,6 +567,33 @@ base::CancelableTaskTracker::TaskId HistoryService::ScheduleDBTask(
    return task_id;
  }
  
@@ -605,7 +305,7 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
  void HistoryService::ScheduleDBTaskForUI(
      base::OnceCallback<void(HistoryBackend*, URLDatabase*)> callback) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-@@ -1442,6 +1472,9 @@ void HistoryService::Cleanup() {
+@@ -1484,6 +1514,9 @@ void HistoryService::Cleanup() {
      return;
    }
  
@@ -618,16 +318,16 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
 diff --git a/components/history/core/browser/history_service.h b/components/history/core/browser/history_service.h
 --- a/components/history/core/browser/history_service.h
 +++ b/components/history/core/browser/history_service.h
-@@ -37,6 +37,8 @@
+@@ -38,6 +38,8 @@
  #include "components/favicon_base/favicon_callback.h"
  #include "components/favicon_base/favicon_types.h"
  #include "components/favicon_base/favicon_usage_data.h"
 +#include "components/prefs/pref_service.h"
 +#include "components/prefs/pref_change_registrar.h"
  #include "components/history/core/browser/history_types.h"
+ #include "components/history/core/browser/journeys/journey.h"
  #include "components/history/core/browser/keyword_id.h"
- #include "components/history/core/browser/url_row.h"
-@@ -119,6 +121,8 @@ class HistoryService : public KeyedService,
+@@ -121,6 +123,8 @@ class HistoryService : public KeyedService,
    // Returns the directory containing the History databases.
    const base::FilePath& history_dir() const { return history_dir_; }
  
@@ -636,7 +336,7 @@ diff --git a/components/history/core/browser/history_service.h b/components/hist
    // Triggers the backend to load if it hasn't already, and then returns whether
    // it's finished loading.
    // Note: Virtual needed for mocking.
-@@ -1181,6 +1185,10 @@ class HistoryService : public KeyedService,
+@@ -1257,6 +1261,10 @@ class HistoryService : public KeyedService,
    raw_ptr<syncer::LocalDeviceInfoProvider> local_device_info_provider_ =
        nullptr;
  
@@ -675,7 +375,7 @@ diff --git a/components/history/core/common/pref_names.h b/components/history/co
 diff --git a/components/history_embeddings/core/sql_database.cc b/components/history_embeddings/core/sql_database.cc
 --- a/components/history_embeddings/core/sql_database.cc
 +++ b/components/history_embeddings/core/sql_database.cc
-@@ -184,7 +184,7 @@ sql::InitStatus SqlDatabase::InitInternal(const base::FilePath& storage_dir,
+@@ -180,7 +180,7 @@ sql::InitStatus SqlDatabase::InitInternal(const base::FilePath& storage_dir,
    // Chrome is running, but it's possible to miss events or start Chrome after
    // some down time, so this prevents long term accidental retention edge cases.
    DeleteExpiredData(/*expiration_time=*/base::Time::Now() -
@@ -687,7 +387,7 @@ diff --git a/components/history_embeddings/core/sql_database.cc b/components/his
 diff --git a/components/omnibox/browser/shortcuts_backend.cc b/components/omnibox/browser/shortcuts_backend.cc
 --- a/components/omnibox/browser/shortcuts_backend.cc
 +++ b/components/omnibox/browser/shortcuts_backend.cc
-@@ -556,7 +556,7 @@ void ShortcutsBackend::ComputeDatabaseMetrics() {
+@@ -559,7 +559,7 @@ void ShortcutsBackend::ComputeDatabaseMetrics() {
    const base::Time now(base::Time::Now());
    for (const auto& shortcut_pair : shortcuts_map_) {
      if (now - shortcut_pair.second.last_access_time >
@@ -696,7 +396,7 @@ diff --git a/components/omnibox/browser/shortcuts_backend.cc b/components/omnibo
        num_old_shortcuts++;
      }
    }
-@@ -726,7 +726,7 @@ ShortcutsDatabase::ShortcutIDs ShortcutsBackend::GetShortcutsWithExpiredTime()
+@@ -729,7 +729,7 @@ ShortcutsDatabase::ShortcutIDs ShortcutsBackend::GetShortcutsWithExpiredTime()
    const base::Time now(base::Time::Now());
    for (const auto& guid_pair : guid_map_) {
      if (now - guid_pair.second->second.last_access_time >
@@ -717,4 +417,3 @@ diff --git a/components/user_data_importer/utility/safari_data_importer.cc b/com
  
    if (last_visit < expiration_time) {
      return true;
---

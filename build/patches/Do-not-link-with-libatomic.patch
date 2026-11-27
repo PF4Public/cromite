@@ -8,13 +8,106 @@ This patch allows building with use_sysroot=false
 Original License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- base/BUILD.gn | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ base/BUILD.gn                                      |   2 +-
+ chrome/browser/actor/BUILD.gn                      |   4 -
+ chrome/browser/component_updater/BUILD.gn          |   2 +-
+ chrome/browser/device_api/device_service_impl.cc   |   5 +
+ .../extensions/api/experimental_actor/BUILD.gn     |   4 +-
+ .../extensions/api/experimental_ai_data/BUILD.gn   |   2 +-
+ .../experimental_ai_data_api.cc                    |  67 +------------
+ .../history_embeddings/history_embeddings_utils.cc |   1 +
+ .../chrome_omnibox_navigation_observer_base.cc     |  11 +--
+ .../optimization_guide_keyed_service.cc            | 107 +++------------------
+ .../permissions/one_time_permissions_tracker.cc    |  37 ++++++-
+ .../permissions/one_time_permissions_tracker.h     |   4 +-
+ .../one_time_permissions_tracker_factory.cc        |   2 +-
+ chrome/browser/resources/inspect/inspect.js        |   2 +-
+ .../clear_browsing_data_dialog.css                 |   2 +
+ .../clear_browsing_data_dialog.html.ts             |  41 +++++---
+ .../clear_browsing_data_dialog.ts                  |  59 +++++++++++-
+ .../clear_browsing_data_time_picker.ts             |   6 +-
+ ..._detection_intelligent_scan_delegate_factory.cc |   3 +-
+ chrome/browser/ssl/https_upgrades_interceptor.cc   |   1 +
+ chrome/browser/ui/tabs/tab_strip_model.cc          |  18 +++-
+ .../ui/webui/devtools/devtools_ui_data_source.cc   |   4 +-
+ .../ui/webui/net_internals/net_internals_ui.cc     |  14 ++-
+ .../ui/webui/new_tab_page/new_tab_page_handler.cc  |   1 +
+ .../aim_eligibility_extension_binder_provider.cc   |   3 +
+ .../omnibox_internals_page_handler.cc              |   5 +-
+ .../browser/ui/webui/policy/policy_ui_handler.cc   | 103 +++++++++++++++++++-
+ chrome/browser/ui/webui/policy/policy_ui_handler.h |   2 +
+ .../read_anything/read_anything_app_controller.cc  |   2 +
+ components/autofill/core/browser/BUILD.gn          |  24 ++---
+ components/browsing_data/core/BUILD.gn             |   6 ++
+ components/commerce/core/commerce_feature_list.cc  |  56 ++---------
+ .../embedder_support/content_settings_utils.cc     |  10 ++
+ .../page_category_classifier_bridge_impl.cc        |   2 +
+ .../content/page_category_classifier_bridge_impl.h |   1 +
+ .../password_manager/core/browser/hsts_query.cc    |   1 +
+ components/policy/core/common/policy_pref_names.h  |   3 +
+ .../policy/core/common/policy_service_impl.cc      |   3 +
+ .../private_ai/attestation/oak_ct_verifier.cc      |   2 +
+ components/viz/service/gl/gpu_service_impl.cc      |  20 +---
+ .../browser/web_package/signed_exchange_handler.cc |   8 +-
+ .../browser/web_package/signed_exchange_handler.h  |   4 +
+ .../browser/web_package/signed_exchange_loader.cc  |   3 +-
+ .../browser/web_package/signed_exchange_loader.h   |   2 +
+ .../signed_exchange_prefetch_handler.cc            |   2 +-
+ .../web_package/signed_exchange_request_handler.cc |   1 +
+ content/utility/services.cc                        |  11 +--
+ .../features_cc/Partition-HSTS-cache-by-NAK.inc    |   1 +
+ net/http/transport_security_state.h                |  36 ++++---
+ net/quic/crypto/proof_verifier_chromium.cc         |   5 +-
+ net/quic/quic_chromium_client_session.cc           |   2 +-
+ net/spdy/spdy_session.h                            |   3 +-
+ net/url_request/url_request_context_builder.cc     |  14 ---
+ services/webnn/webnn_context_provider_impl.cc      |  19 ----
+ storage/browser/blob/blob_url_registry.cc          |  31 +++++-
+ storage/browser/blob/blob_url_registry.h           |  13 ++-
+ storage/browser/blob/blob_url_store_impl.cc        |  58 ++++++++++-
+ storage/browser/blob/blob_url_store_impl.h         |  15 ++-
+ .../blink/public/mojom/blob/blob_url_store.mojom   |  13 ++-
+ .../core/exported/web_shared_worker_impl.cc        |   1 +
+ .../renderer/core/fileapi/public_url_manager.cc    |  55 ++++++++++-
+ .../blink/renderer/core/frame/policy_container.cc  |  10 ++
+ .../blink/renderer/core/frame/policy_container.h   |  11 +++
+ .../custom/layout_worklet_global_scope_proxy.cc    |   1 +
+ ...stalled_service_worker_module_script_fetcher.cc |   1 +
+ .../modulescript/module_script_loader_test.cc      |   1 +
+ .../modulescript/worker_module_script_fetcher.cc   |   3 +-
+ .../renderer/core/messaging/message_port_test.cc   |   2 +
+ .../renderer/core/workers/dedicated_worker.cc      |   1 +
+ .../core/workers/dedicated_worker_global_scope.cc  |   4 +
+ .../core/workers/dedicated_worker_global_scope.h   |   1 +
+ .../core/workers/global_scope_creation_params.cc   |   3 +
+ .../core/workers/global_scope_creation_params.h    |   7 ++
+ .../core/workers/installed_scripts_manager.cc      |  17 ++++
+ .../core/workers/installed_scripts_manager.h       |   5 +
+ .../core/workers/main_thread_worklet_test.cc       |   2 +
+ .../core/workers/shared_worker_global_scope.cc     |   6 ++
+ .../core/workers/shared_worker_global_scope.h      |   1 +
+ .../workers/threaded_worklet_messaging_proxy.cc    |   5 +-
+ .../renderer/core/workers/threaded_worklet_test.cc |   1 +
+ .../core/workers/worker_classic_script_loader.cc   |   6 +-
+ .../core/workers/worker_classic_script_loader.h    |   6 ++
+ .../renderer/core/workers/worker_global_scope.cc   |   5 +-
+ .../renderer/core/workers/worker_global_scope.h    |   3 +
+ .../renderer/core/workers/worker_thread_test.cc    |   1 +
+ .../core/workers/worker_thread_test_helper.h       |   5 +
+ .../workers/worklet_module_responses_map_test.cc   |   1 +
+ .../csspaint/paint_worklet_global_scope_proxy.cc   |   3 +-
+ .../modules/exported/web_embedded_worker_impl.cc   |   1 +
+ .../service_worker/service_worker_global_scope.cc  |   9 +-
+ .../service_worker/service_worker_global_scope.h   |   1 +
+ .../webaudio/audio_worklet_global_scope_test.cc    |   2 +
+ .../modules/webaudio/audio_worklet_thread_test.cc  |   2 +
+ .../modules/worklet/worklet_thread_test_common.cc  |   3 +-
+ 94 files changed, 695 insertions(+), 374 deletions(-)
 
 diff --git a/base/BUILD.gn b/base/BUILD.gn
 --- a/base/BUILD.gn
 +++ b/base/BUILD.gn
-@@ -1206,7 +1206,7 @@ component("base") {
+@@ -1217,7 +1217,7 @@ component("base") {
    # more robust check for this.
    if (!use_sysroot && (is_android || is_chromeos || (is_linux && !is_castos)) &&
        host_toolchain != "//build/toolchain/cros:host") {
@@ -23,4 +116,2872 @@ diff --git a/base/BUILD.gn b/base/BUILD.gn
    }
  
    if (use_allocator_shim) {
---
+diff --git a/chrome/browser/actor/BUILD.gn b/chrome/browser/actor/BUILD.gn
+--- a/chrome/browser/actor/BUILD.gn
++++ b/chrome/browser/actor/BUILD.gn
+@@ -629,10 +629,6 @@ source_set("browser_tests") {
+     "//chrome/browser/affiliations",
+     "//chrome/browser/autofill/actor",
+     "//chrome/browser/bookmarks",
+-    "//chrome/browser/glic",
+-    "//chrome/browser/glic/actor",
+-    "//chrome/browser/glic/actor:browser_tests",
+-    "//chrome/browser/glic/test_support",
+     "//chrome/browser/history",
+     "//chrome/browser/lookalikes:test_support",
+     "//chrome/browser/optimization_guide",
+diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
+--- a/chrome/browser/component_updater/BUILD.gn
++++ b/chrome/browser/component_updater/BUILD.gn
+@@ -372,7 +372,7 @@ source_set("unit_tests") {
+     ":test_support",
+     "//base",
+     "//base/test:test_support",
+-    "//chrome/browser/ai",
++    #"//chrome/browser/ai",
+     "//chrome/browser/optimization_guide:optimization_guide_on_device_model_installer",
+     "//chrome/test:test_support",
+     "//chrome/test/base:testing_browser_process",
+diff --git a/chrome/browser/device_api/device_service_impl.cc b/chrome/browser/device_api/device_service_impl.cc
+--- a/chrome/browser/device_api/device_service_impl.cc
++++ b/chrome/browser/device_api/device_service_impl.cc
+@@ -138,6 +138,7 @@ bool IsAllowedByContentSettings(content::RenderFrameHost& host,
+ 
+ bool IsTrustedContext(content::RenderFrameHost& host,
+                       const url::Origin& origin) {
++  if ((true)) return false;
+   // Do not create the service for incognito or enterprise isolated mode.
+   if (GetProfile(host)->IsPrimaryOTRProfileWithRegularParent()) {
+     return false;
+@@ -312,6 +313,10 @@ void DeviceServiceImpl::GetDeviceAttribute(
+     [[maybe_unused]] void (DeviceAttributeApi::*method)(
+         DeviceAttributeCallback callback),
+     DeviceAttributeCallback callback) {
++  if ((true)) {
++    device_attribute_api_->ReportNotAllowedError(std::move(callback));
++    return;
++  }
+ #if !BUILDFLAG(IS_CHROMEOS)
+   device_attribute_api_->ReportNotSupportedPlatformError(std::move(callback));
+ #else
+diff --git a/chrome/browser/extensions/api/experimental_actor/BUILD.gn b/chrome/browser/extensions/api/experimental_actor/BUILD.gn
+--- a/chrome/browser/extensions/api/experimental_actor/BUILD.gn
++++ b/chrome/browser/extensions/api/experimental_actor/BUILD.gn
+@@ -17,8 +17,8 @@ source_set("experimental_actor") {
+   deps = [
+     "//base",
+     "//chrome/browser/actor",
+-    "//chrome/browser/ai",
+-    "//chrome/browser/extensions",
++    # "//chrome/browser/ai",
++    # "//chrome/browser/extensions",
+     "//components/actor/core:journal",
+     "//components/actor/core:task_id",
+   ]
+diff --git a/chrome/browser/extensions/api/experimental_ai_data/BUILD.gn b/chrome/browser/extensions/api/experimental_ai_data/BUILD.gn
+--- a/chrome/browser/extensions/api/experimental_ai_data/BUILD.gn
++++ b/chrome/browser/extensions/api/experimental_ai_data/BUILD.gn
+@@ -15,7 +15,7 @@ source_set("experimental_ai_data") {
+ 
+   public_deps = [
+     "//base",
+-    "//chrome/browser/ai",
++    # "//chrome/browser/ai",
+     "//chrome/common/extensions/api",
+     "//components/page_content_annotations/content",
+     "//content/public/common",
+diff --git a/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_data_api.cc b/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_data_api.cc
+--- a/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_data_api.cc
++++ b/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_data_api.cc
+@@ -208,21 +208,8 @@ ExperimentalAiDataApiFunction::ExperimentalAiDataApiFunction() = default;
+ ExperimentalAiDataApiFunction::~ExperimentalAiDataApiFunction() = default;
+ 
+ bool ExperimentalAiDataApiFunction::PreRunValidation(std::string* error) {
+-  // Check the allowlist and return an error if extension is not allow listed.
+-  if (!AiDataKeyedService::IsExtensionAllowlistedForData(extension_id())) {
+-    *error = kApiAccessRestrictedError;
+-    return false;
+-  }
+-
+-  if (GetCurrentChannel() == version_info::Channel::STABLE &&
+-      !AiDataKeyedService::IsExtensionAllowlistedForStable(extension_id())) {
+-    *error = kChannelNotAllowedError;
+-    return false;
+-  }
+-
+-  // This API never collects data from an incognito profile.
+-  if (browser_context()->IsOffTheRecord()) {
+-    *error = kIncognitoNotSupportedError;
++  if ((false)) {
++    *error = "API not allowed.";
+     return false;
+   }
+ 
+@@ -322,23 +309,7 @@ ExtensionFunction::ResponseAction ExperimentalAiDataGetAiDataFunction::Run() {
+     return RespondNow(Error(kInvalidTabError));
+   }
+ 
+-  auto* ai_data_service =
+-      AiDataKeyedServiceFactory::GetAiDataKeyedService(browser_context());
+-  CHECK(ai_data_service, base::NotFatalUntil::M161);
+-
+-  // Pass the same limit to the guard and service so they cover the same pages.
+-  constexpr int kMaxTabsForTextCollection = 10;
+-  if (auto error =
+-          StartDataCollection(web_contents, kMaxTabsForTextCollection)) {
+-    return RespondNow(Error(*error));
+-  }
+-
+-  ai_data_service->GetAiData(
+-      params->dom_node_id, web_contents, params->user_input,
+-      base::BindOnce(&ExperimentalAiDataGetAiDataFunction::OnDataCollected,
+-                     this),
+-      kMaxTabsForTextCollection);
+-  return RespondLater();
++  return RespondNow(Error("Invalid api."));
+ }
+ 
+ ExperimentalAiDataGetAiDataWithSpecifierFunction::
+@@ -357,37 +328,7 @@ ExperimentalAiDataGetAiDataWithSpecifierFunction::Run() {
+     return RespondNow(Error(kInvalidTabError));
+   }
+ 
+-  auto* ai_data_service =
+-      AiDataKeyedServiceFactory::GetAiDataKeyedService(browser_context());
+-  CHECK(ai_data_service, base::NotFatalUntil::M161);
+-
+-  // De-serailizing protos is safe per
+-  // https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/rule-of-2.md
+-  optimization_guide::proto::ModelPrototypingCollectionSpecifier specifier;
+-  if (!specifier.ParseFromArray(params->ai_data_specifier.data(),
+-                                params->ai_data_specifier.size())) {
+-    return RespondNow(Error(kInvalidSpecifierError));
+-  }
+-
+-  const auto& tab_specifier = specifier.browser_data_collection_specifier()
+-                                  .tabs_context_specifier()
+-                                  .general_tab_specifier();
+-  // The service reads background tab content only when inner text is requested.
+-  const int max_tabs_for_text_collection =
+-      tab_specifier.page_context_specifier().inner_text()
+-          ? tab_specifier.tab_limit()
+-          : 0;
+-  if (auto error =
+-          StartDataCollection(web_contents, max_tabs_for_text_collection)) {
+-    return RespondNow(Error(*error));
+-  }
+-
+-  ai_data_service->GetAiDataWithSpecifier(
+-      web_contents, specifier,
+-      base::BindOnce(
+-          &ExperimentalAiDataGetAiDataWithSpecifierFunction::OnDataCollected,
+-          this));
+-  return RespondLater();
++  return RespondNow(Error("Invalid api."));
+ }
+ 
+ ExperimentalAiDataGetApcSnapshotFunction::
+diff --git a/chrome/browser/history_embeddings/history_embeddings_utils.cc b/chrome/browser/history_embeddings/history_embeddings_utils.cc
+--- a/chrome/browser/history_embeddings/history_embeddings_utils.cc
++++ b/chrome/browser/history_embeddings/history_embeddings_utils.cc
+@@ -51,6 +51,7 @@ bool IsCountryAndLocale(const std::string& country, const std::string& locale) {
+ 
+ // These are the kill switches for the launched history embeddings features.
+ BASE_FEATURE(kLaunchedHistoryEmbeddings, base::FEATURE_DISABLED_BY_DEFAULT);
++SET_CROMITE_FEATURE_DISABLED(kLaunchedHistoryEmbeddings);
+ 
+ bool IsHistoryEmbeddingsEnabledForProfile(Profile* profile) {
+   if (!IsHistoryEmbeddingsFeatureEnabled()) {
+diff --git a/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc b/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
+--- a/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
++++ b/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
+@@ -10,6 +10,7 @@
+ #include "base/check.h"
+ #include "base/functional/bind.h"
+ #include "base/trace_event/typed_macros.h"
++#include "build/buildflag.h"
+ #include "chrome/browser/autocomplete/shortcuts_backend_factory.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/intranet_redirect_detector.h"
+@@ -82,6 +83,7 @@ bool OnlyChangeIsFromHTTPToHTTPS(const GURL& origin, const GURL& destination) {
+   return origin_with_https == destination;
+ }
+ 
++#if BUILDFLAG(IS_ANDROID)
+ // Choose the appropriate URLLoaderFactory: either an explicitly specified or a
+ // default for the given profile.
+ network::mojom::URLLoaderFactory* GetURLLoaderFactory(
+@@ -94,6 +96,7 @@ network::mojom::URLLoaderFactory* GetURLLoaderFactory(
+       ->GetURLLoaderFactoryForBrowserProcess()
+       .get();
+ }
++#endif
+ 
+ // Helper to keep ChromeOmniboxNavigationObserverBase alive while the initiated
+ // navigation is pending.
+@@ -269,14 +272,6 @@ ChromeOmniboxNavigationObserverBase::ChromeOmniboxNavigationObserverBase(
+       navigation_id_(navigation.GetNavigationId()),
+       profile_(profile) {
+   NavigationUserData::CreateForNavigationHandle(navigation, this);
+-  if (alternative_nav_match_.destination_url.is_valid()) {
+-    loader_ = std::make_unique<AlternativeNavigationURLLoader>(
+-        alternative_nav_match.destination_url, this,
+-        base::BindOnce(
+-            &ChromeOmniboxNavigationObserverBase::OnAlternativeLoaderDone,
+-            this),
+-        GetURLLoaderFactory(loader_factory, profile));
+-  }
+ }
+ 
+ ChromeOmniboxNavigationObserverBase::~ChromeOmniboxNavigationObserverBase() =
+diff --git a/chrome/browser/optimization_guide/optimization_guide_keyed_service.cc b/chrome/browser/optimization_guide/optimization_guide_keyed_service.cc
+--- a/chrome/browser/optimization_guide/optimization_guide_keyed_service.cc
++++ b/chrome/browser/optimization_guide/optimization_guide_keyed_service.cc
+@@ -152,18 +152,7 @@ class ModelExecutionDelegate : public ModelExecutionManager::Delegate {
+ 
+   std::unique_ptr<optimization_guide::ModelExecutionFetcher>
+   CreatePrivateAiFetcher() override {
+-    if (!base::FeatureList::IsEnabled(private_ai::kPrivateAi)) {
+-      return nullptr;
+-    }
+-    private_ai::PrivateAiService* private_ai_service =
+-        private_ai::PrivateAiServiceFactory::GetForProfile(
+-            Profile::FromBrowserContext(browser_context_));
+-    if (!private_ai_service) {
+-      return nullptr;
+-    }
+-    private_ai::Client* client = private_ai_service->GetClient();
+-    return std::make_unique<optimization_guide::PrivateAiModelExecutionFetcher>(
+-        client);
++    return nullptr;
+   }
+ 
+  private:
+@@ -395,13 +384,6 @@ void OptimizationGuideKeyedService::InitializeModelExecution(Profile* profile) {
+         "HistorySearch");
+   }
+ 
+-  model_execution_manager_ = std::make_unique<ModelExecutionManager>(
+-      url_loader_factory, IdentityManagerFactory::GetForProfile(profile),
+-      std::make_unique<ModelExecutionDelegate>(browser_context_),
+-      optimization_guide_logger_.get(),
+-      model_quality_logs_uploader_service_
+-          ? model_quality_logs_uploader_service_->GetWeakPtr()
+-          : nullptr);
+ }
+ 
+ optimization_guide::ChromeHintsManager*
+@@ -519,23 +501,17 @@ void OptimizationGuideKeyedService::ExecuteModel(
+     optimization_guide::OptimizationGuideModelExecutionResultCallback
+         callback) {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+-  if (!model_execution_manager_) {
+-    std::move(callback).Run(
+-        optimization_guide::OptimizationGuideModelExecutionResult(
+-            base::unexpected(
+-                optimization_guide::OptimizationGuideModelExecutionError::
+-                    FromModelExecutionError(
+-                        optimization_guide::
+-                            OptimizationGuideModelExecutionError::
+-                                ModelExecutionError::kGenericFailure)),
+-            nullptr),
+-        nullptr);
+-    return;
+-  }
+-  model_execution_manager_->ExecuteModel(
+-      feature, request_metadata, options.execution_timeout,
+-      /*log_ai_data_request=*/nullptr, options.service_type,
+-      std::move(callback));
++  std::move(callback).Run(
++      optimization_guide::OptimizationGuideModelExecutionResult(
++          base::unexpected(
++              optimization_guide::OptimizationGuideModelExecutionError::
++                  FromModelExecutionError(
++                      optimization_guide::
++                          OptimizationGuideModelExecutionError::
++                              ModelExecutionError::kGenericFailure)),
++          nullptr),
++      nullptr);
++  return;
+ }
+ 
+ std::unique_ptr<optimization_guide::RemoteModelExecutionSession>
+@@ -676,84 +652,33 @@ bool OptimizationGuideKeyedService::
+   if (!model_execution_features_controller_) {
+     return false;
+   }
+-  return model_execution_features_controller_
+-      ->ShouldFeatureAllowModelExecutionForSignedInUser(feature);
++  return false;
+ }
+ 
+ bool OptimizationGuideKeyedService::ShouldFeatureBeCurrentlyAllowedForFeedback(
+     optimization_guide::proto::LogAiDataRequest::FeatureCase feature) const {
+-  CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+-
+-  // If logging is enabled, feedback is always also enabled.
+-  const optimization_guide::MqlsFeatureMetadata* metadata =
+-      optimization_guide::MqlsFeatureRegistry::GetInstance().GetFeature(
+-          feature);
+-  CHECK(metadata, base::NotFatalUntil::M161);
+-  if (model_execution_features_controller_ &&
+-      model_execution_features_controller_
+-          ->ShouldFeatureBeCurrentlyAllowedForLogging(metadata)) {
+-    return true;
+-  }
+-
+-  // Otherwise, feedback is disabled, with one exception: On dogfood clients,
+-  // feedback is always enabled (as long as the feature is enabled).
+-  auto* variations_service = g_browser_process->variations_service();
+-  return !!variations_service && variations_service->IsLikelyDogfoodClient();
++  return false;
+ }
+ 
+ bool OptimizationGuideKeyedService::ShouldModelExecutionBeAllowedForUser()
+     const {
+-  return model_execution_features_controller_ &&
+-         model_execution_features_controller_
+-             ->ShouldModelExecutionBeAllowedForUser();
++  return false;
+ }
+ 
+ bool OptimizationGuideKeyedService::IsSettingVisible(
+     optimization_guide::UserVisibleFeatureKey feature) const {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+-  if (!model_execution_features_controller_) {
+-    return false;
+-  }
+-
+-#if !BUILDFLAG(IS_ANDROID)
+-  if (base::FeatureList::IsEnabled(
+-          optimization_guide::features::kAiSettingsPageForceAvailable)) {
+-    return true;
+-  }
+-#endif
+-
+-  using SettingsVisibilityResult =
+-      ModelExecutionFeaturesController::SettingsVisibilityResult;
+-  const SettingsVisibilityResult visibility =
+-      model_execution_features_controller_->GetSettingsVisibility(feature);
+-
+-  base::UmaHistogramEnumeration(
+-      base::StrCat(
+-          {"OptimizationGuide.ModelExecution.SettingsVisibilityResult.",
+-           GetStringNameForModelExecutionFeature(feature)}),
+-      visibility);
+-
+-  return visibility ==
+-             SettingsVisibilityResult::kVisibleFeatureAlreadyEnabled ||
+-         visibility == SettingsVisibilityResult::kVisibleFieldTrialEnabled;
++  return true;
+ }
+ 
+ void OptimizationGuideKeyedService::AddModelExecutionSettingsEnabledObserver(
+     optimization_guide::SettingsEnabledObserver* observer) {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+-  if (!model_execution_features_controller_) {
+-    return;
+-  }
+-  model_execution_features_controller_->AddObserver(observer);
+ }
+ 
+ void OptimizationGuideKeyedService::RemoveModelExecutionSettingsEnabledObserver(
+     optimization_guide::SettingsEnabledObserver* observer) {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+-  if (!model_execution_features_controller_) {
+-    return;
+-  }
+-  model_execution_features_controller_->RemoveObserver(observer);
+ }
+ 
+ void OptimizationGuideKeyedService::
+diff --git a/chrome/browser/permissions/one_time_permissions_tracker.cc b/chrome/browser/permissions/one_time_permissions_tracker.cc
+--- a/chrome/browser/permissions/one_time_permissions_tracker.cc
++++ b/chrome/browser/permissions/one_time_permissions_tracker.cc
+@@ -16,11 +16,13 @@
+ #include "chrome/browser/permissions/one_time_permissions_condition_tracker.h"
+ #include "chrome/browser/permissions/one_time_permissions_tracker_observer.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "components/content_settings/core/browser/host_content_settings_map.h"
+ #include "components/content_settings/core/common/content_settings_types.h"
+ #include "components/permissions/content_setting_permission_context_base.h"
+ #include "components/permissions/features.h"
+ #include "components/permissions/permission_context_base.h"
+ #include "components/permissions/permission_util.h"
++#include "components/permissions/permissions_client.h"
+ #include "content/public/browser/visibility.h"
+ #include "url/gurl.h"
+ 
+@@ -38,9 +40,32 @@ class MultipleTrackerCondition : public OneTimePermissionsTracker::Condition {
+   std::array<scoped_refptr<OneTimePermissionsConditionTracker>, size> trackers_;
+ };
+ 
++// Removes all grants of |type| for |origin| whose session model is one-time
++// (i.e. valid until the last page of the origin is closed), the 158
++// equivalent of the 2023 UntilOriginClosed lifetime constraint.
++void RemoveSessionSettings(HostContentSettingsMap* content_settings,
++                           const url::Origin& origin,
++                           ContentSettingsType type) {
++  ContentSettingsForOneType session_settings =
++      content_settings->GetSettingsForOneType(
++          type, content_settings::mojom::SessionModel::ONE_TIME);
++
++  GURL url = origin.GetURL();
++  for (ContentSettingPatternSource& entry : session_settings) {
++    if (entry.metadata.session_model() ==
++            content_settings::mojom::SessionModel::ONE_TIME &&
++        entry.primary_pattern.Matches(url)) {
++      content_settings->SetWebsiteSettingCustomScope(
++          entry.primary_pattern, entry.secondary_pattern, type, base::Value());
++    }
++  }
++}
++
+ }  // namespace
+ 
+-OneTimePermissionsTracker::OneTimePermissionsTracker() {
++OneTimePermissionsTracker::OneTimePermissionsTracker(
++    content::BrowserContext* context)
++    : context_(context) {
+   active_page_tracker_factory_ =
+       std::make_unique<OneTimePermissionsConditionTracker::Factory>(
+           base::BindRepeating(
+@@ -144,6 +169,16 @@ void OneTimePermissionsTracker::NotifyLastPageFromOriginClosed(
+   for (auto& observer : observer_list_) {
+     observer.OnLastPageFromOriginClosed(origin);
+   }
++  HostContentSettingsMap* content_settings =
++      permissions::PermissionsClient::Get()->GetSettingsMap(context_);
++  RemoveSessionSettings(content_settings, origin,
++                        ContentSettingsType::GEOLOCATION);
++  RemoveSessionSettings(content_settings, origin,
++                        ContentSettingsType::GEOLOCATION_WITH_OPTIONS);
++  RemoveSessionSettings(content_settings, origin,
++                        ContentSettingsType::MEDIASTREAM_MIC);
++  RemoveSessionSettings(content_settings, origin,
++                        ContentSettingsType::MEDIASTREAM_CAMERA);
+ }
+ 
+ void OneTimePermissionsTracker::NotifyBackgroundTimerExpired(
+diff --git a/chrome/browser/permissions/one_time_permissions_tracker.h b/chrome/browser/permissions/one_time_permissions_tracker.h
+--- a/chrome/browser/permissions/one_time_permissions_tracker.h
++++ b/chrome/browser/permissions/one_time_permissions_tracker.h
+@@ -15,6 +15,7 @@
+ #include "base/timer/timer.h"
+ #include "chrome/browser/permissions/one_time_permissions_condition_tracker.h"
+ #include "chrome/browser/permissions/one_time_permissions_tracker_observer.h"
++#include "chrome/browser/profiles/profile.h"
+ #include "components/content_settings/core/common/content_settings_pattern.h"
+ #include "components/content_settings/core/common/content_settings_types.h"
+ #include "components/keyed_service/core/keyed_service.h"
+@@ -31,7 +32,7 @@ class OneTimePermissionsTracker : public KeyedService {
+       void (OneTimePermissionsTracker::*)(const url::Origin&);
+ 
+  public:
+-  OneTimePermissionsTracker();
++  OneTimePermissionsTracker(content::BrowserContext* context);
+   ~OneTimePermissionsTracker() override;
+ 
+   OneTimePermissionsTracker(const OneTimePermissionsTracker&) = delete;
+@@ -83,6 +84,7 @@ class OneTimePermissionsTracker : public KeyedService {
+       video_capturing_tracker_factory_;
+   std::unique_ptr<OneTimePermissionsConditionTracker::Factory>
+       audio_capturing_tracker_factory_;
++  raw_ptr<content::BrowserContext> context_;
+ 
+   base::WeakPtrFactory<OneTimePermissionsTracker> weak_factory_{this};
+ };
+diff --git a/chrome/browser/permissions/one_time_permissions_tracker_factory.cc b/chrome/browser/permissions/one_time_permissions_tracker_factory.cc
+--- a/chrome/browser/permissions/one_time_permissions_tracker_factory.cc
++++ b/chrome/browser/permissions/one_time_permissions_tracker_factory.cc
+@@ -44,5 +44,5 @@ bool OneTimePermissionsTrackerFactory::ServiceIsCreatedWithBrowserContext()
+ std::unique_ptr<KeyedService>
+ OneTimePermissionsTrackerFactory::BuildServiceInstanceForBrowserContext(
+     content::BrowserContext* context) const {
+-  return std::make_unique<OneTimePermissionsTracker>();
++  return std::make_unique<OneTimePermissionsTracker>(context);
+ }
+diff --git a/chrome/browser/resources/inspect/inspect.js b/chrome/browser/resources/inspect/inspect.js
+--- a/chrome/browser/resources/inspect/inspect.js
++++ b/chrome/browser/resources/inspect/inspect.js
+@@ -593,7 +593,7 @@ function addFavicon(row, data) {
+   if (data['faviconUrl']) {
+     const internalURL = new URL('chrome://favicon2/');
+     internalURL.searchParams.set('iconUrl', data['faviconUrl']);
+-    favicon.src = internalURL;
++    //favicon.src = internalURL;
+   }
+   const propertiesBox = row.querySelector('.properties-box');
+   propertiesBox.insertBefore(favicon, propertiesBox.firstChild);
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
+@@ -54,6 +54,8 @@
+ 
+ #deleteBrowsingDataDialog::part(dialog) {
+   max-height: var(--dbd-dialog-max-height);
++  top: 300px;
++  width: 590px;
+ }
+ 
+ #deletingDataAlert {
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
+@@ -12,17 +12,24 @@ export function getHtml(this: SettingsClearBrowsingDataDialogElement) {
+     show-on-attach ignore-popstate ignore-enter-key
+     ?hidden="${this.showOtherGoogleDataDialog_}"
+     @cancel="${this.onDialogCancel_}">
+-  <div slot="title" class="dialog-title">$i18n{clearBrowsingData}</div>
++  ${this.clearBrowsingDialogAtClose ? html`
++    <div slot="title" class="dialog-title">$i18n{clearBrowsingDataAtClose}</div>
++  ` : html`
++    <div slot="title" class="dialog-title">$i18n{clearBrowsingData}</div>
++  `}
+   <div slot="header">
+-    <settings-clear-browsing-data-time-picker id="timePicker"
+-        @selected-time-period-change="${this.onSelectedTimePeriodChange_}">
+-    </settings-clear-browsing-data-time-picker>
++    ${!this.clearBrowsingDialogAtClose ? html`
++      <settings-clear-browsing-data-time-picker id="timePicker"
++          @selected-time-period-change="${this.onSelectedTimePeriodChange_}">
++      </settings-clear-browsing-data-time-picker>
++    ` : ''
+   </div>
+   <div slot="body">
+     <div id="checkboxContainer">
+       ${this.expandedBrowsingDataTypeOptionsList_.map(item => html`
+-        <settings-checkbox pref-key="${item.prefKey}" no-set-pref
+-            .subLabelHtml="${item.subLabel || ''}"
++        <settings-checkbox pref-key="${item.prefKey}"
++            ?no-set-pref="${!this.clearBrowsingDialogAtClose}"
++            .subLabelHtml="${this.shouldShowSubLabel_(item.subLabel || '')}"
+             ?disabled="${this.isDeletionInProgress_}"
+             @sub-label-link-clicked="${this.onSubLabelLinkClicked_}">
+           <div class="checkbox-title">${item.label}</div>
+@@ -31,8 +38,9 @@ export function getHtml(this: SettingsClearBrowsingDataDialogElement) {
+       <div id="moreOptionsList">
+         ${this.dataTypesExpanded_ ? html`
+           ${this.moreBrowsingDataTypeOptionsList_.map(item => html`
+-            <settings-checkbox pref-key="${item.prefKey}" no-set-pref
+-                .subLabelHtml="${item.subLabel || ''}"
++            <settings-checkbox pref-key="${item.prefKey}"
++                ?no-set-pref="${!this.clearBrowsingDialogAtClose}"
++                .subLabelHtml="${this.shouldShowSubLabel_(item.subLabel || '')}"
+                 ?disabled="${this.isDeletionInProgress_}"
+                 @sub-label-link-clicked="${this.onSubLabelLinkClicked_}">
+               <div class="checkbox-title">${item.label}</div>
+@@ -48,12 +56,14 @@ export function getHtml(this: SettingsClearBrowsingDataDialogElement) {
+           role="presentation">
+       </cr-icon>
+     </cr-button>
+-    <cr-link-row id="manageOtherGoogleDataRow"
+-        label="${this.computeOtherGoogleDataRowLabel_()}"
+-        sub-label="${this.computeOtherGoogleDataRowSubLabel_()}"
+-        @click="${this.onManageOtherGoogleDataRowClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}">
+-    </cr-link-row>
++    ${!this.clearBrowsingDialogAtClose ? html`
++      <cr-link-row id="manageOtherGoogleDataRow"
++          label="${this.computeOtherGoogleDataRowLabel_()}"
++          sub-label="${this.computeOtherGoogleDataRowSubLabel_()}"
++          @click="${this.onManageOtherGoogleDataRowClick_}"
++          role-description="$i18n{subpageArrowRoleDescription}">
++      </cr-link-row>
++    ` : ''
+   </div>
+   <div slot="button-container" class="row-aligned">
+ <if expr="not is_chromeos">
+@@ -65,9 +75,10 @@ export function getHtml(this: SettingsClearBrowsingDataDialogElement) {
+     <cr-button id="cancelButton" class="cancel-button"
+         @click="${this.onCancelClick_}"
+         ?disabled="${this.isDeletionInProgress_}" autofocus>
+-      $i18n{cancel}
++      $i18n{close}
+     </cr-button>
+     <cr-button id="deleteButton" class="action-button"
++        ?hidden="${this.clearBrowsingDialogAtClose}"
+         @click="${this.onDeleteBrowsingDataClick_}"
+         ?disabled="${this.shouldDisableDeleteButton_()}">
+       ${this.computeDeleteButtonLabel_()}
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
+@@ -92,6 +92,16 @@ const ALL_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
+ ];
+ 
+ /** The list of Browsing Data types that should be expanded by default. */
++const ALL_BROWSING_DATATYPES_LIST_AT_CLOSE: BrowsingDataType[] = [
++  BrowsingDataType.HISTORY,
++  BrowsingDataType.SITE_DATA,
++  BrowsingDataType.CACHE,
++  BrowsingDataType.DOWNLOADS,
++  BrowsingDataType.FORM_DATA,
++  BrowsingDataType.SITE_SETTINGS,
++  BrowsingDataType.PASSWORDS,
++  BrowsingDataType.HOSTED_APPS_DATA,
++];
+ const DEFAULT_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
+   BrowsingDataType.HISTORY,
+   BrowsingDataType.SITE_DATA,
+@@ -120,6 +130,8 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
+       return loadTimeData.getString('clearDownloadHistory');
+     case BrowsingDataType.HOSTED_APPS_DATA:
+       return loadTimeData.getString('clearHostedAppData');
++    case BrowsingDataType.PASSWORDS:
++      return loadTimeData.getString('clearPasswords');
+     case BrowsingDataType.SKILLS:
+       return loadTimeData.getString('clearSkills');
+     default:
+@@ -127,7 +139,30 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
+   }
+ }
+ 
+-export function getDataTypePrefName(datatypes: BrowsingDataType) {
++export function getDataTypePrefName(
++    datatypes: BrowsingDataType, atclose: boolean = false) {
++  if (atclose) {
++    switch (datatypes) {
++      case BrowsingDataType.HISTORY:
++        return 'browser.clear_data.browsing_history_at_start';
++      case BrowsingDataType.CACHE:
++        return 'browser.clear_data.cache_at_start';
++      case BrowsingDataType.SITE_DATA:
++        return 'browser.clear_data.cookies_at_start';
++      case BrowsingDataType.FORM_DATA:
++        return 'browser.clear_data.form_data_at_start';
++      case BrowsingDataType.SITE_SETTINGS:
++        return 'browser.clear_data.site_settings_at_start';
++      case BrowsingDataType.DOWNLOADS:
++        return 'browser.clear_data.download_history_at_start';
++      case BrowsingDataType.HOSTED_APPS_DATA:
++        return 'browser.clear_data.hosted_apps_data_at_start';
++      case BrowsingDataType.PASSWORDS:
++        return 'browser.clear_data.passwords_at_start';
++      default:
++        assertNotReachedCase(datatypes);
++    }
++  }
+   switch (datatypes) {
+     case BrowsingDataType.HISTORY:
+       return 'browser.clear_data.browsing_history';
+@@ -143,6 +178,8 @@ export function getDataTypePrefName(datatypes: BrowsingDataType) {
+       return 'browser.clear_data.download_history';
+     case BrowsingDataType.HOSTED_APPS_DATA:
+       return 'browser.clear_data.hosted_apps_data';
++    case BrowsingDataType.PASSWORDS:
++      return 'browser.clear_data.passwords';
+     case BrowsingDataType.SKILLS:
+       return 'browser.clear_data.skills';
+     default:
+@@ -169,6 +206,11 @@ export class SettingsClearBrowsingDataDialogElement extends
+ 
+   static override get properties() {
+     return {
++      clearBrowsingDialogAtClose: {
++        type: Boolean,
++        value: false,
++        reflectToAttribute: true,
++      },
+       dataTypesExpanded_: {type: Boolean},
+       deletingDataAlertString_: {type: String},
+       isDeletionInProgress_: {type: Boolean},
+@@ -182,6 +224,7 @@ export class SettingsClearBrowsingDataDialogElement extends
+     };
+   }
+ 
++  protected accessor clearBrowsingDialogAtClose: boolean = false;
+   protected accessor dataTypesExpanded_: boolean = false;
+   protected accessor deletingDataAlertString_: string = '';
+   protected accessor isDeletionInProgress_: boolean = false;
+@@ -276,7 +319,10 @@ export class SettingsClearBrowsingDataDialogElement extends
+     const expandedOptionsList: BrowsingDataTypeOption[] = [];
+     const moreOptionsList: BrowsingDataTypeOption[] = [];
+ 
+-    ALL_BROWSING_DATATYPES_LIST.forEach((datatype) => {
++    const list = this.clearBrowsingDialogAtClose ?
++        ALL_BROWSING_DATATYPES_LIST_AT_CLOSE : ALL_BROWSING_DATATYPES_LIST;
++
++    list.forEach((datatype) => {
+       // The Skills data type is only available when the Skills feature is
+       // enabled for this profile.
+       if (datatype === BrowsingDataType.SKILLS &&
+@@ -286,7 +332,7 @@ export class SettingsClearBrowsingDataDialogElement extends
+ 
+       const datatypeOption: BrowsingDataTypeOption = {
+         label: getDataTypeLabel(datatype),
+-        prefKey: getDataTypePrefName(datatype),
++        prefKey: getDataTypePrefName(datatype, this.clearBrowsingDialogAtClose),
+       };
+ 
+       if (this.shouldDataTypeBeExpanded_(datatype)) {
+@@ -344,10 +390,15 @@ export class SettingsClearBrowsingDataDialogElement extends
+   private shouldDataTypeBeExpanded_(datatype: BrowsingDataType) {
+     return DEFAULT_BROWSING_DATATYPES_LIST.includes(datatype) ||
+         PrefService.getInstance()
+-            .getPref<boolean>(getDataTypePrefName(datatype))
++            .getPref<boolean>(
++                getDataTypePrefName(datatype, this.clearBrowsingDialogAtClose))
+             .value;
+   }
+ 
++  private shouldShowSubLabel_(value: string) {
++    return this.clearBrowsingDialogAtClose ? '' : value;
++  }
++
+   protected computeDeleteButtonLabel_() {
+     return canDeleteAccountData(this.syncStatus_) ?
+         loadTimeData.getString('clearData') :
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
+@@ -92,19 +92,19 @@ export class SettingsClearBrowsingDataTimePickerElement extends
+     };
+   }
+ 
+-  private accessor selectedTimePeriod_: TimePeriod = TimePeriod.LAST_HOUR;
++  private accessor selectedTimePeriod_: TimePeriod = TimePeriod.ALL_TIME;
+ 
+   /**
+    * The list of all available Time Periods ordered by duration in ascending
+    * order.
+    */
+   private allTimePeriodList_: TimePeriod[] = [
++    TimePeriod.ALL_TIME,
+     TimePeriod.LAST_15_MINUTES,
+     TimePeriod.LAST_HOUR,
+     TimePeriod.LAST_DAY,
+     TimePeriod.LAST_WEEK,
+     TimePeriod.FOUR_WEEKS,
+-    TimePeriod.ALL_TIME,
+   ];
+ 
+   /**
+@@ -123,7 +123,7 @@ export class SettingsClearBrowsingDataTimePickerElement extends
+    * Maximum number of expanded chips to be shown, this should be less than
+    * or equal to the `allTimePeriodList_.length` and greater than 0.
+    */
+-  private accessor maxChipsShown_: number = 4;
++  private accessor maxChipsShown_: number = 6;
+ 
+   private accessor timePeriodPref_:
+       chrome.settingsPrivate.PrefObject<TimePeriod>|undefined;
+diff --git a/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc b/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
+--- a/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
++++ b/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
+@@ -61,8 +61,7 @@ ClientSideDetectionIntelligentScanDelegateFactory::
+     return nullptr;
+   }
+ #if BUILDFLAG(IS_ANDROID)
+-  return std::make_unique<ClientSideDetectionIntelligentScanDelegateAndroid>(
+-      *profile->GetPrefs(), opt_guide);
++  return nullptr;
+ #else
+   return std::make_unique<ClientSideDetectionIntelligentScanDelegateDesktop>(
+       *profile->GetPrefs(), opt_guide,
+diff --git a/chrome/browser/ssl/https_upgrades_interceptor.cc b/chrome/browser/ssl/https_upgrades_interceptor.cc
+--- a/chrome/browser/ssl/https_upgrades_interceptor.cc
++++ b/chrome/browser/ssl/https_upgrades_interceptor.cc
+@@ -396,6 +396,7 @@ void HttpsUpgradesInterceptor::MaybeCreateLoader(
+ 
+   CHECK(tentative_resource_request.trusted_params);
+   network_context->IsHSTSActiveForHost(
++      tentative_resource_request.trusted_params->isolation_info.network_anonymization_key(),
+       tentative_resource_request.url.GetHost(),
+       tentative_resource_request.trusted_params->isolation_info
+           .IsOutermostMainFrameRequest(),
+diff --git a/chrome/browser/ui/tabs/tab_strip_model.cc b/chrome/browser/ui/tabs/tab_strip_model.cc
+--- a/chrome/browser/ui/tabs/tab_strip_model.cc
++++ b/chrome/browser/ui/tabs/tab_strip_model.cc
+@@ -5985,11 +5985,27 @@ std::optional<int> TabStripModel::DetermineNewSelectedIndex(
+ 
+     // Third preference is the block's opener.
+     for (size_t i = block_tabs.start(); i < block_tabs.end(); ++i) {
+-      tabs::TabInterface* opener = GetTabModelAtIndex(i)->opener();
++      tabs::TabModel* tab = GetTabModelAtIndex(i);
++      tabs::TabInterface* opener = tab->opener();
+       int opener_index = opener ? GetIndexOfTab(opener) : kNoTab;
+       if (opener_index != kNoTab &&
+           !block_tabs.Contains(gfx::Range(opener_index)) &&
+           is_eligible(opener_index)) {
++
++        tabs::TabInterface* tab_interface = tab;
++        const tabs::TabCollection* parent = tab_interface ? tab_interface->GetParentCollection() : nullptr;
++
++        bool is_detached_root_tab = parent &&
++                                    parent->type() != tabs::TabCollection::Type::GROUP &&
++                                    parent->type() != tabs::TabCollection::Type::SPLIT;
++
++        if (opener_index == 0 && is_detached_root_tab) {
++          if (block_tabs.start() > 0) {
++            int left_tab_index = static_cast<int>(block_tabs.start()) - 1;
++            return GetTabIndexAfterClosing(left_tab_index, block_tabs);
++          }
++        }
++
+         return GetTabIndexAfterClosing(opener_index, block_tabs);
+       }
+     }
+diff --git a/chrome/browser/ui/webui/devtools/devtools_ui_data_source.cc b/chrome/browser/ui/webui/devtools/devtools_ui_data_source.cc
+--- a/chrome/browser/ui/webui/devtools/devtools_ui_data_source.cc
++++ b/chrome/browser/ui/webui/devtools/devtools_ui_data_source.cc
+@@ -163,7 +163,7 @@ void DevToolsDataSource::StartDataRequest(
+     return;
+   }
+ 
+-  if (source_name_ == chrome::kChromeUIDevToolsRemoteHost) {
++  if ((false) && source_name_ == chrome::kChromeUIDevToolsRemoteHost) {
+     // Serve request to devtools://devtools-remote/remote from remote location.
+     std::string remote_path_prefix(chrome::kChromeUIDevToolsRemotePath);
+     remote_path_prefix += "/";
+@@ -217,7 +217,7 @@ void DevToolsDataSource::StartDataRequest(
+   // Serve request to devtools://devtools/custom from custom URL.
+   std::string custom_path_prefix(chrome::kChromeUIDevToolsCustomPath);
+   custom_path_prefix += "/";
+-  if (base::StartsWith(path, custom_path_prefix,
++  if ((false) && base::StartsWith(path, custom_path_prefix,
+                        base::CompareCase::INSENSITIVE_ASCII)) {
+     GURL custom_devtools_frontend = GetCustomDevToolsFrontendURL();
+     if (!custom_devtools_frontend.is_empty()) {
+diff --git a/chrome/browser/ui/webui/net_internals/net_internals_ui.cc b/chrome/browser/ui/webui/net_internals/net_internals_ui.cc
+--- a/chrome/browser/ui/webui/net_internals/net_internals_ui.cc
++++ b/chrome/browser/ui/webui/net_internals/net_internals_ui.cc
+@@ -416,7 +416,10 @@ void NetInternalsMessageHandler::OnDomainSecurityPolicyDelete(
+     // There cannot be a unicode entry in the HSTS set.
+     return;
+   }
++  url::Origin unsafe_origin = url::Origin::CreateFromNormalizedTuple(
++        "https", *domain, 443);
+   GetNetworkContext()->DeleteDynamicDataForHost(
++      net::IsolationInfo::CreateForInternalRequest(unsafe_origin).network_anonymization_key(),
+       *domain, base::BindOnce(&IgnoreBoolCallback));
+ }
+ 
+@@ -426,7 +429,10 @@ void NetInternalsMessageHandler::OnHSTSQuery(const base::ListValue& list) {
+   CHECK(callback_id && domain, base::NotFatalUntil::M162);
+ 
+   AllowJavascript();
++  url::Origin unsafe_origin = url::Origin::CreateFromNormalizedTuple(
++        "https", *domain, 443);
+   GetNetworkContext()->GetHSTSState(
++      net::IsolationInfo::CreateForInternalRequest(unsafe_origin).network_anonymization_key(),
+       *domain,
+       base::BindOnce(&NetInternalsMessageHandler::ResolveCallbackWithResult,
+                      weak_factory_.GetWeakPtr(), *callback_id));
+@@ -452,8 +458,12 @@ void NetInternalsMessageHandler::OnHSTSAdd(const base::ListValue& list) {
+   const bool sts_include_subdomains = list[1].GetBool();
+ 
+   base::Time expiry = base::Time::Now() + base::Days(1000);
+-  GetNetworkContext()->AddHSTS(*domain, expiry, sts_include_subdomains,
+-                               base::DoNothing());
++  url::Origin unsafe_origin = url::Origin::CreateFromNormalizedTuple(
++        "https", *domain, 443);
++  GetNetworkContext()->AddHSTS(
++        net::IsolationInfo::CreateForInternalRequest(unsafe_origin).network_anonymization_key(),
++        *domain, expiry, sts_include_subdomains,
++        base::DoNothing());
+ }
+ 
+ void NetInternalsMessageHandler::OnFlushSocketPools(
+diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
+--- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.cc
+@@ -487,6 +487,7 @@ NewTabPageHandler::NewTabPageHandler(
+   }
+ #if !BUILDFLAG(IS_ANDROID)
+   CHECK(feature_promo_helper_);
++#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
+   if (customize_chrome::IsWallpaperSearchEnabledForProfile(profile_)) {
+     optimization_guide_keyed_service_ =
+         OptimizationGuideKeyedServiceFactory::GetForProfile(profile_);
+diff --git a/chrome/browser/ui/webui/omnibox_internals/aim_eligibility_extension/aim_eligibility_extension_binder_provider.cc b/chrome/browser/ui/webui/omnibox_internals/aim_eligibility_extension/aim_eligibility_extension_binder_provider.cc
+--- a/chrome/browser/ui/webui/omnibox_internals/aim_eligibility_extension/aim_eligibility_extension_binder_provider.cc
++++ b/chrome/browser/ui/webui/omnibox_internals/aim_eligibility_extension/aim_eligibility_extension_binder_provider.cc
+@@ -7,6 +7,7 @@
+ #include <memory>
+ 
+ #include "base/types/pass_key.h"
++#include "build/buildflag.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/webui/omnibox_internals/aim_eligibility/aim_eligibility.mojom.h"
+ #include "chrome/browser/ui/webui/omnibox_internals/aim_eligibility_extension/aim_eligibility_extension_bridge.h"
+@@ -75,6 +76,7 @@ void AimEligibilityExtensionBinderProvider::PopulateFrameBinders(
+   binder_map.Add<aim_eligibility::mojom::PageHandlerFactory>(
+       base::BindRepeating(&BindFactoryReceiverForFrame));
+ 
++#if !BUILDFLAG(IS_ANDROID)
+   binder_map.Add<color_change_listener::mojom::PageHandler>(base::BindRepeating(
+       [](content::RenderFrameHost* frame_host,
+          mojo::PendingReceiver<color_change_listener::mojom::PageHandler>
+@@ -84,6 +86,7 @@ void AimEligibilityExtensionBinderProvider::PopulateFrameBinders(
+         handler->Bind(std::move(receiver),
+                       /*allow_non_webui=*/true);
+       }));
++#endif
+ }
+ 
+ void AimEligibilityExtensionBinderProvider::PopulateServiceWorkerBinders(
+diff --git a/chrome/browser/ui/webui/omnibox_internals/omnibox_internals_page_handler.cc b/chrome/browser/ui/webui/omnibox_internals/omnibox_internals_page_handler.cc
+--- a/chrome/browser/ui/webui/omnibox_internals/omnibox_internals_page_handler.cc
++++ b/chrome/browser/ui/webui/omnibox_internals/omnibox_internals_page_handler.cc
+@@ -290,8 +290,5 @@ OmniboxInternalsPageHandler::GetAutocompleteControllerType(
+ }
+ 
+ AutocompleteScoringModelService* OmniboxInternalsPageHandler::GetMlService() {
+-  return OmniboxFieldTrial::IsMlUrlScoringEnabled()
+-             ? AutocompleteScoringModelServiceFactory::GetInstance()
+-                   ->GetForProfile(profile_)
+-             : nullptr;
++  return nullptr;
+ }
+diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browser/ui/webui/policy/policy_ui_handler.cc
+--- a/chrome/browser/ui/webui/policy/policy_ui_handler.cc
++++ b/chrome/browser/ui/webui/policy/policy_ui_handler.cc
+@@ -27,6 +27,7 @@
+ #include "base/memory/weak_ptr.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
++#include "base/strings/string_split.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/task/task_traits.h"
+ #include "base/task/thread_pool.h"
+@@ -272,6 +273,10 @@ void PolicyUIHandler::RegisterMessages() {
+       "getPoliciesJson",
+       base::BindRepeating(&PolicyUIHandler::HandleGetPoliciesJson,
+                           base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "setEnabledPolicy",
++      base::BindRepeating(&PolicyUIHandler::HandleSetEnabledPolicy,
++                          base::Unretained(this)));
+ #if !BUILDFLAG(IS_CHROMEOS)
+   web_ui()->RegisterMessageCallback(
+       "uploadReport", base::BindRepeating(&PolicyUIHandler::HandleUploadReport,
+@@ -554,11 +559,105 @@ void PolicyUIHandler::SendPolicies() {
+         "policies-updated",
+         base::Value(
+             policy_value_and_status_aggregator_->GetAggregatedPolicyNames()),
+-        base::Value(
+-            policy_value_and_status_aggregator_->GetAggregatedPolicyValues()));
++        base::Value(GetPolicyValues()));
+   }
+ }
+ 
++base::DictValue PolicyUIHandler::GetPolicyValues() {
++  base::DictValue policy =
++    policy_value_and_status_aggregator_->GetAggregatedPolicyValues();
++  base::DictValue* policy_values =
++    policy.FindDict(policy::kPolicyValuesKey);
++  DCHECK(policy_values);
++
++  PrefService* local_state = g_browser_process->local_state();
++  DCHECK(local_state);
++
++  // get user disabled list from local state
++  std::string disabled_policies_pref =
++      local_state->GetString(policy::policy_prefs::kDisabledDefaultPoliciesList);
++  std::vector<std::string> disabled_policies =
++      base::SplitString(disabled_policies_pref, ",",
++                        base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
++
++  auto* root = policy_values->FindDict(policy::kChromePoliciesId);
++  if (root) {
++    auto* list = root->FindDict(policy::kPoliciesKey);
++    if (list) {
++      // for each policy check if is disabled by the user
++      for (const auto name : *list) {
++        bool disabled = std::ranges::contains(disabled_policies, name.first);
++        name.second.GetDict().Set("disabled", base::Value(disabled));
++      }
++
++      // add disabled policies so user can enable them
++      for (const std::string& name : disabled_policies) {
++        base::DictValue value;
++        value.Set("disabled", base::Value(true));
++
++        // set with some value (only for the ui)
++        // see components/policy/core/browser/policy_conversions_client.cc
++        value.Set("value", base::Value(false));
++        value.Set("scope", base::Value("machine"));
++        value.Set("level", base::Value("mandatory"));
++        value.Set("source", base::Value("sourceDefault"));
++        list->Set(name, std::move(value));
++      }
++    }
++  }
++  return policy;
++}
++
++void PolicyUIHandler::HandleSetEnabledPolicy(
++    const base::ListValue& args) {
++  CHECK_EQ(2u, args.size());
++  const std::string policy_name = args[0].GetString();
++  bool enabled = args[1].GetBool();
++
++  // Check if policy exists
++  base::DictValue policy =
++    policy_value_and_status_aggregator_->GetAggregatedPolicyValues();
++  base::DictValue* policy_values =
++    policy.FindDict(policy::kPolicyValuesKey);
++  DCHECK(policy_values);
++
++  bool exists = false;
++  auto* root = policy_values->FindDict(policy::kChromePoliciesId);
++  if (root && g_browser_process) {
++    auto* list = root->FindDict(policy::kPoliciesKey);
++    if (list) {
++      for (const auto name : *list) {
++        if (name.first == policy_name) {
++          exists = true;
++          break;
++        }
++      }
++    }
++  }
++
++  PrefService* local_state = g_browser_process->local_state();
++  DCHECK(local_state);
++
++  // get user disabled list from local state
++  std::string disabled_policies_pref =
++      local_state->GetString(policy::policy_prefs::kDisabledDefaultPoliciesList);
++  std::vector<std::string> disabled_policies =
++      base::SplitString(disabled_policies_pref, ",",
++                        base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
++
++  // remove policy
++  std::erase_if(disabled_policies,
++        [policy_name](const std::string& name) { return name == policy_name; });
++
++  // readd if exists and enabled
++  if (exists && !enabled)
++    disabled_policies.push_back(policy_name);
++
++  // save current user disabled policy in local state
++  local_state->SetString(policy::policy_prefs::kDisabledDefaultPoliciesList,
++                         base::JoinString(disabled_policies, ","));
++}
++
+ void PolicyUIHandler::SendStatus() {
+   if (IsMojoMigrationEnabled()) {
+     client_->StatusUpdated(
+diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.h b/chrome/browser/ui/webui/policy/policy_ui_handler.h
+--- a/chrome/browser/ui/webui/policy/policy_ui_handler.h
++++ b/chrome/browser/ui/webui/policy/policy_ui_handler.h
+@@ -97,6 +97,8 @@ class PolicyUIHandler : public content::WebUIMessageHandler,
+   void SendInitialState(const base::ListValue& args = base::ListValue());
+ 
+  private:
++  void HandleSetEnabledPolicy(const base::ListValue& args);
++  base::DictValue GetPolicyValues();
+   void HandleReloadPolicies(const base::ListValue& args);
+   void HandleSetLocalTestPolicies(const base::ListValue& args);
+   void HandleRevertLocalTestPolicies(const base::ListValue& args);
+diff --git a/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc b/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
+--- a/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
++++ b/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
+@@ -2738,8 +2738,10 @@ std::u16string ReadAnythingAppController::GetCurrentTextContent() {
+ }
+ 
+ void ReadAnythingAppController::PreprocessTextForSpeech() {
++#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
+   read_aloud_model_.PreprocessTextForSpeech(IsPdf(), model_.IsDocs(),
+                                             model_.GetCurrentlyVisibleNodes());
++#endif
+ }
+ 
+ void ReadAnythingAppController::MovePositionToNextGranularity() {
+diff --git a/components/autofill/core/browser/BUILD.gn b/components/autofill/core/browser/BUILD.gn
+--- a/components/autofill/core/browser/BUILD.gn
++++ b/components/autofill/core/browser/BUILD.gn
+@@ -1004,18 +1004,18 @@ static_library("browser") {
+     "ml_model/autofill_ai/autofill_ai_model_executor.h",
+     "ml_model/autofill_ai/autofill_ai_model_executor_impl.cc",
+     "ml_model/autofill_ai/autofill_ai_model_executor_impl.h",
+-    "ml_model/field_classification_model_encoder.cc",
+-    "ml_model/field_classification_model_encoder.h",
+-    "ml_model/field_classification_model_encoder_dictionary.cc",
+-    "ml_model/field_classification_model_encoder_dictionary.h",
+-    "ml_model/field_classification_model_executor.cc",
+-    "ml_model/field_classification_model_executor.h",
+-    "ml_model/field_classification_model_handler.cc",
+-    "ml_model/field_classification_model_handler.h",
+-    "ml_model/logging/ml_log_router.cc",
+-    "ml_model/logging/ml_log_router.h",
+-    "ml_model/model_predictions.cc",
+-    "ml_model/model_predictions.h",
++    # "ml_model/field_classification_model_encoder.cc",
++    # "ml_model/field_classification_model_encoder.h",
++    # "ml_model/field_classification_model_encoder_dictionary.cc",
++    # "ml_model/field_classification_model_encoder_dictionary.h",
++    # "ml_model/field_classification_model_executor.cc",
++    # "ml_model/field_classification_model_executor.h",
++    # "ml_model/field_classification_model_handler.cc",
++    # "ml_model/field_classification_model_handler.h",
++    # "ml_model/logging/ml_log_router.cc",
++    # "ml_model/logging/ml_log_router.h",
++    # "ml_model/model_predictions.cc",
++    # "ml_model/model_predictions.h",
+     "network/autofill_ai/autofill_ai_personal_context_access_manager.h",
+     "network/autofill_ai/autofill_ai_personal_context_access_manager_impl.cc",
+     "network/autofill_ai/autofill_ai_personal_context_access_manager_impl.h",
+diff --git a/components/browsing_data/core/BUILD.gn b/components/browsing_data/core/BUILD.gn
+--- a/components/browsing_data/core/BUILD.gn
++++ b/components/browsing_data/core/BUILD.gn
+@@ -60,6 +60,11 @@ if (is_android) {
+     sources = [ "browsing_data_utils.h" ]
+   }
+ 
++  java_cpp_enum("clear_browsing_data_tab_javagen") {
++    visibility = [ ":*" ]
++    sources = [ "clear_browsing_data_tab.h" ]
++  }
++
+   java_cpp_enum("cookie_or_cache_deletion_choice_javagen") {
+     # External code should depend on ":java" instead.
+     visibility = [ ":*" ]
+@@ -69,6 +74,7 @@ if (is_android) {
+   android_library("java") {
+     srcjar_deps = [
+       ":browsing_data_utils_javagen",
++      ":clear_browsing_data_tab_javagen",
+       ":cookie_or_cache_deletion_choice_javagen",
+     ]
+     deps = [ "//third_party/androidx:androidx_annotation_annotation_java" ]
+diff --git a/components/commerce/core/commerce_feature_list.cc b/components/commerce/core/commerce_feature_list.cc
+--- a/components/commerce/core/commerce_feature_list.cc
++++ b/components/commerce/core/commerce_feature_list.cc
+@@ -70,51 +70,6 @@ const CountryLocaleMap& GetAllowedCountryToLocaleMap() {
+   return *allowed_map;
+ }
+ 
+-constexpr base::FeatureParam<std::string> kRulePartnerMerchantPattern{
+-    &ntp_features::kNtpChromeCartModule, "partner-merchant-pattern",
+-    // This regex does not match anything.
+-    "\\b\\B"};
+-
+-constexpr base::FeatureParam<std::string> kCouponPartnerMerchantPattern{
+-    &commerce::kRetailCoupons, "coupon-partner-merchant-pattern",
+-    // This regex does not match anything.
+-    "\\b\\B"};
+-
+-const re2::RE2& GetRulePartnerMerchantPattern() {
+-#if !BUILDFLAG(IS_ANDROID)
+-  auto* pattern_from_component =
+-      commerce_heuristics::CommerceHeuristicsData::GetInstance()
+-          .GetRuleDiscountPartnerMerchantPattern();
+-  if (pattern_from_component && kRulePartnerMerchantPattern.Get() ==
+-                                    kRulePartnerMerchantPattern.default_value) {
+-    return *pattern_from_component;
+-  }
+-#endif  // !BUILDFLAG(IS_ANDROID)
+-  re2::RE2::Options options;
+-  options.set_case_sensitive(false);
+-  static base::NoDestructor<re2::RE2> instance(
+-      kRulePartnerMerchantPattern.Get(), options);
+-  return *instance;
+-}
+-
+-const re2::RE2& GetCouponPartnerMerchantPattern() {
+-#if !BUILDFLAG(IS_ANDROID)
+-  auto* pattern_from_component =
+-      commerce_heuristics::CommerceHeuristicsData::GetInstance()
+-          .GetCouponDiscountPartnerMerchantPattern();
+-  if (pattern_from_component &&
+-      kCouponPartnerMerchantPattern.Get() ==
+-          kCouponPartnerMerchantPattern.default_value) {
+-    return *pattern_from_component;
+-  }
+-#endif  // !BUILDFLAG(IS_ANDROID)
+-  re2::RE2::Options options;
+-  options.set_case_sensitive(false);
+-  static base::NoDestructor<re2::RE2> instance(
+-      kCouponPartnerMerchantPattern.Get(), options);
+-  return *instance;
+-}
+-
+ }  // namespace
+ 
+ BASE_FEATURE(kCommerceAllowLocalImages, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -228,16 +183,15 @@ const base::FeatureParam<bool> kRevertIconOnFailure{
+     &kShoppingList, kRevertIconOnFailureParam, false};
+ 
+ bool IsPartnerMerchant(const GURL& url) {
+-  return commerce::IsCouponDiscountPartnerMerchant(url) ||
+-         IsRuleDiscountPartnerMerchant(url);
++  return false;
+ }
+ 
+ bool IsRuleDiscountPartnerMerchant(const GURL& url) {
+-  return RE2::PartialMatch(url.spec(), GetRulePartnerMerchantPattern());
++  return false;
+ }
+ 
+ bool IsCouponDiscountPartnerMerchant(const GURL& url) {
+-  return RE2::PartialMatch(url.spec(), GetCouponPartnerMerchantPattern());
++  return false;
+ }
+ 
+ bool IsCartDiscountFeatureEnabled() {
+@@ -289,6 +243,7 @@ bool IsEnabledForCountryAndLocale(const base::Feature& feature,
+ bool IsRegionLockedFeatureEnabled(const base::Feature& feature,
+                                   const std::string& country_code,
+                                   const std::string& locale) {
++  if ((true)) return false;
+   auto* feature_list = base::FeatureList::GetInstance();
+ 
+   // If the feature has a server-side config, this check will ensure that
+@@ -321,6 +276,7 @@ base::TimeDelta GetDiscountFetchDelay() {
+ }
+ 
+ bool IsNoDiscountMerchant(const GURL& url) {
++  if ((true)) return true;
+   auto* pattern_from_component =
+       commerce_heuristics::CommerceHeuristicsData::GetInstance()
+           .GetNoDiscountMerchantPattern();
+@@ -332,4 +288,6 @@ bool IsNoDiscountMerchant(const GURL& url) {
+   return RE2::PartialMatch(url.host(), *pattern_from_component);
+ }
+ #endif
++
++SET_CROMITE_FEATURE_DISABLED(kEnableDiscountInfoApi);
+ }  // namespace commerce
+diff --git a/components/embedder_support/content_settings_utils.cc b/components/embedder_support/content_settings_utils.cc
+--- a/components/embedder_support/content_settings_utils.cc
++++ b/components/embedder_support/content_settings_utils.cc
+@@ -78,6 +78,11 @@ content::AllowServiceWorkerResult AllowServiceWorker(
+       scope, site_for_cookies, top_frame_origin, net::CookieSettingOverrides(),
+       storage_key.ToCookiePartitionKey());
+ 
++  if (!allow_cookies && (!top_frame_origin.has_value()
++        || !top_frame_origin->IsSameOriginWith(scope))) {
++    return content::AllowServiceWorkerResult::No();
++  }
++
+   return content::AllowServiceWorkerResult::FromPolicy(!allow_javascript,
+                                                        !allow_cookies);
+ }
+@@ -96,6 +101,11 @@ bool AllowSharedWorker(
+       worker_url, site_for_cookies, top_frame_origin,
+       net::CookieSettingOverrides(), storage_key.ToCookiePartitionKey());
+ 
++  if (!allow && (!top_frame_origin.has_value()
++        || !top_frame_origin->IsSameOriginWith(worker_url))) {
++    return false;
++  }
++
+   content_settings::PageSpecificContentSettings::SharedWorkerAccessed(
+       render_process_id, render_frame_id, worker_url, name, storage_key,
+       same_site_cookies, !allow);
+diff --git a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
+--- a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
++++ b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
+@@ -40,6 +40,7 @@ PageCategoryClassifierBridgeImpl::GetUsageMode() const {
+ 
+ void PageCategoryClassifierBridgeImpl::OnPageEmbeddingsAvailable(
+     content::Page& page) {
++#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
+   std::vector<PassageEmbedding> embeddings =
+       page_embeddings_service_->GetEmbeddings(page);
+ 
+@@ -57,6 +58,7 @@ void PageCategoryClassifierBridgeImpl::OnPageEmbeddingsAvailable(
+       page.GetMainDocument().GetLastCommittedURL(),
+       page.GetMainDocument().GetPageUkmSourceId(),
+       std::move(title_url_embedding), std::move(passage_embeddings));
++#endif
+ }
+ 
+ }  // namespace page_content_annotations
+diff --git a/components/page_content_annotations/content/page_category_classifier_bridge_impl.h b/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
+--- a/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
++++ b/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
+@@ -7,6 +7,7 @@
+ 
+ #include "base/memory/raw_ref.h"
+ #include "base/scoped_observation.h"
++#include "components/optimization_guide/machine_learning_tflite_buildflags.h"
+ #include "components/page_content_annotations/content/page_embeddings_service.h"
+ #include "components/page_content_annotations/core/page_category_classifier_bridge.h"
+ 
+diff --git a/components/password_manager/core/browser/hsts_query.cc b/components/password_manager/core/browser/hsts_query.cc
+--- a/components/password_manager/core/browser/hsts_query.cc
++++ b/components/password_manager/core/browser/hsts_query.cc
+@@ -63,6 +63,7 @@ void PostHSTSQueryForHostAndNetworkContext(
+   // privacy leaks. Since our use is internal to the browser we don't need to
+   // worry about leaking state so we can set true for is_top_level_nav.
+   network_context->IsHSTSActiveForHost(
++      net::IsolationInfo::CreateForInternalRequest(origin).network_anonymization_key(),
+       origin.host(), /*is_top_level_nav=*/true,
+       mojo::WrapCallbackWithDropHandler(
+           base::BindOnce(&HSTSCallbackHelper::ReportResult, callback_helper),
+diff --git a/components/policy/core/common/policy_pref_names.h b/components/policy/core/common/policy_pref_names.h
+--- a/components/policy/core/common/policy_pref_names.h
++++ b/components/policy/core/common/policy_pref_names.h
+@@ -125,6 +125,9 @@ inline constexpr char kNativeWindowOcclusionEnabled[] =
+ inline constexpr char kIntensiveWakeUpThrottlingEnabled[] =
+     "policy.intensive_wake_up_throttling_enabled";
+ 
++inline constexpr char kDisabledDefaultPoliciesList[] =
++    "policy.disabled_default_policies_list";
++
+ #if BUILDFLAG(IS_ANDROID)
+ // Boolean policy preference to disable the BackForwardCache feature.
+ inline constexpr char kBackForwardCacheEnabled[] =
+diff --git a/components/policy/core/common/policy_service_impl.cc b/components/policy/core/common/policy_service_impl.cc
+--- a/components/policy/core/common/policy_service_impl.cc
++++ b/components/policy/core/common/policy_service_impl.cc
+@@ -56,6 +56,9 @@ namespace {
+ // Metrics should not be enforced so if this policy is set as mandatory
+ // downgrade it to a recommended level policy.
+ void DowngradeMetricsReportingToRecommendedPolicy(PolicyMap* policies) {
++  // skip the change to 'Recommended' if the MetricsReportingEnabled
++  // policy is 'Mandatory'.
++  if ((true)) return;
+   PolicyMap::Entry* policy =
+       policies->GetMutable(policy::key::kMetricsReportingEnabled);
+   if (policy && policy->level != POLICY_LEVEL_RECOMMENDED &&
+diff --git a/components/private_ai/attestation/oak_ct_verifier.cc b/components/private_ai/attestation/oak_ct_verifier.cc
+--- a/components/private_ai/attestation/oak_ct_verifier.cc
++++ b/components/private_ai/attestation/oak_ct_verifier.cc
+@@ -21,6 +21,7 @@
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ #include "net/base/host_port_pair.h"
+ #include "net/base/net_errors.h"
++#include "net/base/network_anonymization_key.h"
+ #include "net/cert/cert_verify_result.h"
+ #include "net/cert/ct_policy_status.h"
+ #include "net/cert/x509_certificate.h"
+@@ -138,6 +139,7 @@ void OakCtVerifier::Verify(network::mojom::NetworkContext* network_context,
+   // closed with kVerifierDisconnected.
+   network_context->VerifyCert(
+       std::move(certificate), net::HostPortPair(*hostname, kOakCtPort),
++      net::NetworkAnonymizationKey(),
+       /*ocsp_response=*/std::string(), /*sct_list=*/std::string(),
+       base::BindOnce(&OnVerifyCertResult,
+                      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+diff --git a/components/viz/service/gl/gpu_service_impl.cc b/components/viz/service/gl/gpu_service_impl.cc
+--- a/components/viz/service/gl/gpu_service_impl.cc
++++ b/components/viz/service/gl/gpu_service_impl.cc
+@@ -697,27 +697,9 @@ void GpuServiceImpl::BindWebNNContextProvider(
+ 
+   CreateWebNNContextProviderIfNeeded();
+ 
+-  webnn_context_provider_->BindWebNNContextProvider(
+-      std::move(pending_receiver),
+-      {is_incognito, client_id, client_tracing_id});
+ }
+ 
+-void GpuServiceImpl::CreateWebNNContextProviderIfNeeded() {
+-  if (webnn_context_provider_) {
+-    return;
+-  }
+-
+-  // Bind the WebNNBrowserHost pipe now, on first WebNN use.
+-  mojo::PendingRemote<webnn::mojom::WebNNBrowserHost> webnn_browser_host;
+-  std::move(bind_webnn_browser_host_)
+-      .Run(webnn_browser_host.InitWithNewPipeAndPassReceiver());
+-
+-  webnn_context_provider_ = webnn::WebNNContextProviderImpl::Create(
+-      gpu_feature_info_, gpu_info_, shared_image_manager(),
+-      gpu_channel_manager_->peak_memory_monitor(),
+-      base::BindOnce(&GpuServiceImpl::LoseAllContexts, weak_ptr_),
+-      main_runner(), GetGpuScheduler(), std::move(webnn_browser_host));
+-}
++void GpuServiceImpl::CreateWebNNContextProviderIfNeeded() {}
+ 
+ void GpuServiceImpl::BindWebNNServiceIntrospection(
+     mojo::PendingReceiver<webnn::mojom::WebNNServiceIntrospection>
+diff --git a/content/browser/web_package/signed_exchange_handler.cc b/content/browser/web_package/signed_exchange_handler.cc
+--- a/content/browser/web_package/signed_exchange_handler.cc
++++ b/content/browser/web_package/signed_exchange_handler.cc
+@@ -96,6 +96,7 @@ using VerifyCallback =
+ 
+ void VerifyCert(const scoped_refptr<net::X509Certificate>& certificate,
+                 const GURL& url,
++                const net::NetworkAnonymizationKey& network_anonymization_key,
+                 const std::string& ocsp_response,
+                 const std::string& sct_list,
+                 FrameTreeNodeId frame_tree_node_id,
+@@ -117,7 +118,8 @@ void VerifyCert(const scoped_refptr<net::X509Certificate>& certificate,
+   }
+ 
+   network_context->VerifyCertForSignedExchange(
+-      certificate, net::HostPortPair::FromURL(url), ocsp_response, sct_list,
++      certificate, net::HostPortPair::FromURL(url), network_anonymization_key,
++      ocsp_response, sct_list,
+       std::move(wrapped_callback));
+ }
+ 
+@@ -179,6 +181,7 @@ SignedExchangeHandler::SignedExchangeHandler(
+     std::unique_ptr<net::SourceStream> body,
+     ExchangeHeadersCallback headers_callback,
+     std::unique_ptr<SignedExchangeCertFetcherFactory> cert_fetcher_factory,
++    const net::NetworkAnonymizationKey& network_anonymization_key,
+     std::optional<net::IsolationInfo> outer_request_isolation_info,
+     int load_flags,
+     const net::IPEndPoint& remote_endpoint,
+@@ -192,6 +195,7 @@ SignedExchangeHandler::SignedExchangeHandler(
+       source_(std::move(body)),
+       cert_fetcher_factory_(std::move(cert_fetcher_factory)),
+       devtools_proxy_(std::move(devtools_proxy)),
++      network_anonymization_key_(network_anonymization_key),
+       outer_request_isolation_info_(std::move(outer_request_isolation_info)),
+       load_flags_(load_flags),
+       remote_endpoint_(remote_endpoint),
+@@ -536,7 +540,7 @@ void SignedExchangeHandler::OnCertReceived(
+   //   property, or
+   const std::string& stapled_ocsp_response = unverified_cert_chain_->ocsp();
+ 
+-  VerifyCert(certificate, url, stapled_ocsp_response, sct_list_from_cert_cbor,
++  VerifyCert(certificate, url, network_anonymization_key_, stapled_ocsp_response, sct_list_from_cert_cbor,
+              frame_tree_node_id_,
+              base::BindOnce(&SignedExchangeHandler::OnVerifyCert,
+                             weak_factory_.GetWeakPtr()));
+diff --git a/content/browser/web_package/signed_exchange_handler.h b/content/browser/web_package/signed_exchange_handler.h
+--- a/content/browser/web_package/signed_exchange_handler.h
++++ b/content/browser/web_package/signed_exchange_handler.h
+@@ -105,6 +105,7 @@ class CONTENT_EXPORT SignedExchangeHandler {
+       std::unique_ptr<net::SourceStream> body,
+       ExchangeHeadersCallback headers_callback,
+       std::unique_ptr<SignedExchangeCertFetcherFactory> cert_fetcher_factory,
++      const net::NetworkAnonymizationKey& network_anonymization_key,
+       std::optional<net::IsolationInfo> outer_request_isolation_info,
+       int load_flags,
+       const net::IPEndPoint& remote_endpoint,
+@@ -196,6 +197,9 @@ class CONTENT_EXPORT SignedExchangeHandler {
+   // `cert_fetcher_` borrows reference from `devtools_proxy_`, so it needs to be
+   // declared last, so that it is destroyed first.
+   std::unique_ptr<SignedExchangeCertFetcher> cert_fetcher_;
++
++  const net::NetworkAnonymizationKey network_anonymization_key_;
++
+   // `outer_request_isolation_info_` will be set unless this corresponds to a
+   // prefetch request.
+   std::optional<net::IsolationInfo> outer_request_isolation_info_;
+diff --git a/content/browser/web_package/signed_exchange_loader.cc b/content/browser/web_package/signed_exchange_loader.cc
+--- a/content/browser/web_package/signed_exchange_loader.cc
++++ b/content/browser/web_package/signed_exchange_loader.cc
+@@ -80,6 +80,7 @@ SignedExchangeLoader::SignedExchangeLoader(
+     std::unique_ptr<SignedExchangeReporter> reporter,
+     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+     URLLoaderThrottlesGetter url_loader_throttles_getter,
++    const net::NetworkAnonymizationKey& network_anonymization_key,
+     FrameTreeNodeId frame_tree_node_id,
+     const std::string& accept_langs,
+     bool keep_entry_for_prefetch_cache)
+@@ -157,7 +158,7 @@ SignedExchangeLoader::SignedExchangeLoader(
+             std::move(outer_response_body)),
+         base::BindOnce(&SignedExchangeLoader::OnHTTPExchangeFound,
+                        weak_factory_.GetWeakPtr()),
+-        std::move(cert_fetcher_factory),
++        std::move(cert_fetcher_factory), network_anonymization_key,
+         keep_entry_for_prefetch_cache
+             ? std::nullopt
+             : std::make_optional(outer_request_.trusted_params->isolation_info),
+diff --git a/content/browser/web_package/signed_exchange_loader.h b/content/browser/web_package/signed_exchange_loader.h
+--- a/content/browser/web_package/signed_exchange_loader.h
++++ b/content/browser/web_package/signed_exchange_loader.h
+@@ -33,6 +33,7 @@ class URLLoaderThrottle;
+ }  // namespace blink
+ 
+ namespace net {
++class NetworkAnonymizationKey;
+ class SourceStream;
+ }  // namespace net
+ 
+@@ -75,6 +76,7 @@ class CONTENT_EXPORT SignedExchangeLoader final
+       std::unique_ptr<SignedExchangeReporter> reporter,
+       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+       URLLoaderThrottlesGetter url_loader_throttles_getter,
++      const net::NetworkAnonymizationKey& network_anonymization_key,
+       FrameTreeNodeId frame_tree_node_id,
+       const std::string& accept_langs,
+       bool keep_entry_for_prefetch_cache);
+diff --git a/content/browser/web_package/signed_exchange_prefetch_handler.cc b/content/browser/web_package/signed_exchange_prefetch_handler.cc
+--- a/content/browser/web_package/signed_exchange_prefetch_handler.cc
++++ b/content/browser/web_package/signed_exchange_prefetch_handler.cc
+@@ -56,7 +56,7 @@ SignedExchangePrefetchHandler::SignedExchangePrefetchHandler(
+       network::mojom::kURLLoadOptionNone,
+       false /* should_redirect_to_fallback */, std::move(devtools_proxy),
+       std::move(reporter), std::move(url_loader_factory),
+-      loader_throttles_getter, frame_tree_node_id, accept_langs,
++      loader_throttles_getter, network_anonymization_key, frame_tree_node_id, accept_langs,
+       keep_entry_for_prefetch_cache);
+ }
+ 
+diff --git a/content/browser/web_package/signed_exchange_request_handler.cc b/content/browser/web_package/signed_exchange_request_handler.cc
+--- a/content/browser/web_package/signed_exchange_request_handler.cc
++++ b/content/browser/web_package/signed_exchange_request_handler.cc
+@@ -117,6 +117,7 @@ bool SignedExchangeRequestHandler::MaybeCreateLoaderForResponse(
+       std::move(client), url_loader->Unbind(), url_loader_options_,
+       true /* should_redirect_to_fallback */, std::move(devtools_proxy),
+       std::move(reporter), url_loader_factory_, url_loader_throttles_getter_,
++      network_anonymization_key,
+       frame_tree_node_id_, accept_langs_,
+       false /* keep_entry_for_prefetch_cache */);
+ 
+diff --git a/content/utility/services.cc b/content/utility/services.cc
+--- a/content/utility/services.cc
++++ b/content/utility/services.cc
+@@ -291,13 +291,6 @@ auto RunMediaFoundationServiceBroker(
+ }
+ #endif  // BUILDFLAG(IS_WIN)
+ 
+-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE)
+-auto RunWebNNCompilerService(
+-    mojo::PendingReceiver<webnn::mojom::WebNNCompilerService> receiver) {
+-  return std::make_unique<webnn::WebNNCompilerServiceImpl>(std::move(receiver));
+-}
+-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE)
+-
+ #if BUILDFLAG(IS_ANDROID)
+ auto RunMediaDrmSupportService(
+     mojo::PendingReceiver<media::mojom::MediaDrmSupport> receiver) {
+@@ -420,10 +413,8 @@ void RegisterMainThreadServices(mojo::ServiceFactory& services) {
+   services.Add(RunOOPVideoDecoderFactoryProcessService);
+ #endif
+ 
+-  services.Add(RunOnDeviceModel);
+-
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE)
+-  services.Add(RunWebNNCompilerService);
++  // services.Add(RunWebNNCompilerService);
+ #endif
+ 
+ #if BUILDFLAG(IS_WIN) || (BUILDFLAG(GOOGLE_CHROME_BRANDING) && \
+diff --git a/cromite_flags/net/base/features_cc/Partition-HSTS-cache-by-NAK.inc b/cromite_flags/net/base/features_cc/Partition-HSTS-cache-by-NAK.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/net/base/features_cc/Partition-HSTS-cache-by-NAK.inc
+@@ -0,0 +1 @@
++SET_CROMITE_FEATURE_DISABLED(kHstsTopLevelNavigationsOnly);
+diff --git a/net/http/transport_security_state.h b/net/http/transport_security_state.h
+--- a/net/http/transport_security_state.h
++++ b/net/http/transport_security_state.h
+@@ -163,6 +163,7 @@ class NET_EXPORT TransportSecurityState {
+   // As ShouldUpgradeToSSL(), but also returns whether the decision came from
+   // static or dynamic state, for metrics.
+   SSLUpgradeDecision GetSSLUpgradeDecision(
++      const NetworkAnonymizationKey& nak,
+       std::string_view host,
+       bool is_top_level_nav,
+       const NetLogWithSource& net_log = NetLogWithSource());
+@@ -172,15 +173,19 @@ class NET_EXPORT TransportSecurityState {
+   // primary public interface; direct access to STS and PKP states is best
+   // left to tests. The caller needs to handle the optional pinning override
+   // when is_issued_by_known_root is false.
+-  bool ShouldSSLErrorsBeFatal(std::string_view host);
+-  bool ShouldUpgradeToSSL(std::string_view host,
++  bool ShouldSSLErrorsBeFatal(const NetworkAnonymizationKey& nak,
++                              std::string_view host);
++  bool ShouldUpgradeToSSL(const NetworkAnonymizationKey& nak,
++                          std::string_view host,
+                           bool is_top_level_nav,
+                           const NetLogWithSource& net_log = NetLogWithSource());
+   PKPStatus CheckPublicKeyPins(
+       std::string_view host,
+       bool is_issued_by_known_root,
+-      const std::vector<SHA256HashValue>& public_key_hashes) const;
+-  bool HasPublicKeyPins(std::string_view host) const;
++      const std::vector<SHA256HashValue>& public_key_hashes,
++      const NetworkAnonymizationKey& nak) const;
++  bool HasPublicKeyPins(const NetworkAnonymizationKey& nak,
++                        std::string_view host) const;
+ 
+   // Returns CT_REQUIREMENTS_NOT_MET if a connection violates CT policy
+   // requirements: that is, if a connection to |host|, using the validated
+@@ -267,7 +272,7 @@ class NET_EXPORT TransportSecurityState {
+   //
+   // If an entry is deleted, the new state will be persisted through
+   // the Delegate (if any).
+-  bool DeleteDynamicDataForHost(std::string_view host);
++  bool DeleteDynamicDataForHost(const NetworkAnonymizationKey& nak, std::string_view host);
+ 
+   // Returns true and updates |*result| if |host| has dynamic or static
+   // HSTS state. If multiple entries match |host|, dynamic state is preferred
+@@ -277,10 +282,12 @@ class NET_EXPORT TransportSecurityState {
+   //
+   // Note that the method is not const because it opportunistically removes
+   // entries that have expired.
+-  bool GetSTSState(std::string_view host, STSState* sts_result);
++  bool GetSTSState(const NetworkAnonymizationKey& nak, std::string_view host,
++                   STSState* sts_result);
+ 
+   // Get the PKP state using the current `key_pinning_state_`.
+-  bool GetPKPState(std::string_view host, PKPState* pkp_result) const;
++  bool GetPKPState(const NetworkAnonymizationKey& nak, std::string_view host,
++                   PKPState* pkp_result) const;
+ 
+   // Returns true and updates |*result| iff |host| has static HSTS state. If
+   // multiple entries match |host|, the most specific match determines the
+@@ -293,15 +300,19 @@ class NET_EXPORT TransportSecurityState {
+   //
+   // Note that the method is not const because it opportunistically removes
+   // entries that have expired.
+-  bool GetDynamicSTSState(std::string_view host, STSState* result);
++  bool GetDynamicSTSState(const NetworkAnonymizationKey& nak,
++                          std::string_view host,
++                          STSState* result);
+ 
+   // Processes an HSTS header value from the host, adding entries to
+   // dynamic state if necessary.
+-  bool AddHSTSHeader(std::string_view host, std::string_view value);
++  bool AddHSTSHeader(const NetworkAnonymizationKey& nak, std::string_view host,
++                     std::string_view value);
+ 
+   // Adds explicitly-specified data as if it was processed from an
+   // HSTS header (used for net-internals and unit tests).
+-  void AddHSTS(std::string_view host,
++  void AddHSTS(const NetworkAnonymizationKey& nak,
++               std::string_view host,
+                base::Time expiry,
+                bool include_subdomains);
+ 
+@@ -356,7 +367,7 @@ class NET_EXPORT TransportSecurityState {
+ 
+   typedef std::map<HashedHost, STSState> STSStateMap;
+ 
+-  base::DictValue NetLogUpgradeToSSLParam(std::string_view host);
++  base::DictValue NetLogUpgradeToSSLParam(const NetworkAnonymizationKey& nak, std::string_view host);
+ 
+   // IsBuildTimely returns true if the current build is new enough ensure that
+   // built in security information (i.e. HSTS preloading and pinning
+@@ -371,7 +382,8 @@ class NET_EXPORT TransportSecurityState {
+   // for the |host|, including static entries.
+   //
+   // The new state for |host| is persisted using the Delegate (if any).
+-  void AddHSTSInternal(std::string_view host,
++  void AddHSTSInternal(const NetworkAnonymizationKey& nak,
++                       std::string_view host,
+                        STSState::UpgradeMode upgrade_mode,
+                        base::Time expiry,
+                        bool include_subdomains);
+diff --git a/net/quic/crypto/proof_verifier_chromium.cc b/net/quic/crypto/proof_verifier_chromium.cc
+--- a/net/quic/crypto/proof_verifier_chromium.cc
++++ b/net/quic/crypto/proof_verifier_chromium.cc
+@@ -408,7 +408,8 @@ int ProofVerifierChromium::Job::DoVerifyCertComplete(int result) {
+     TransportSecurityState::PKPStatus pin_validity =
+         transport_security_state_->CheckPublicKeyPins(
+             hostname_, cert_verify_result.is_issued_by_known_root,
+-            cert_verify_result.public_key_hashes);
++            cert_verify_result.public_key_hashes,
++            proof_verifier_->network_anonymization_key_);
+     switch (pin_validity) {
+       case TransportSecurityState::PKPStatus::VIOLATED:
+         result = ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN;
+@@ -433,7 +434,7 @@ int ProofVerifierChromium::Job::DoVerifyCertComplete(int result) {
+   verify_details_->is_fatal_cert_error =
+       IsCertStatusError(cert_status) &&
+       result != ERR_CERT_KNOWN_INTERCEPTION_BLOCKED &&
+-      transport_security_state_->ShouldSSLErrorsBeFatal(hostname_);
++      transport_security_state_->ShouldSSLErrorsBeFatal(proof_verifier_->network_anonymization_key_, hostname_);
+ 
+   if (result != OK) {
+     std::string error_string = ErrorToString(result);
+diff --git a/net/quic/quic_chromium_client_session.cc b/net/quic/quic_chromium_client_session.cc
+--- a/net/quic/quic_chromium_client_session.cc
++++ b/net/quic/quic_chromium_client_session.cc
+@@ -1647,7 +1647,7 @@ bool QuicChromiumClientSession::CanPool(
+ 
+   return SpdySession::CanPool(transport_security_state_, ssl_info,
+                               *ssl_config_service_, session_key_.host(),
+-                              hostname);
++                              hostname, session_key_.network_anonymization_key());
+ }
+ 
+ bool QuicChromiumClientSession::ShouldCreateIncomingStream(
+diff --git a/net/spdy/spdy_session.h b/net/spdy/spdy_session.h
+--- a/net/spdy/spdy_session.h
++++ b/net/spdy/spdy_session.h
+@@ -333,7 +333,8 @@ class NET_EXPORT SpdySession
+                       const SSLInfo& ssl_info,
+                       const SSLConfigService& ssl_config_service,
+                       std::string_view old_hostname,
+-                      std::string_view new_hostname);
++                      std::string_view new_hostname,
++                      const net::NetworkAnonymizationKey& network_anonymization_key);
+ 
+   // Create a new SpdySession.
+   // |spdy_session_key| is the host/port that this session connects to, privacy
+diff --git a/net/url_request/url_request_context_builder.cc b/net/url_request/url_request_context_builder.cc
+--- a/net/url_request/url_request_context_builder.cc
++++ b/net/url_request/url_request_context_builder.cc
+@@ -413,20 +413,6 @@ std::unique_ptr<URLRequestContext> URLRequestContextBuilder::Build() {
+ 
+   context->set_transport_security_state(
+       std::make_unique<TransportSecurityState>(hsts_policy_bypass_list_));
+-  if (!transport_security_persister_file_path_.empty()) {
+-    // Use a low priority because saving this should not block anything
+-    // user-visible. Block shutdown to ensure it does get persisted to disk,
+-    // since it contains security-relevant information.
+-    scoped_refptr<base::SequencedTaskRunner> task_runner(
+-        base::ThreadPool::CreateSequencedTaskRunner(
+-            {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
+-             base::TaskShutdownBehavior::BLOCK_SHUTDOWN}));
+-
+-    context->set_transport_security_persister(
+-        std::make_unique<TransportSecurityPersister>(
+-            context->transport_security_state(), task_runner,
+-            transport_security_persister_file_path_));
+-  }
+ 
+   if (http_server_properties_) {
+     context->set_http_server_properties(std::move(http_server_properties_));
+diff --git a/services/webnn/webnn_context_provider_impl.cc b/services/webnn/webnn_context_provider_impl.cc
+--- a/services/webnn/webnn_context_provider_impl.cc
++++ b/services/webnn/webnn_context_provider_impl.cc
+@@ -922,25 +922,6 @@ void WebNNContextProviderImpl::DidEnsureWebNNExecutionProvidersReady(
+ void WebNNContextProviderImpl::ForceOrtEnvironmentCreationForIntrospection(
+     ForceOrtEnvironmentCreationForIntrospectionCallback callback) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(main_sequence_checker_);
+-  std::optional<scoped_refptr<ort::Environment>> environment =
+-      ort::Environment::GetInstance();
+-  // If the ORT environment is already created, there is no need to force its
+-  // creation.
+-  if (environment.has_value()) {
+-    std::move(callback).Run(environment.value()->GetAvailableEpDetails());
+-    return;
+-  }
+-
+-  if (base::win::GetVersion() < kWinAppRuntimeSupportedMinVersion) {
+-    DidEnsureWebNNExecutionProvidersReadyForIntrospection(
+-        main_thread_task_runner_, std::move(callback),
+-        /*ep_package_info=*/{});
+-  } else {
+-    webnn_browser_host_->EnsureExecutionProvidersReady(base::BindOnce(
+-        &WebNNContextProviderImpl::
+-            DidEnsureWebNNExecutionProvidersReadyForIntrospection,
+-        AsWeakPtr(), main_thread_task_runner_, std::move(callback)));
+-  }
+ }
+ 
+ void WebNNContextProviderImpl::
+diff --git a/storage/browser/blob/blob_url_registry.cc b/storage/browser/blob/blob_url_registry.cc
+--- a/storage/browser/blob/blob_url_registry.cc
++++ b/storage/browser/blob/blob_url_registry.cc
+@@ -93,13 +93,18 @@ bool BlobUrlRegistry::AddUrlMapping(
+     mojo::PendingRemote<blink::mojom::Blob> blob,
+     const blink::StorageKey& storage_key,
+     const url::Origin& renderer_origin,
+-    int render_process_host_id) {
++    int render_process_host_id,
++    const base::UnguessableToken& unsafe_agent_cluster_id,
++    const std::optional<net::SchemefulSite>& unsafe_top_level_site) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+   DCHECK(!BlobUrlUtils::UrlHasFragment(blob_url));
+   if (IsUrlMapped(blob_url, storage_key) !=
+       BlobUrlRegistry::MappingStatus::kNotMappedOther) {
+     return false;
+   }
++  url_to_unsafe_agent_cluster_id_[blob_url] = unsafe_agent_cluster_id;
++  if (unsafe_top_level_site)
++    url_to_unsafe_top_level_site_[blob_url] = *unsafe_top_level_site;
+   BlobUrlData data;
+   data.blob = std::move(blob);
+   data.storage_key = storage_key;
+@@ -121,6 +126,8 @@ bool BlobUrlRegistry::RemoveUrlMapping(const GURL& blob_url,
+     return false;
+   }
+   url_to_data_.erase(data_it);
++  url_to_unsafe_agent_cluster_id_.erase(blob_url);
++  url_to_unsafe_top_level_site_.erase(blob_url);
+   return true;
+ }
+ 
+@@ -184,6 +191,28 @@ BlobUrlRegistry::MappingStatus BlobUrlRegistry::IsUrlMapped(
+   return BlobUrlRegistry::MappingStatus::kNotMappedOther;
+ }
+ 
++std::optional<base::UnguessableToken> BlobUrlRegistry::GetUnsafeAgentClusterID(
++    const GURL& blob_url) const {
++  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  auto it = url_to_unsafe_agent_cluster_id_.find(blob_url);
++  if (it != url_to_unsafe_agent_cluster_id_.end())
++    return it->second;
++  if (fallback_)
++    return fallback_->GetUnsafeAgentClusterID(blob_url);
++  return std::nullopt;
++}
++
++std::optional<net::SchemefulSite> BlobUrlRegistry::GetUnsafeTopLevelSite(
++    const GURL& blob_url) const {
++  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  auto it = url_to_unsafe_top_level_site_.find(blob_url);
++  if (it != url_to_unsafe_top_level_site_.end())
++    return it->second;
++  if (fallback_)
++    return fallback_->GetUnsafeTopLevelSite(blob_url);
++  return std::nullopt;
++}
++
+ mojo::PendingRemote<blink::mojom::Blob> BlobUrlRegistry::GetBlobFromUrl(
+     const GURL& url) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+diff --git a/storage/browser/blob/blob_url_registry.h b/storage/browser/blob/blob_url_registry.h
+--- a/storage/browser/blob/blob_url_registry.h
++++ b/storage/browser/blob/blob_url_registry.h
+@@ -6,6 +6,7 @@
+ #define STORAGE_BROWSER_BLOB_BLOB_URL_REGISTRY_H_
+ 
+ #include <map>
++#include <optional>
+ 
+ #include "base/component_export.h"
+ #include "base/functional/callback.h"
+@@ -14,6 +15,7 @@
+ #include "mojo/public/cpp/bindings/pending_remote.h"
+ #include "mojo/public/cpp/bindings/unique_associated_receiver_set.h"
+ #include "mojo/public/cpp/bindings/unique_receiver_set.h"
++#include "net/base/schemeful_site.h"
+ #include "storage/browser/blob/blob_storage_constants.h"
+ #include "third_party/blink/public/common/storage_key/storage_key.h"
+ #include "third_party/blink/public/mojom/blob/blob.mojom.h"
+@@ -99,7 +101,9 @@ class COMPONENT_EXPORT(STORAGE_BROWSER) BlobUrlRegistry {
+                      mojo::PendingRemote<blink::mojom::Blob> blob,
+                      const blink::StorageKey& storage_key,
+                      const url::Origin& renderer_origin,
+-                     int render_process_host_id);
++                     int render_process_host_id,
++                     const base::UnguessableToken& unsafe_agent_cluster_id,
++                     const std::optional<net::SchemefulSite>& unsafe_top_level_site);
+ 
+   // Removes the given URL mapping associated with `storage_key`. Returns false
+   // if the URL wasn't mapped.
+@@ -110,6 +114,11 @@ class COMPONENT_EXPORT(STORAGE_BROWSER) BlobUrlRegistry {
+   MappingStatus IsUrlMapped(const GURL& blob_url,
+                             const blink::StorageKey& storage_key) const;
+ 
++  std::optional<base::UnguessableToken> GetUnsafeAgentClusterID(
++      const GURL& blob_url) const;
++  std::optional<net::SchemefulSite> GetUnsafeTopLevelSite(
++      const GURL& blob_url) const;
++
+   // Returns the blob from the given url. Returns a null remote if the mapping
+   // doesn't exist.
+   mojo::PendingRemote<blink::mojom::Blob> GetBlobFromUrl(const GURL& url);
+@@ -165,6 +174,8 @@ class COMPONENT_EXPORT(STORAGE_BROWSER) BlobUrlRegistry {
+   };
+ 
+   std::map<GURL, BlobUrlData> url_to_data_;
++  std::map<GURL, base::UnguessableToken> url_to_unsafe_agent_cluster_id_;
++  std::map<GURL, net::SchemefulSite> url_to_unsafe_top_level_site_;
+   std::map<base::UnguessableToken,
+            std::pair<GURL, mojo::PendingRemote<blink::mojom::Blob>>>
+       token_to_url_and_blob_;
+diff --git a/storage/browser/blob/blob_url_store_impl.cc b/storage/browser/blob/blob_url_store_impl.cc
+--- a/storage/browser/blob/blob_url_store_impl.cc
++++ b/storage/browser/blob/blob_url_store_impl.cc
+@@ -116,8 +116,32 @@ BlobURLStoreImpl::~BlobURLStoreImpl() {
+   }
+ }
+ 
++bool BlobURLStoreImpl::IsSamePartition(
++    const GURL& blob_url,
++    const base::UnguessableToken& unsafe_agent_cluster_id,
++    const std::optional<net::SchemefulSite>& unsafe_top_level_site) {
++  bool is_same_partition = false;
++  const std::optional<net::SchemefulSite>& top_level_site =
++    registry_->GetUnsafeTopLevelSite(blob_url);
++  if (top_level_site.has_value()) {
++    is_same_partition = (top_level_site == unsafe_top_level_site);
++  }
++  // const std::optional<base::UnguessableToken> agent_cluster_id =
++  //   registry_->GetUnsafeAgentClusterID(blob_url);
++  // LOG(INFO) << "---BlobURLStoreImpl "
++  //           << " is_same_partition=" << is_same_partition
++  //           << " blob_url=" << blob_url
++  //           << " top_level_site=" << (top_level_site.has_value() ? top_level_site->GetDebugString() : "<none>")
++  //           << " unsafe_top_level_site=" << (unsafe_top_level_site.has_value() ? unsafe_top_level_site->GetDebugString() : "<none>")
++  //           << " agent_cluster_id=" << (agent_cluster_id.has_value() ? agent_cluster_id->ToString() : "<none>")
++  //           << " unsafe_agent_cluster_id=" << unsafe_agent_cluster_id.ToString();
++  return is_same_partition;
++}
++
+ void BlobURLStoreImpl::Register(mojo::PendingRemote<blink::mojom::Blob> blob,
+                                 bool security_origin_serializes_as_null,
++                                const base::UnguessableToken& unsafe_agent_cluster_id,
++                                const std::optional<net::SchemefulSite>& unsafe_top_level_site,
+                                 RegisterCallback callback) {
+   const GURL url = blink::CreateBlobUrl(renderer_origin_,
+                                         security_origin_serializes_as_null);
+@@ -125,10 +149,18 @@ void BlobURLStoreImpl::Register(mojo::PendingRemote<blink::mojom::Blob> blob,
+     std::move(callback).Run(GURL());
+     return;
+   }
++  // LOG(INFO) << "---BlobURLStoreImpl Register"
++  //           << " url=" << url
++  //           << " storage_key_origin=" << storage_key_.GetDebugString()
++  //           << " renderer_origin_=" << renderer_origin_
++  //           << " render_process_host_id_=" << render_process_host_id_
++  //           << " unsafe_top_level_site=" << (unsafe_top_level_site.has_value() ? unsafe_top_level_site->GetDebugString() : "<none>")
++  //           << " unsafe_agent_cluster_id=" << unsafe_agent_cluster_id.ToString();
+ 
+   if (registry_)
+     registry_->AddUrlMapping(url, std::move(blob), storage_key_,
+-                             renderer_origin_, render_process_host_id_);
++                             renderer_origin_, render_process_host_id_,
++                             unsafe_agent_cluster_id, unsafe_top_level_site);
+   urls_.insert(url);
+   std::move(callback).Run(url);
+ }
+@@ -150,7 +182,7 @@ bool BlobURLStoreImpl::ShouldPartitionBlobUrlAccess(
+           features::kBlockCrossPartitionBlobUrlFetching) &&
+       !partitioning_disabled_by_policy_;
+ 
+-  const bool should_bypass_partitioning =
++  const bool should_bypass_partitioning = ((false)) &&
+       has_storage_access_handle &&
+       mapping_status ==
+           BlobUrlRegistry::MappingStatus::
+@@ -160,7 +192,9 @@ bool BlobURLStoreImpl::ShouldPartitionBlobUrlAccess(
+ 
+ void BlobURLStoreImpl::ResolveAsURLLoaderFactory(
+     const GURL& url,
+-    mojo::PendingReceiver<network::mojom::URLLoaderFactory> receiver) {
++    mojo::PendingReceiver<network::mojom::URLLoaderFactory> receiver,
++    const base::UnguessableToken& unsafe_agent_cluster_id,
++    const std::optional<net::SchemefulSite>& unsafe_top_level_site) {
+   if (!registry_) {
+     BlobURLLoaderFactory::Create(mojo::NullRemote(), url, std::move(receiver));
+     return;
+@@ -183,6 +217,7 @@ void BlobURLStoreImpl::ResolveAsURLLoaderFactory(
+     if (IsBlobUrlAccessCrossPartitionSameOrigin(mapping_status)) {
+       if (ShouldPartitionBlobUrlAccess(has_storage_access_handle,
+                                        mapping_status)) {
++        // LOG(INFO) << "---ResolveAsURLLoaderFactory blocked" << url;
+         partitioning_blob_url_closure_.Run(
+             url, blink::mojom::PartitioningBlobURLInfo::
+                      kBlockedCrossPartitionFetching);
+@@ -194,6 +229,12 @@ void BlobURLStoreImpl::ResolveAsURLLoaderFactory(
+     }
+   }
+ 
++  if (!IsSamePartition(url, unsafe_agent_cluster_id, unsafe_top_level_site)) {
++    // LOG(INFO) << "---ResolveAsURLLoaderFactory blocked by IsSamePartition" << url;
++    BlobURLLoaderFactory::Create(mojo::NullRemote(), url, std::move(receiver));
++    return;
++  }
++  // LOG(INFO) << "---ResolveAsURLLoaderFactory allowed " << url;
+   BlobURLLoaderFactory::Create(registry_->GetBlobFromUrl(url), url,
+                                std::move(receiver));
+ }
+@@ -201,7 +242,9 @@ void BlobURLStoreImpl::ResolveAsURLLoaderFactory(
+ void BlobURLStoreImpl::ResolveAsBlobURLToken(
+     const GURL& url,
+     mojo::PendingReceiver<blink::mojom::BlobURLToken> token,
+-    bool is_top_level_navigation) {
++    bool is_top_level_navigation,
++    const base::UnguessableToken& unsafe_agent_cluster_id,
++    const std::optional<net::SchemefulSite>& unsafe_top_level_site) {
+   // This function is known to be heap allocation heavy and performance
+   // critical. Extra memory safety checks can introduce regression
+   // (https://crbug.com/414710225) and these are disabled here.
+@@ -218,6 +261,7 @@ void BlobURLStoreImpl::ResolveAsBlobURLToken(
+         registry_->IsUrlMapped(BlobUrlUtils::ClearUrlFragment(url),
+                                storage_key_);
+     if (IsBlobUrlAccessCrossPartitionSameOrigin(mapping_status)) {
++        // LOG(INFO) << "---ResolveAsBlobURLToken blocked" << url;
+       if (ShouldPartitionBlobUrlAccess(has_storage_access_handle,
+                                        mapping_status)) {
+         partitioning_blob_url_closure_.Run(
+@@ -228,12 +272,16 @@ void BlobURLStoreImpl::ResolveAsBlobURLToken(
+       partitioning_blob_url_closure_.Run(url, std::nullopt);
+     }
+   }
++  if (!IsSamePartition(url, unsafe_agent_cluster_id, unsafe_top_level_site)) {
++    // LOG(INFO) << "---ResolveAsBlobURLToken blocked by IsSamePartition" << url;
++    return;
++  }
+ 
+   mojo::PendingRemote<blink::mojom::Blob> blob = registry_->GetBlobFromUrl(url);
+   if (!blob) {
+     return;
+   }
+-
++  // LOG(INFO) << "---ResolveAsBlobURLToken allowed " << url;
+   new BlobURLTokenImpl(registry_, url, std::move(blob), std::move(token));
+ }
+ 
+diff --git a/storage/browser/blob/blob_url_store_impl.h b/storage/browser/blob/blob_url_store_impl.h
+--- a/storage/browser/blob/blob_url_store_impl.h
++++ b/storage/browser/blob/blob_url_store_impl.h
+@@ -54,16 +54,22 @@ class COMPONENT_EXPORT(STORAGE_BROWSER) BlobURLStoreImpl
+ 
+   void Register(mojo::PendingRemote<blink::mojom::Blob> blob,
+                 bool security_origin_serializes_as_null,
++                const base::UnguessableToken& unsafe_agent_cluster_id,
++                const std::optional<net::SchemefulSite>& unsafe_top_level_site,
+                 RegisterCallback callback) override;
+   void Revoke(const GURL& url) override;
+   void ResolveAsURLLoaderFactory(
+       const GURL& url,
+-      mojo::PendingReceiver<network::mojom::URLLoaderFactory> receiver)
++      mojo::PendingReceiver<network::mojom::URLLoaderFactory> receiver,
++      const base::UnguessableToken& unsafe_agent_cluster_id,
++      const std::optional<net::SchemefulSite>& unsafe_top_level_site)
+       override;
+   void ResolveAsBlobURLToken(
+       const GURL& url,
+       mojo::PendingReceiver<blink::mojom::BlobURLToken> token,
+-      bool is_top_level_navigation) override;
++      bool is_top_level_navigation,
++      const base::UnguessableToken& unsafe_agent_cluster_id,
++      const std::optional<net::SchemefulSite>& unsafe_top_level_site) override;
+ 
+  private:
+   // Checks if the passed in url is a valid blob url for this blob url store.
+@@ -74,6 +80,11 @@ class COMPONENT_EXPORT(STORAGE_BROWSER) BlobURLStoreImpl
+       bool has_storage_access_handle,
+       BlobUrlRegistry::MappingStatus mapping_status);
+ 
++  bool IsSamePartition(
++      const GURL& blob_url,
++      const base::UnguessableToken& unsafe_agent_cluster_id,
++      const std::optional<net::SchemefulSite>& unsafe_top_level_site);
++
+   const blink::StorageKey storage_key_;
+   // The origin used by the worker/document associated with this BlobURLStore on
+   // the renderer side. This will almost always be the same as `storage_key_`'s
+diff --git a/third_party/blink/public/mojom/blob/blob_url_store.mojom b/third_party/blink/public/mojom/blob/blob_url_store.mojom
+--- a/third_party/blink/public/mojom/blob/blob_url_store.mojom
++++ b/third_party/blink/public/mojom/blob/blob_url_store.mojom
+@@ -4,6 +4,7 @@
+ module blink.mojom;
+ 
+ import "mojo/public/mojom/base/unguessable_token.mojom";
++import "services/network/public/mojom/schemeful_site.mojom";
+ import "services/network/public/mojom/url_loader_factory.mojom";
+ import "third_party/blink/public/mojom/blob/blob.mojom";
+ import "url/mojom/url.mojom";
+@@ -22,7 +23,9 @@ interface BlobURLStore {
+   // TODO(crbug.com/568014518): remove `security_origin_serializes_as_null`.
+   [Sync] Register(
+       pending_remote<blink.mojom.Blob> blob,
+-      bool security_origin_serializes_as_null) => (url.mojom.Url url);
++      bool security_origin_serializes_as_null,
++      mojo_base.mojom.UnguessableToken unsafe_agent_cluster_id,
++      network.mojom.SchemefulSite? unsafe_top_level_site) => (url.mojom.Url url);
+ 
+   // Revokes a public Blob URL.
+   Revoke(url.mojom.Url url);
+@@ -36,7 +39,9 @@ interface BlobURLStore {
+   // both the blob URL and all other references to the blob have been dropped.
+   ResolveAsURLLoaderFactory(
+     url.mojom.Url url,
+-    pending_receiver<network.mojom.URLLoaderFactory> factory);
++    pending_receiver<network.mojom.URLLoaderFactory> factory,
++    mojo_base.mojom.UnguessableToken unsafe_agent_cluster_id,
++    network.mojom.SchemefulSite? unsafe_top_level_site);
+ 
+   // Resolves a public Blob URL into a BlobURLToken. The BlobURLToken can be
+   // used by the browser process to securely look up the blob a URL used to
+@@ -51,7 +56,9 @@ interface BlobURLStore {
+   // as a duplicate of https://crbug.com/475586390.
+   ResolveAsBlobURLToken(url.mojom.Url url,
+                        pending_receiver<BlobURLToken> token,
+-                       bool is_top_level_navigation);
++                       bool is_top_level_navigation,
++                       mojo_base.mojom.UnguessableToken unsafe_agent_cluster_id,
++                       network.mojom.SchemefulSite? unsafe_top_level_site);
+ };
+ 
+ // A token representing a Blob URL. The browser process can use this to look up
+diff --git a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
+--- a/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
++++ b/third_party/blink/renderer/core/exported/web_shared_worker_impl.cc
+@@ -283,6 +283,7 @@ void WebSharedWorkerImpl::StartWorkerContext(
+       MakeGarbageCollected<WorkerClients>(),
+       std::make_unique<SharedWorkerContentSettingsProxy>(
+           std::move(content_settings)),
++      std::nullopt /* response_address_space */,
+       nullptr /* inherited_trial_features */, devtools_worker_token,
+       std::move(worker_settings), mojom::blink::V8CacheOptions::kDefault,
+       nullptr /* worklet_module_response_map */,
+diff --git a/third_party/blink/renderer/core/fileapi/public_url_manager.cc b/third_party/blink/renderer/core/fileapi/public_url_manager.cc
+--- a/third_party/blink/renderer/core/fileapi/public_url_manager.cc
++++ b/third_party/blink/renderer/core/fileapi/public_url_manager.cc
+@@ -39,8 +39,10 @@
+ #include "third_party/blink/renderer/core/frame/local_frame_client.h"
+ #include "third_party/blink/renderer/core/html/media/media_source_attachment.h"
+ #include "third_party/blink/renderer/core/html/media/media_source_registry.h"
++#include "third_party/blink/renderer/core/workers/dedicated_worker_global_scope.h"
+ #include "third_party/blink/renderer/core/workers/worker_global_scope.h"
+ #include "third_party/blink/renderer/core/workers/worklet_global_scope.h"
++#include "third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h"
+ #include "third_party/blink/renderer/platform/blob/blob_url.h"
+ #include "third_party/blink/renderer/platform/blob/blob_url_null_origin_map.h"
+ #include "third_party/blink/renderer/platform/weborigin/kurl.h"
+@@ -57,6 +59,49 @@ void RemoveFromNullOriginMapIfNecessary(const KURL& blob_url) {
+     BlobURLNullOriginMap::GetInstance()->Remove(blob_url);
+ }
+ 
++static std::optional<BlinkSchemefulSite> GetInsecureTopLevelSite(
++    ExecutionContext* execution_context) {
++  if (!execution_context) {
++    return std::nullopt;
++  }
++
++  // Window / Iframe (Secure and partitionable context)
++  if (auto* window = DynamicTo<LocalDOMWindow>(execution_context)) {
++    // LOG(INFO) << "--is window";
++    return window->GetStorageKey().GetTopLevelSite();
++  }
++
++  // Workers
++  if (auto* worker = DynamicTo<WorkerGlobalScope>(execution_context)) {
++    // We explicitly exclude Shared Workers from Blob support
++    if (execution_context->IsSharedWorkerGlobalScope()) {
++      // LOG(INFO) << "--is shared worker";
++      return std::nullopt;
++    }
++
++    // Service Workers and Dedicated Workers continue to use the 3PSP secure flow if set
++    if (worker->top_level_frame_security_origin()) {
++      // LOG(INFO) << "--is worker with top level frame";
++      return BlinkSchemefulSite(worker->top_level_frame_security_origin());
++    }
++
++    // Dedicated Workers are allowed to continue using their own origin.
++    if (auto* dedicated = DynamicTo<DedicatedWorkerGlobalScope>(worker)) {
++      // LOG(INFO) << "--is dedicated";
++      return BlinkSchemefulSite(dedicated->GetSecurityOrigin());
++    }
++
++    if (auto* service_worker = DynamicTo<ServiceWorkerGlobalScope>(worker)) {
++      // LOG(INFO) << "--is service worker";
++      const blink::StorageKey& storage_key = service_worker->storage_key();
++      return BlinkSchemefulSite(storage_key.top_level_site());
++    }
++  }
++
++  // LOG(INFO) << "--is other";
++  return std::nullopt;
++}
++
+ }  // namespace
+ 
+ PublicURLManager::PublicURLManager(ExecutionContext* execution_context)
+@@ -190,6 +235,8 @@ String PublicURLManager::RegisterUrl(Blob* blob) {
+   if (!GetBlobURLStore().Register(
+           std::move(blob_remote),
+           GetExecutionContext()->GetSecurityOrigin()->SerializesAsNull(),
++          GetExecutionContext()->GetAgentClusterID(),
++          GetInsecureTopLevelSite(GetExecutionContext()),
+           &url)) {
+     return String();
+   }
+@@ -240,7 +287,9 @@ void PublicURLManager::Resolve(
+ 
+   DCHECK(url.ProtocolIs("blob"));
+ 
+-  GetBlobURLStore().ResolveAsURLLoaderFactory(url, std::move(factory_receiver));
++  GetBlobURLStore().ResolveAsURLLoaderFactory(url, std::move(factory_receiver),
++    GetExecutionContext()->GetAgentClusterID(),
++    GetInsecureTopLevelSite(GetExecutionContext()));
+ }
+ 
+ void PublicURLManager::ResolveAsBlobURLToken(
+@@ -253,7 +302,9 @@ void PublicURLManager::ResolveAsBlobURLToken(
+   DCHECK(url.ProtocolIs("blob"));
+ 
+   GetBlobURLStore().ResolveAsBlobURLToken(url, std::move(token_receiver),
+-                                          is_top_level_navigation);
++                                          is_top_level_navigation,
++                                          GetExecutionContext()->GetAgentClusterID(),
++                                          GetInsecureTopLevelSite(GetExecutionContext()));
+ }
+ 
+ void PublicURLManager::ContextDestroyed() {
+diff --git a/third_party/blink/renderer/core/frame/policy_container.cc b/third_party/blink/renderer/core/frame/policy_container.cc
+--- a/third_party/blink/renderer/core/frame/policy_container.cc
++++ b/third_party/blink/renderer/core/frame/policy_container.cc
+@@ -46,6 +46,11 @@ network::mojom::blink::ReferrerPolicy PolicyContainer::GetReferrerPolicy()
+   return policies_->referrer_policy;
+ }
+ 
++network::mojom::blink::IPAddressSpace PolicyContainer::GetIPAddressSpace()
++    const {
++  return policies_->ip_address_space;
++}
++
+ void PolicyContainer::UpdateReferrerPolicy(
+     network::mojom::blink::ReferrerPolicy policy,
+     const InitiatorStateToken& initiator_state_token) {
+@@ -55,6 +60,11 @@ void PolicyContainer::UpdateReferrerPolicy(
+                                                    initiator_state_token);
+ }
+ 
++void PolicyContainer::SetIPAddressSpace(
++    network::mojom::IPAddressSpace ip_address_space) {
++  policies_->ip_address_space = ip_address_space;
++}
++
+ const mojom::blink::PolicyContainerPolicies& PolicyContainer::GetPolicies()
+     const {
+   return *policies_;
+diff --git a/third_party/blink/renderer/core/frame/policy_container.h b/third_party/blink/renderer/core/frame/policy_container.h
+--- a/third_party/blink/renderer/core/frame/policy_container.h
++++ b/third_party/blink/renderer/core/frame/policy_container.h
+@@ -8,6 +8,7 @@
+ #include "base/unguessable_token.h"
+ #include "mojo/public/cpp/bindings/associated_remote.h"
+ #include "services/network/public/mojom/content_security_policy.mojom-blink-forward.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink-forward.h"
+ #include "services/network/public/mojom/referrer_policy.mojom-shared.h"
+ #include "services/network/public/mojom/web_sandbox_flags.mojom-shared.h"
+ #include "third_party/blink/public/common/tokens/tokens.h"
+@@ -49,6 +50,16 @@ class CORE_EXPORT PolicyContainer {
+                             const InitiatorStateToken& initiator_state_token);
+   network::mojom::blink::ReferrerPolicy GetReferrerPolicy() const;
+ 
++  // This setter is used only by worklets and workers, which do not sync the
++  // PolicyContainer with the browser.
++  //
++  // TODO(https://crbug.com/1177199): Remove this when we implement policy
++  // inheritance for workers/worklets using the PolicyContainer.
++  void SetIPAddressSpace(
++      network::mojom::IPAddressSpace ip_address_space);
++
++  network::mojom::blink::IPAddressSpace GetIPAddressSpace() const;
++
+   // Append |policies| to the list of Content Security Policy and sync them with
+   // the PolicyContainerHost.
+   // A new initiator state token should be generated and passed to this
+diff --git a/third_party/blink/renderer/core/layout/custom/layout_worklet_global_scope_proxy.cc b/third_party/blink/renderer/core/layout/custom/layout_worklet_global_scope_proxy.cc
+--- a/third_party/blink/renderer/core/layout/custom/layout_worklet_global_scope_proxy.cc
++++ b/third_party/blink/renderer/core/layout/custom/layout_worklet_global_scope_proxy.cc
+@@ -48,6 +48,7 @@ LayoutWorkletGlobalScopeProxy::LayoutWorkletGlobalScopeProxy(
+       window->IsSecureContext(), window->GetHttpsState(),
+       nullptr /* worker_clients */,
+       frame_client->CreateWorkerContentSettingsClient(),
++      window->AddressSpace(),
+       OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+       base::UnguessableToken::Create(), nullptr /* worker_settings */,
+       mojom::blink::V8CacheOptions::kDefault, module_responses_map,
+diff --git a/third_party/blink/renderer/core/loader/modulescript/installed_service_worker_module_script_fetcher.cc b/third_party/blink/renderer/core/loader/modulescript/installed_service_worker_module_script_fetcher.cc
+--- a/third_party/blink/renderer/core/loader/modulescript/installed_service_worker_module_script_fetcher.cc
++++ b/third_party/blink/renderer/core/loader/modulescript/installed_service_worker_module_script_fetcher.cc
+@@ -70,6 +70,7 @@ void InstalledServiceWorkerModuleScriptFetcher::Fetch(
+ 
+     global_scope_->Initialize(
+         response_url, response_referrer_policy,
++        script_data->GetResponseAddressSpace(),
+         ParseContentSecurityPolicyHeaders(
+             script_data->GetContentSecurityPolicyResponseHeaders()),
+         // TODO(crbug.com/488089240): Plumb Document Policy in Service Workers.
+diff --git a/third_party/blink/renderer/core/loader/modulescript/module_script_loader_test.cc b/third_party/blink/renderer/core/loader/modulescript/module_script_loader_test.cc
+--- a/third_party/blink/renderer/core/loader/modulescript/module_script_loader_test.cc
++++ b/third_party/blink/renderer/core/loader/modulescript/module_script_loader_test.cc
+@@ -221,6 +221,7 @@ void ModuleScriptLoaderTest::InitializeForWorklet() {
+       network::mojom::ReferrerPolicy::kDefault, security_origin_.get(),
+       true /* is_secure_context */, HttpsState::kModern,
+       nullptr /* worker_clients */, nullptr /* content_settings_client */,
++      network::mojom::IPAddressSpace::kLocal,
+       nullptr /* inherited_trial_features */, base::UnguessableToken::Create(),
+       nullptr /* worker_settings */, mojom::blink::V8CacheOptions::kDefault,
+       MakeGarbageCollected<WorkletModuleResponsesMap>(),
+diff --git a/third_party/blink/renderer/core/loader/modulescript/worker_module_script_fetcher.cc b/third_party/blink/renderer/core/loader/modulescript/worker_module_script_fetcher.cc
+--- a/third_party/blink/renderer/core/loader/modulescript/worker_module_script_fetcher.cc
++++ b/third_party/blink/renderer/core/loader/modulescript/worker_module_script_fetcher.cc
+@@ -6,6 +6,7 @@
+ 
+ #include <memory>
+ 
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "services/network/public/mojom/referrer_policy.mojom-blink.h"
+ #include "third_party/blink/public/common/features.h"
+ #include "third_party/blink/public/common/loader/network_utils.h"
+@@ -198,7 +199,7 @@ void WorkerModuleScriptFetcher::NotifyClient(
+ 
+     // Step 12.3-12.6 are implemented in Initialize().
+     global_scope_->Initialize(
+-        response_url, response_referrer_policy,
++        response_url, response_referrer_policy, response.AddressSpace(),
+         ParseContentSecurityPolicyHeaders(
+             ContentSecurityPolicyResponseHeaders(response)),
+         // TODO(crbug.com/488090079): Plumb Document Policy in Module Workers.
+diff --git a/third_party/blink/renderer/core/messaging/message_port_test.cc b/third_party/blink/renderer/core/messaging/message_port_test.cc
+--- a/third_party/blink/renderer/core/messaging/message_port_test.cc
++++ b/third_party/blink/renderer/core/messaging/message_port_test.cc
+@@ -8,6 +8,7 @@
+ 
+ #include "base/run_loop.h"
+ #include "base/test/bind.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/blink/public/common/tokens/tokens.h"
+ #include "third_party/blink/public/mojom/file_system_access/file_system_access_transfer_token.mojom-blink.h"
+@@ -125,6 +126,7 @@ class MessagePortAudioWorkletOriginTest : public PageTestBase {
+         window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+         window->IsSecureContext(), window->GetHttpsState(),
+         nullptr /* worker_clients */, nullptr /* content_settings_client */,
++        window->AddressSpace(),
+         nullptr /* inherited_trial_features */,
+         base::UnguessableToken::Create(), nullptr /* worker_settings */,
+         mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third_party/blink/renderer/core/workers/dedicated_worker.cc
+--- a/third_party/blink/renderer/core/workers/dedicated_worker.cc
++++ b/third_party/blink/renderer/core/workers/dedicated_worker.cc
+@@ -550,6 +550,7 @@ DedicatedWorker::CreateGlobalScopeCreationParams(
+       execution_context->GetSecurityOrigin(),
+       execution_context->IsSecureContext(), execution_context->GetHttpsState(),
+       MakeGarbageCollected<WorkerClients>(), CreateWebContentSettingsClient(),
++      std::nullopt /* response_address_space */,
+       OriginTrialContext::GetInheritedTrialFeatures(execution_context).get(),
+       parent_devtools_token, std::move(settings),
+       mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.cc b/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.cc
+--- a/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.cc
++++ b/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.cc
+@@ -233,6 +233,7 @@ const AtomicString& DedicatedWorkerGlobalScope::InterfaceName() const {
+ void DedicatedWorkerGlobalScope::Initialize(
+     const KURL& response_url,
+     network::mojom::ReferrerPolicy response_referrer_policy,
++    network::mojom::IPAddressSpace response_address_space,
+     Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+     DocumentPolicy::DocumentPolicyBundle response_document_policy,
+     const Vector<String>* /* response_origin_trial_tokens */) {
+@@ -249,6 +250,9 @@ void DedicatedWorkerGlobalScope::Initialize(
+   // parsing the `Referrer-Policy` header of response."
+   SetReferrerPolicy(response_referrer_policy);
+ 
++  // https://wicg.github.io/cors-rfc1918/#integration-html
++  SetAddressSpace(response_address_space);
++
+   // The following implements the Content-Security-Policy and Document-Policy
+   // parts of "Initialize worker global scope's policy container":
+   // https://html.spec.whatwg.org/#initialize-worker-policy-container
+diff --git a/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.h b/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.h
+--- a/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.h
++++ b/third_party/blink/renderer/core/workers/dedicated_worker_global_scope.h
+@@ -111,6 +111,7 @@ class CORE_EXPORT DedicatedWorkerGlobalScope final : public WorkerGlobalScope {
+   void Initialize(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens) override;
+diff --git a/third_party/blink/renderer/core/workers/global_scope_creation_params.cc b/third_party/blink/renderer/core/workers/global_scope_creation_params.cc
+--- a/third_party/blink/renderer/core/workers/global_scope_creation_params.cc
++++ b/third_party/blink/renderer/core/workers/global_scope_creation_params.cc
+@@ -33,6 +33,7 @@ GlobalScopeCreationParams::GlobalScopeCreationParams(
+     HttpsState starter_https_state,
+     WorkerClients* worker_clients,
+     std::unique_ptr<WebContentSettingsClient> content_settings_client,
++    std::optional<network::mojom::IPAddressSpace> response_address_space,
+     const Vector<mojom::blink::OriginTrialFeature>* inherited_trial_features,
+     const base::UnguessableToken& parent_devtools_token,
+     std::unique_ptr<WorkerSettings> worker_settings,
+@@ -76,6 +77,7 @@ GlobalScopeCreationParams::GlobalScopeCreationParams(
+       starter_https_state(starter_https_state),
+       worker_clients(worker_clients),
+       content_settings_client(std::move(content_settings_client)),
++      response_address_space(response_address_space),
+       parent_devtools_token(parent_devtools_token),
+       worker_settings(std::move(worker_settings)),
+       v8_cache_options(v8_cache_options),
+@@ -141,6 +143,7 @@ GlobalScopeCreationParams::CreateForWorkerForTesting(
+       /*starter_secure_context=*/false, CalculateHttpsState(starter_origin),
+       MakeGarbageCollected<WorkerClients>(),
+       /*content_settings_client=*/nullptr,
++      network::mojom::IPAddressSpace::kLocal,
+       /*inherited_trial_features=*/nullptr, base::UnguessableToken::Create(),
+       std::move(worker_settings), mojom::blink::V8CacheOptions::kDefault,
+       /*worklet_module_responses_map=*/nullptr, mojo::NullRemote(),
+diff --git a/third_party/blink/renderer/core/workers/global_scope_creation_params.h b/third_party/blink/renderer/core/workers/global_scope_creation_params.h
+--- a/third_party/blink/renderer/core/workers/global_scope_creation_params.h
++++ b/third_party/blink/renderer/core/workers/global_scope_creation_params.h
+@@ -15,6 +15,7 @@
+ #include "net/storage_access_api/status.h"
+ #include "services/metrics/public/cpp/ukm_source_id.h"
+ #include "services/network/public/cpp/permissions_policy/permissions_policy.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink-forward.h"
+ #include "services/network/public/mojom/referrer_policy.mojom-blink-forward.h"
+ #include "third_party/blink/public/common/permissions_policy/document_policy.h"
+ #include "third_party/blink/public/common/tokens/tokens.h"
+@@ -63,6 +64,7 @@ struct CORE_EXPORT GlobalScopeCreationParams final {
+       HttpsState starter_https_state,
+       WorkerClients*,
+       std::unique_ptr<WebContentSettingsClient>,
++      std::optional<network::mojom::IPAddressSpace>,
+       const Vector<mojom::blink::OriginTrialFeature>* inherited_trial_features,
+       const base::UnguessableToken& parent_devtools_token,
+       std::unique_ptr<WorkerSettings>,
+@@ -194,6 +196,11 @@ struct CORE_EXPORT GlobalScopeCreationParams final {
+ 
+   std::unique_ptr<WebContentSettingsClient> content_settings_client;
+ 
++  // Worker script response's address space. This is valid only when the worker
++  // script is fetched on the main thread (i.e., when
++  // |off_main_thread_fetch_option| is kDisabled).
++  std::optional<network::mojom::IPAddressSpace> response_address_space;
++
+   base::UnguessableToken parent_devtools_token;
+ 
+   std::unique_ptr<WorkerSettings> worker_settings;
+diff --git a/third_party/blink/renderer/core/workers/installed_scripts_manager.cc b/third_party/blink/renderer/core/workers/installed_scripts_manager.cc
+--- a/third_party/blink/renderer/core/workers/installed_scripts_manager.cc
++++ b/third_party/blink/renderer/core/workers/installed_scripts_manager.cc
+@@ -4,10 +4,12 @@
+ 
+ #include "third_party/blink/renderer/core/workers/installed_scripts_manager.h"
+ 
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "third_party/blink/renderer/core/frame/csp/content_security_policy.h"
+ #include "third_party/blink/renderer/core/origin_trials/origin_trial_context.h"
+ #include "third_party/blink/renderer/platform/network/http_names.h"
+ #include "third_party/blink/renderer/platform/network/network_utils.h"
++#include "third_party/blink/renderer/platform/weborigin/security_origin.h"
+ 
+ namespace blink {
+ 
+@@ -22,6 +24,21 @@ InstalledScriptsManager::ScriptData::ScriptData(
+       meta_data_(std::move(meta_data)),
+       encoding_(std::move(encoding)) {
+   headers_.Adopt(std::move(header_data));
++
++  // Calculate an address space from worker script's response url according to
++  // the "CORS and RFC1918" spec:
++  // https://wicg.github.io/cors-rfc1918/#integration-html
++  //
++  // Currently this implementation is not fully consistent with the spec for
++  // historical reasons.
++  // TODO(https://crbug.com/955213): Make this consistent with the spec.
++  // TODO(https://crbug.com/955213): Move this function to a more appropriate
++  // place so that this is shareable out of worker code.
++  response_address_space_ = network::mojom::IPAddressSpace::kPublic;
++  if (network_utils::IsReservedIPAddress(script_url_.Host()))
++    response_address_space_ = network::mojom::IPAddressSpace::kLocal;
++  if (SecurityOrigin::Create(script_url_)->IsLocalhost())
++    response_address_space_ = network::mojom::IPAddressSpace::kLocal;
+ }
+ 
+ ContentSecurityPolicyResponseHeaders
+diff --git a/third_party/blink/renderer/core/workers/installed_scripts_manager.h b/third_party/blink/renderer/core/workers/installed_scripts_manager.h
+--- a/third_party/blink/renderer/core/workers/installed_scripts_manager.h
++++ b/third_party/blink/renderer/core/workers/installed_scripts_manager.h
+@@ -5,6 +5,7 @@
+ #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_WORKERS_INSTALLED_SCRIPTS_MANAGER_H_
+ #define THIRD_PARTY_BLINK_RENDERER_CORE_WORKERS_INSTALLED_SCRIPTS_MANAGER_H_
+ 
++#include "services/network/public/mojom/ip_address_space.mojom-blink-forward.h"
+ #include "third_party/blink/renderer/core/core_export.h"
+ #include "third_party/blink/renderer/platform/network/content_security_policy_response_headers.h"
+ #include "third_party/blink/renderer/platform/network/http_header_map.h"
+@@ -48,6 +49,9 @@ class InstalledScriptsManager {
+     GetContentSecurityPolicyResponseHeaders();
+     String GetReferrerPolicy();
+     String GetHttpContentType();
++    network::mojom::IPAddressSpace GetResponseAddressSpace() const {
++      return response_address_space_;
++    }
+     std::unique_ptr<Vector<String>> CreateOriginTrialTokens();
+ 
+    private:
+@@ -56,6 +60,7 @@ class InstalledScriptsManager {
+     std::unique_ptr<Vector<uint8_t>> meta_data_;
+     HTTPHeaderMap headers_;
+     TextEncoding encoding_;
++    network::mojom::IPAddressSpace response_address_space_;
+   };
+ 
+   // Used on the main or worker thread. Returns true if the script has been
+diff --git a/third_party/blink/renderer/core/workers/main_thread_worklet_test.cc b/third_party/blink/renderer/core/workers/main_thread_worklet_test.cc
+--- a/third_party/blink/renderer/core/workers/main_thread_worklet_test.cc
++++ b/third_party/blink/renderer/core/workers/main_thread_worklet_test.cc
+@@ -5,6 +5,7 @@
+ #include <bitset>
+ 
+ #include "base/task/single_thread_task_runner.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/blink/public/platform/task_type.h"
+ #include "third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.h"
+@@ -71,6 +72,7 @@ class MainThreadWorkletTest : public PageTestBase {
+         window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+         window->IsSecureContext(), window->GetHttpsState(),
+         nullptr /* worker_clients */, nullptr /* content_settings_client */,
++        window->AddressSpace(),
+         OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+         base::UnguessableToken::Create(), nullptr /* worker_settings */,
+         mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/core/workers/shared_worker_global_scope.cc b/third_party/blink/renderer/core/workers/shared_worker_global_scope.cc
+--- a/third_party/blink/renderer/core/workers/shared_worker_global_scope.cc
++++ b/third_party/blink/renderer/core/workers/shared_worker_global_scope.cc
+@@ -82,6 +82,7 @@ const AtomicString& SharedWorkerGlobalScope::InterfaceName() const {
+ void SharedWorkerGlobalScope::Initialize(
+     const KURL& response_url,
+     network::mojom::ReferrerPolicy response_referrer_policy,
++    network::mojom::IPAddressSpace response_address_space,
+     Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+     DocumentPolicy::DocumentPolicyBundle response_document_policy,
+     const Vector<String>* response_origin_trial_tokens) {
+@@ -96,6 +97,9 @@ void SharedWorkerGlobalScope::Initialize(
+   // parsing the `Referrer-Policy` header of response."
+   SetReferrerPolicy(response_referrer_policy);
+ 
++  // https://wicg.github.io/cors-rfc1918/#integration-html
++  SetAddressSpace(response_address_space);
++
+   // Step 12.6. "Execute the Initialize a global object's CSP list algorithm
+   // on worker global scope and response. [CSP]"
+   // SharedWorkerGlobalScope inherits the outside's CSP instead of the response
+@@ -105,6 +109,8 @@ void SharedWorkerGlobalScope::Initialize(
+   // https://fetch.spec.whatwg.org/#local-scheme
+   //
+   // https://w3c.github.io/webappsec-csp/#initialize-global-object-csp
++  // These should be called after SetAddressSpace() to correctly override the
++  // address space by the "treat-as-public-address" CSP directive.
+   Vector<network::mojom::blink::ContentSecurityPolicyPtr> csp_headers =
+       response_url.ProtocolIsAbout() || response_url.ProtocolIsData() ||
+               response_url.ProtocolIs("blob")
+diff --git a/third_party/blink/renderer/core/workers/shared_worker_global_scope.h b/third_party/blink/renderer/core/workers/shared_worker_global_scope.h
+--- a/third_party/blink/renderer/core/workers/shared_worker_global_scope.h
++++ b/third_party/blink/renderer/core/workers/shared_worker_global_scope.h
+@@ -64,6 +64,7 @@ class CORE_EXPORT SharedWorkerGlobalScope final : public WorkerGlobalScope {
+   void Initialize(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens) override;
+diff --git a/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc b/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
+--- a/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
++++ b/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
+@@ -89,7 +89,9 @@ void ThreadedWorkletMessagingProxy::Initialize(
+         starter_secure_context,
+         /*starter_https_state=*/HttpsState::kNone,
+         /*worker_clients=*/nullptr,
+-        /*content_settings_client=*/nullptr, &inherited_trial_features,
++        /*content_settings_client=*/nullptr,
++        /*response_address_space*/network::mojom::IPAddressSpace::kUnknown,
++        &inherited_trial_features,
+         /*parent_devtools_token=*/
+         client_provided_global_scope_creation_params->devtools_token,
+         /*worker_settings=*/nullptr,
+@@ -139,6 +141,7 @@ void ThreadedWorkletMessagingProxy::Initialize(
+           window->GetSecurityOrigin(), window->IsSecureContext(),
+           window->GetHttpsState(), worker_clients,
+           frame_client->CreateWorkerContentSettingsClient(),
++          window->AddressSpace(),
+           OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+           base::UnguessableToken::Create(),
+           std::make_unique<WorkerSettings>(window->GetFrame()->GetSettings()),
+diff --git a/third_party/blink/renderer/core/workers/threaded_worklet_test.cc b/third_party/blink/renderer/core/workers/threaded_worklet_test.cc
+--- a/third_party/blink/renderer/core/workers/threaded_worklet_test.cc
++++ b/third_party/blink/renderer/core/workers/threaded_worklet_test.cc
+@@ -217,6 +217,7 @@ class ThreadedWorkletMessagingProxyForTest
+             GetExecutionContext()->IsSecureContext(),
+             GetExecutionContext()->GetHttpsState(), worker_clients,
+             nullptr /* content_settings_client */,
++            GetExecutionContext()->AddressSpace(),
+             OriginTrialContext::GetInheritedTrialFeatures(GetExecutionContext())
+                 .get(),
+             base::UnguessableToken::Create(), std::move(worker_settings),
+diff --git a/third_party/blink/renderer/core/workers/worker_classic_script_loader.cc b/third_party/blink/renderer/core/workers/worker_classic_script_loader.cc
+--- a/third_party/blink/renderer/core/workers/worker_classic_script_loader.cc
++++ b/third_party/blink/renderer/core/workers/worker_classic_script_loader.cc
+@@ -30,6 +30,8 @@
+ #include <memory>
+ 
+ #include "base/memory/scoped_refptr.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
++#include "third_party/blink/public/common/features.h"
+ #include "third_party/blink/public/mojom/fetch/fetch_api_request.mojom-blink.h"
+ #include "third_party/blink/renderer/core/execution_context/execution_context.h"
+ #include "third_party/blink/renderer/core/frame/csp/content_security_policy.h"
+@@ -102,7 +104,8 @@ String CheckSameOriginEnforcement(const KURL& request_url,
+ 
+ }  // namespace
+ 
+-WorkerClassicScriptLoader::WorkerClassicScriptLoader() {}
++WorkerClassicScriptLoader::WorkerClassicScriptLoader()
++    : response_address_space_(network::mojom::IPAddressSpace::kPublic) {}
+ 
+ void WorkerClassicScriptLoader::LoadSynchronously(
+     ExecutionContext& execution_context,
+@@ -257,6 +260,7 @@ void WorkerClassicScriptLoader::DidReceiveResponse(
+   identifier_ = identifier;
+   response_url_ = response.ResponseUrl();
+   response_encoding_ = response.TextEncodingName();
++  response_address_space_ = response.AddressSpace();
+ 
+   referrer_policy_ = response.HttpHeaderField(http_names::kReferrerPolicy);
+   ProcessContentSecurityPolicy(response);
+diff --git a/third_party/blink/renderer/core/workers/worker_classic_script_loader.h b/third_party/blink/renderer/core/workers/worker_classic_script_loader.h
+--- a/third_party/blink/renderer/core/workers/worker_classic_script_loader.h
++++ b/third_party/blink/renderer/core/workers/worker_classic_script_loader.h
+@@ -32,6 +32,7 @@
+ 
+ #include "mojo/public/cpp/bindings/pending_remote.h"
+ #include "services/network/public/mojom/fetch_api.mojom-blink-forward.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink-forward.h"
+ #include "services/network/public/mojom/url_loader_factory.mojom-blink.h"
+ #include "third_party/blink/public/common/permissions_policy/document_policy.h"
+ #include "third_party/blink/public/mojom/loader/resource_load_info_notifier.mojom-shared.h"
+@@ -121,6 +122,10 @@ class CORE_EXPORT WorkerClassicScriptLoader final
+ 
+   const String& GetReferrerPolicy() const { return referrer_policy_; }
+ 
++  network::mojom::IPAddressSpace ResponseAddressSpace() const {
++    return response_address_space_;
++  }
++
+   DocumentPolicy::DocumentPolicyBundle GetDocumentPolicy() const {
+     return document_policy_;
+   }
+@@ -182,6 +187,7 @@ class CORE_EXPORT WorkerClassicScriptLoader final
+   Member<ContentSecurityPolicy> content_security_policy_;
+   std::unique_ptr<Vector<String>> origin_trial_tokens_;
+   String referrer_policy_;
++  network::mojom::IPAddressSpace response_address_space_;
+   DocumentPolicy::DocumentPolicyBundle document_policy_;
+ 
+   Member<ResourceFetcher> fetch_client_settings_object_fetcher_;
+diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.cc b/third_party/blink/renderer/core/workers/worker_global_scope.cc
+--- a/third_party/blink/renderer/core/workers/worker_global_scope.cc
++++ b/third_party/blink/renderer/core/workers/worker_global_scope.cc
+@@ -639,6 +639,7 @@ void WorkerGlobalScope::DidFetchClassicScript(
+   // is set, and with the following callback steps given evaluationStatus:"
+   RunClassicScript(
+       classic_script_loader->ResponseURL(), response_referrer_policy,
++      classic_script_loader->ResponseAddressSpace(),
+       classic_script_loader->GetContentSecurityPolicy()
+           ? mojo::Clone(classic_script_loader->GetContentSecurityPolicy()
+                             ->GetParsedPolicies())
+@@ -656,6 +657,7 @@ void WorkerGlobalScope::DidFetchClassicScript(
+ void WorkerGlobalScope::RunClassicScript(
+     const KURL& response_url,
+     network::mojom::ReferrerPolicy response_referrer_policy,
++    network::mojom::IPAddressSpace response_address_space,
+     Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+     DocumentPolicy::DocumentPolicyBundle response_document_policy,
+     const Vector<String>* response_origin_trial_tokens,
+@@ -668,7 +670,8 @@ void WorkerGlobalScope::RunClassicScript(
+   // [ServiceWorker] Step 8.1: "Set workerGlobalScope to be the result of
+   // running the Setup ServiceWorkerGlobalScope algorithm with serviceWorker."
+   // [spec text]
+-  Initialize(response_url, response_referrer_policy, std::move(response_csp),
++  Initialize(response_url, response_referrer_policy, response_address_space,
++             std::move(response_csp),
+              std::move(response_document_policy), response_origin_trial_tokens);
+ 
+   // [Worker] Step 12, onComplete, Step 10. "run the classic script script."
+diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.h b/third_party/blink/renderer/core/workers/worker_global_scope.h
+--- a/third_party/blink/renderer/core/workers/worker_global_scope.h
++++ b/third_party/blink/renderer/core/workers/worker_global_scope.h
+@@ -33,6 +33,7 @@
+ #include "base/task/single_thread_task_runner.h"
+ #include "base/time/time.h"
+ #include "services/network/public/mojom/fetch_api.mojom-blink-forward.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink-forward.h"
+ #include "third_party/blink/public/common/permissions_policy/document_policy.h"
+ #include "third_party/blink/public/common/tokens/tokens.h"
+ #include "third_party/blink/public/mojom/loader/code_cache.mojom-blink-forward.h"
+@@ -182,6 +183,7 @@ class CORE_EXPORT WorkerGlobalScope
+   virtual void Initialize(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens) = 0;
+@@ -321,6 +323,7 @@ class CORE_EXPORT WorkerGlobalScope
+   void RunClassicScript(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens,
+diff --git a/third_party/blink/renderer/core/workers/worker_thread_test.cc b/third_party/blink/renderer/core/workers/worker_thread_test.cc
+--- a/third_party/blink/renderer/core/workers/worker_thread_test.cc
++++ b/third_party/blink/renderer/core/workers/worker_thread_test.cc
+@@ -10,6 +10,7 @@
+ #include "base/run_loop.h"
+ #include "base/synchronization/lock.h"
+ #include "base/synchronization/waitable_event.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gmock/include/gmock/gmock.h"
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/blink/public/mojom/v8_cache_options.mojom-blink.h"
+diff --git a/third_party/blink/renderer/core/workers/worker_thread_test_helper.h b/third_party/blink/renderer/core/workers/worker_thread_test_helper.h
+--- a/third_party/blink/renderer/core/workers/worker_thread_test_helper.h
++++ b/third_party/blink/renderer/core/workers/worker_thread_test_helper.h
+@@ -9,6 +9,7 @@
+ 
+ #include "base/synchronization/waitable_event.h"
+ #include "services/metrics/public/cpp/ukm_source_id.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gmock/include/gmock/gmock.h"
+ #include "third_party/blink/public/common/loader/javascript_framework_detection.h"
+ #include "third_party/blink/public/common/loader/worker_main_script_load_parameters.h"
+@@ -77,12 +78,16 @@ class FakeWorkerGlobalScope : public WorkerGlobalScope {
+   void Initialize(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens) override {
+     InitializeURL(response_url);
+     SetReferrerPolicy(response_referrer_policy);
++    SetAddressSpace(response_address_space);
+ 
++    // These should be called after SetAddressSpace() to correctly override the
++    // address space by the "treat-as-public-address" CSP directive.
+     InitContentSecurityPolicyFromVector(std::move(response_csp));
+     BindContentSecurityPolicyToExecutionContext();
+ 
+diff --git a/third_party/blink/renderer/core/workers/worklet_module_responses_map_test.cc b/third_party/blink/renderer/core/workers/worklet_module_responses_map_test.cc
+--- a/third_party/blink/renderer/core/workers/worklet_module_responses_map_test.cc
++++ b/third_party/blink/renderer/core/workers/worklet_module_responses_map_test.cc
+@@ -62,6 +62,7 @@ class WorkletModuleResponsesMapTest : public PageTestBase {
+         network::mojom::ReferrerPolicy::kDefault, security_origin_.get(),
+         true /* is_secure_context */, HttpsState::kModern,
+         nullptr /* worker_clients */, nullptr /* content_settings_client */,
++        network::mojom::IPAddressSpace::kLocal,
+         nullptr /* inherited_trial_features */,
+         base::UnguessableToken::Create(), nullptr /* worker_settings */,
+         mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/modules/csspaint/paint_worklet_global_scope_proxy.cc b/third_party/blink/renderer/modules/csspaint/paint_worklet_global_scope_proxy.cc
+--- a/third_party/blink/renderer/modules/csspaint/paint_worklet_global_scope_proxy.cc
++++ b/third_party/blink/renderer/modules/csspaint/paint_worklet_global_scope_proxy.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/task/single_thread_task_runner.h"
+ #include "mojo/public/cpp/bindings/pending_remote.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "third_party/blink/public/mojom/script/script_type.mojom-blink.h"
+ #include "third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+@@ -46,7 +47,7 @@ PaintWorkletGlobalScopeProxy::PaintWorkletGlobalScopeProxy(
+       window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+       window->IsSecureContext(), window->GetHttpsState(),
+       nullptr /* worker_clients */,
+-      frame_client->CreateWorkerContentSettingsClient(),
++      frame_client->CreateWorkerContentSettingsClient(), window->AddressSpace(),
+       OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+       base::UnguessableToken::Create(), nullptr /* worker_settings */,
+       mojom::blink::V8CacheOptions::kDefault, module_responses_map,
+diff --git a/third_party/blink/renderer/modules/exported/web_embedded_worker_impl.cc b/third_party/blink/renderer/modules/exported/web_embedded_worker_impl.cc
+--- a/third_party/blink/renderer/modules/exported/web_embedded_worker_impl.cc
++++ b/third_party/blink/renderer/modules/exported/web_embedded_worker_impl.cc
+@@ -221,6 +221,7 @@ void WebEmbeddedWorkerImpl::StartWorkerThread(
+       network::mojom::ReferrerPolicy::kDefault, starter_origin.get(),
+       starter_secure_context, starter_https_state,
+       /*worker_clients=*/nullptr, std::move(content_settings_proxy),
++      std::nullopt /* response_address_space */,
+       /*inherited_trial_features=*/nullptr,
+       worker_start_data->devtools_worker_token, std::move(worker_settings),
+   /*v8_cache_options=*/
+diff --git a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.cc b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.cc
+--- a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.cc
++++ b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.cc
+@@ -408,6 +408,7 @@ ServiceWorkerGlobalScope::GetAssociatedInterfaceRegistry() {
+ void ServiceWorkerGlobalScope::Initialize(
+     const KURL& response_url,
+     network::mojom::ReferrerPolicy response_referrer_policy,
++    network::mojom::IPAddressSpace response_address_space,
+     Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+     DocumentPolicy::DocumentPolicyBundle response_document_policy,
+     const Vector<String>* response_origin_trial_tokens) {
+@@ -422,6 +423,9 @@ void ServiceWorkerGlobalScope::Initialize(
+   // script resource's referrer policy."
+   SetReferrerPolicy(response_referrer_policy);
+ 
++  // https://wicg.github.io/cors-rfc1918/#integration-html
++  SetAddressSpace(response_address_space);
++
+   // This is quoted from the "Content Security Policy" algorithm in the service
+   // workers spec:
+   // "Whenever a user agent invokes Run Service Worker algorithm with a service
+@@ -432,6 +436,9 @@ void ServiceWorkerGlobalScope::Initialize(
+   // - If serviceWorker's script resource was delivered with a
+   //   Content-Security-Policy-Report-Only HTTP header containing the value
+   //   policy, the user agent must monitor policy for serviceWorker."
++  //
++  // These should be called after SetAddressSpace() to correctly override the
++  // address space by the "treat-as-public-address" CSP directive.
+   InitContentSecurityPolicyFromVector(std::move(response_csp));
+   BindContentSecurityPolicyToExecutionContext();
+ 
+@@ -477,7 +484,7 @@ void ServiceWorkerGlobalScope::LoadAndRunInstalledClassicScript(
+   }
+ 
+   RunClassicScript(
+-      script_url, referrer_policy,
++      script_url, referrer_policy, script_data->GetResponseAddressSpace(),
+       ParseContentSecurityPolicyHeaders(
+           script_data->GetContentSecurityPolicyResponseHeaders()),
+       // TODO(crbug.com/488089240): Plumb Document Policy in Service Workers.
+diff --git a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
+--- a/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
++++ b/third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h
+@@ -162,6 +162,7 @@ class MODULES_EXPORT ServiceWorkerGlobalScope final
+   void Initialize(
+       const KURL& response_url,
+       network::mojom::ReferrerPolicy response_referrer_policy,
++      network::mojom::IPAddressSpace response_address_space,
+       Vector<network::mojom::blink::ContentSecurityPolicyPtr> response_csp,
+       DocumentPolicy::DocumentPolicyBundle response_document_policy,
+       const Vector<String>* response_origin_trial_tokens) override;
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc b/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
+--- a/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
++++ b/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
+@@ -13,6 +13,7 @@
+ #include "base/synchronization/waitable_event.h"
+ #include "base/types/expected.h"
+ #include "media/base/audio_bus.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/blink/public/mojom/v8_cache_options.mojom-blink.h"
+ #include "third_party/blink/public/platform/task_type.h"
+@@ -121,6 +122,7 @@ class AudioWorkletGlobalScopeTest : public PageTestBase, public ModuleTestBase {
+             window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+             window->IsSecureContext(), window->GetHttpsState(),
+             nullptr /* worker_clients */, nullptr /* content_settings_client */,
++            window->AddressSpace(),
+             OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+             base::UnguessableToken::Create(), nullptr /* worker_settings */,
+             mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc b/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc
+--- a/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc
++++ b/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc
+@@ -10,6 +10,7 @@
+ #include "base/synchronization/waitable_event.h"
+ #include "base/test/scoped_feature_list.h"
+ #include "build/build_config.h"
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/blink/public/common/features.h"
+ #include "third_party/blink/public/mojom/v8_cache_options.mojom-blink.h"
+@@ -106,6 +107,7 @@ class AudioWorkletThreadTest : public PageTestBase, public ModuleTestBase {
+             window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+             window->IsSecureContext(), window->GetHttpsState(),
+             nullptr /* worker_clients */, nullptr /* content_settings_client */,
++            window->AddressSpace(),
+             OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+             base::UnguessableToken::Create(), nullptr /* worker_settings */,
+             mojom::blink::V8CacheOptions::kDefault,
+diff --git a/third_party/blink/renderer/modules/worklet/worklet_thread_test_common.cc b/third_party/blink/renderer/modules/worklet/worklet_thread_test_common.cc
+--- a/third_party/blink/renderer/modules/worklet/worklet_thread_test_common.cc
++++ b/third_party/blink/renderer/modules/worklet/worklet_thread_test_common.cc
+@@ -6,6 +6,7 @@
+ 
+ #include <utility>
+ 
++#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
+ #include "third_party/blink/public/mojom/script/script_type.mojom-blink.h"
+ #include "third_party/blink/renderer/core/dom/document.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+@@ -37,7 +38,7 @@ CreateAnimationAndPaintWorkletThread(
+           Vector<network::mojom::blink::ContentSecurityPolicyPtr>(),
+           window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+           window->IsSecureContext(), window->GetHttpsState(), clients,
+-          nullptr /* content_settings_client */,
++          nullptr /* content_settings_client */, window->AddressSpace(),
+           OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+           base::UnguessableToken::Create(), nullptr /* worker_settings */,
+           mojom::blink::V8CacheOptions::kDefault,

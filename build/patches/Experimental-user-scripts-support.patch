@@ -27,334 +27,96 @@ Requires patch: Adds-support-for-writing-URIs.patch
 Original License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/android/BUILD.gn                       |   8 +-
- .../android/java/res/xml/main_preferences.xml |   5 +
- .../browser/download/DownloadUtils.java       |   7 +
- .../init/ProcessInitializationHandler.java    |   4 +
- chrome/android/java_sources.gni               |   3 +
- chrome/browser/BUILD.gn                       |   5 +
- chrome/browser/about_flags.cc                 |   1 +
- chrome/browser/prefs/browser_prefs.cc         |   4 +
- chrome/browser/profiles/BUILD.gn              |   3 +
- ...hrome_browser_main_extra_parts_profiles.cc |   9 +
- chrome/browser/profiles/profile_manager.cc    |  11 +
- chrome/browser/profiles/renderer_updater.cc   |  19 +-
- chrome/browser/profiles/renderer_updater.h    |   3 +
- .../browser/ui/webui/chrome_web_ui_configs.cc |   8 +-
- chrome/chrome_paks.gni                        |   2 +
- chrome/common/renderer_configuration.mojom    |   1 +
- chrome/renderer/BUILD.gn                      |   6 +
- .../chrome_content_renderer_client.cc         |  55 ++
- .../renderer/chrome_render_thread_observer.cc |   7 +
- components/components_strings.grd             |   1 +
- components/user_scripts/README.md             | 150 ++++
- components/user_scripts/android/BUILD.gn      | 103 +++
- .../java/res/layout/accept_script_item.xml    | 160 ++++
- .../java/res/layout/accept_script_list.xml    |  10 +
- .../java/res/layout/scripts_preference.xml    |  40 +
- .../android/java/res/values/dimens.xml        |  11 +
- .../java/res/xml/userscripts_preferences.xml  |  34 +
- .../user_scripts/UserScriptsUtils.java        |  88 ++
- .../user_scripts/FragmentWindowAndroid.java   |  96 ++
- .../user_scripts/IUserScriptsUtils.java       |  22 +
- .../components/user_scripts/ScriptInfo.java   |  37 +
- .../user_scripts/ScriptListBaseAdapter.java   | 162 ++++
- .../user_scripts/ScriptListPreference.java    | 171 ++++
- .../user_scripts/UserScriptsBridge.java       | 212 +++++
- .../user_scripts/UserScriptsPreferences.java  | 122 +++
- .../user_scripts/android/java_sources.gni     |  18 +
- .../android/user_scripts_bridge.cc            | 174 ++++
- .../android/user_scripts_bridge.h             |  31 +
- ...Allow-playing-videos-in-background.user.js |  25 +
- .../assets/Dont-track-me-Google.user.js       | 826 ++++++++++++++++++
- .../user_scripts/assets/disable-amp.user.js   | 127 +++
- components/user_scripts/browser/BUILD.gn      |  79 ++
- .../user_scripts/browser/file_task_runner.cc  |  40 +
- .../user_scripts/browser/file_task_runner.h   |  34 +
- .../browser/renderer_startup_helper.cc        | 102 +++
- .../browser/renderer_startup_helper.h         | 105 +++
- .../browser/resources/browser_resources.grd   |  14 +
- .../browser/resources/user-script-ui/BUILD.gn |   8 +
- .../user-script-ui/user-scripts-ui.html       |  14 +
- .../user-script-ui/user-scripts-ui.js         |   9 +
- .../browser/ui/user_scripts_ui.cc             | 146 ++++
- .../user_scripts/browser/ui/user_scripts_ui.h |  46 +
- .../browser/user_script_loader.cc             | 727 +++++++++++++++
- .../user_scripts/browser/user_script_loader.h | 168 ++++
- .../browser/user_script_pref_info.cc          |  34 +
- .../browser/user_script_pref_info.h           |  72 ++
- .../user_scripts/browser/user_script_prefs.cc | 277 ++++++
- .../user_scripts/browser/user_script_prefs.h  |  62 ++
- .../browser/userscripts_browser_client.cc     |  78 ++
- .../browser/userscripts_browser_client.h      |  62 ++
- components/user_scripts/common/BUILD.gn       |  58 ++
- components/user_scripts/common/constants.h    |  15 +
- components/user_scripts/common/error_utils.cc |  54 ++
- components/user_scripts/common/error_utils.h  |  22 +
- components/user_scripts/common/host_id.cc     |  31 +
- components/user_scripts/common/host_id.h      |  35 +
- .../user_scripts/common/mojom/renderer.mojom  |  12 +
- .../user_scripts/common/script_constants.h    |  33 +
- components/user_scripts/common/url_pattern.cc | 813 +++++++++++++++++
- components/user_scripts/common/url_pattern.h  | 306 +++++++
- .../user_scripts/common/url_pattern_set.cc    | 229 +++++
- .../user_scripts/common/url_pattern_set.h     | 103 +++
- components/user_scripts/common/user_script.cc | 330 +++++++
- components/user_scripts/common/user_script.h  | 402 +++++++++
- .../common/user_scripts_features.cc           |  32 +
- .../common/user_scripts_features.h            |  36 +
- components/user_scripts/common/view_type.cc   |  37 +
- components/user_scripts/common/view_type.h    |  48 +
- components/user_scripts/renderer/BUILD.gn     |  65 ++
- .../renderer/extension_frame_helper.cc        |  95 ++
- .../renderer/extension_frame_helper.h         |  90 ++
- .../user_scripts/renderer/injection_host.cc   |  16 +
- .../user_scripts/renderer/injection_host.h    |  41 +
- .../renderer/resources/greasemonkey_api.js    |  82 ++
- .../user_scripts_renderer_resources.grd       |  14 +
- .../user_scripts/renderer/script_context.cc   | 190 ++++
- .../user_scripts/renderer/script_context.h    |  67 ++
- .../user_scripts/renderer/script_injection.cc | 296 +++++++
- .../user_scripts/renderer/script_injection.h  | 155 ++++
- .../renderer/script_injection_manager.cc      | 413 +++++++++
- .../renderer/script_injection_manager.h       | 100 +++
- .../user_scripts/renderer/script_injector.h   | 100 +++
- .../user_scripts/renderer/scripts_run_info.cc |  31 +
- .../user_scripts/renderer/scripts_run_info.h  |  70 ++
- .../renderer/user_script_injector.cc          | 227 +++++
- .../renderer/user_script_injector.h           |  86 ++
- .../user_scripts/renderer/user_script_set.cc  | 260 ++++++
- .../user_scripts/renderer/user_script_set.h   | 101 +++
- .../renderer/user_script_set_manager.cc       |  65 ++
- .../renderer/user_script_set_manager.h        |  56 ++
- .../renderer/user_scripts_dispatcher.cc       |  64 ++
- .../renderer/user_scripts_dispatcher.h        |  67 ++
- .../renderer/user_scripts_renderer_client.cc  | 108 +++
- .../renderer/user_scripts_renderer_client.h   |  38 +
- .../renderer/web_ui_injection_host.cc         |  40 +
- .../renderer/web_ui_injection_host.h          |  31 +
- .../strings/userscripts_strings.grdp          |  54 ++
- .../Experimental-user-scripts-support.inc     |  13 +
- tools/gritsettings/resource_ids.spec          |   6 +
- 109 files changed, 10492 insertions(+), 3 deletions(-)
- create mode 100644 components/user_scripts/README.md
- create mode 100755 components/user_scripts/android/BUILD.gn
- create mode 100644 components/user_scripts/android/java/res/layout/accept_script_item.xml
- create mode 100644 components/user_scripts/android/java/res/layout/accept_script_list.xml
- create mode 100644 components/user_scripts/android/java/res/layout/scripts_preference.xml
- create mode 100755 components/user_scripts/android/java/res/values/dimens.xml
- create mode 100644 components/user_scripts/android/java/res/xml/userscripts_preferences.xml
- create mode 100755 components/user_scripts/android/java/src/org/chromium/chrome/browser/user_scripts/UserScriptsUtils.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/FragmentWindowAndroid.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/IUserScriptsUtils.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptInfo.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListBaseAdapter.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListPreference.java
- create mode 100644 components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsBridge.java
- create mode 100755 components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsPreferences.java
- create mode 100644 components/user_scripts/android/java_sources.gni
- create mode 100644 components/user_scripts/android/user_scripts_bridge.cc
- create mode 100644 components/user_scripts/android/user_scripts_bridge.h
- create mode 100644 components/user_scripts/assets/Allow-playing-videos-in-background.user.js
- create mode 100644 components/user_scripts/assets/Dont-track-me-Google.user.js
- create mode 100644 components/user_scripts/assets/disable-amp.user.js
- create mode 100755 components/user_scripts/browser/BUILD.gn
- create mode 100755 components/user_scripts/browser/file_task_runner.cc
- create mode 100755 components/user_scripts/browser/file_task_runner.h
- create mode 100644 components/user_scripts/browser/renderer_startup_helper.cc
- create mode 100644 components/user_scripts/browser/renderer_startup_helper.h
- create mode 100644 components/user_scripts/browser/resources/browser_resources.grd
- create mode 100644 components/user_scripts/browser/resources/user-script-ui/BUILD.gn
- create mode 100644 components/user_scripts/browser/resources/user-script-ui/user-scripts-ui.html
- create mode 100644 components/user_scripts/browser/resources/user-script-ui/user-scripts-ui.js
- create mode 100644 components/user_scripts/browser/ui/user_scripts_ui.cc
- create mode 100644 components/user_scripts/browser/ui/user_scripts_ui.h
- create mode 100755 components/user_scripts/browser/user_script_loader.cc
- create mode 100755 components/user_scripts/browser/user_script_loader.h
- create mode 100644 components/user_scripts/browser/user_script_pref_info.cc
- create mode 100644 components/user_scripts/browser/user_script_pref_info.h
- create mode 100644 components/user_scripts/browser/user_script_prefs.cc
- create mode 100644 components/user_scripts/browser/user_script_prefs.h
- create mode 100755 components/user_scripts/browser/userscripts_browser_client.cc
- create mode 100755 components/user_scripts/browser/userscripts_browser_client.h
- create mode 100755 components/user_scripts/common/BUILD.gn
- create mode 100755 components/user_scripts/common/constants.h
- create mode 100755 components/user_scripts/common/error_utils.cc
- create mode 100755 components/user_scripts/common/error_utils.h
- create mode 100755 components/user_scripts/common/host_id.cc
- create mode 100755 components/user_scripts/common/host_id.h
- create mode 100644 components/user_scripts/common/mojom/renderer.mojom
- create mode 100755 components/user_scripts/common/script_constants.h
- create mode 100755 components/user_scripts/common/url_pattern.cc
- create mode 100755 components/user_scripts/common/url_pattern.h
- create mode 100755 components/user_scripts/common/url_pattern_set.cc
- create mode 100755 components/user_scripts/common/url_pattern_set.h
- create mode 100755 components/user_scripts/common/user_script.cc
- create mode 100755 components/user_scripts/common/user_script.h
- create mode 100644 components/user_scripts/common/user_scripts_features.cc
- create mode 100644 components/user_scripts/common/user_scripts_features.h
- create mode 100755 components/user_scripts/common/view_type.cc
- create mode 100755 components/user_scripts/common/view_type.h
- create mode 100755 components/user_scripts/renderer/BUILD.gn
- create mode 100755 components/user_scripts/renderer/extension_frame_helper.cc
- create mode 100755 components/user_scripts/renderer/extension_frame_helper.h
- create mode 100755 components/user_scripts/renderer/injection_host.cc
- create mode 100755 components/user_scripts/renderer/injection_host.h
- create mode 100755 components/user_scripts/renderer/resources/greasemonkey_api.js
- create mode 100755 components/user_scripts/renderer/resources/user_scripts_renderer_resources.grd
- create mode 100755 components/user_scripts/renderer/script_context.cc
- create mode 100755 components/user_scripts/renderer/script_context.h
- create mode 100755 components/user_scripts/renderer/script_injection.cc
- create mode 100755 components/user_scripts/renderer/script_injection.h
- create mode 100755 components/user_scripts/renderer/script_injection_manager.cc
- create mode 100755 components/user_scripts/renderer/script_injection_manager.h
- create mode 100755 components/user_scripts/renderer/script_injector.h
- create mode 100755 components/user_scripts/renderer/scripts_run_info.cc
- create mode 100755 components/user_scripts/renderer/scripts_run_info.h
- create mode 100755 components/user_scripts/renderer/user_script_injector.cc
- create mode 100755 components/user_scripts/renderer/user_script_injector.h
- create mode 100755 components/user_scripts/renderer/user_script_set.cc
- create mode 100755 components/user_scripts/renderer/user_script_set.h
- create mode 100755 components/user_scripts/renderer/user_script_set_manager.cc
- create mode 100755 components/user_scripts/renderer/user_script_set_manager.h
- create mode 100755 components/user_scripts/renderer/user_scripts_dispatcher.cc
- create mode 100755 components/user_scripts/renderer/user_scripts_dispatcher.h
- create mode 100755 components/user_scripts/renderer/user_scripts_renderer_client.cc
- create mode 100755 components/user_scripts/renderer/user_scripts_renderer_client.h
- create mode 100755 components/user_scripts/renderer/web_ui_injection_host.cc
- create mode 100755 components/user_scripts/renderer/web_ui_injection_host.h
- create mode 100755 components/user_scripts/strings/userscripts_strings.grdp
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Experimental-user-scripts-support.inc
+ chrome/browser/about_flags.cc                      |   1 +
+ chrome/browser/prefs/browser_prefs.cc              |   4 +
+ .../chrome_browser_main_extra_parts_profiles.cc    |   9 +
+ chrome/browser/profiles/renderer_updater.cc        |  13 +-
+ chrome/browser/profiles/renderer_updater.h         |   3 +
+ chrome/chrome_paks.gni                             |   2 +
+ chrome/common/renderer_configuration.mojom         |   1 +
+ chrome/renderer/BUILD.gn                           |   6 +
+ chrome/renderer/chrome_content_renderer_client.cc  |  55 ++
+ chrome/renderer/chrome_render_thread_observer.cc   |   7 +
+ components/components_strings.grd                  |   1 +
+ components/user_scripts/README.md                  | 150 ++++
+ .../Allow-playing-videos-in-background.user.js     |  25 +
+ .../assets/Dont-track-me-Google.user.js            | 826 +++++++++++++++++++++
+ components/user_scripts/assets/disable-amp.user.js | 127 ++++
+ components/user_scripts/browser/BUILD.gn           |  79 ++
+ .../user_scripts/browser/file_task_runner.cc       |  40 +
+ components/user_scripts/browser/file_task_runner.h |  34 +
+ .../browser/renderer_startup_helper.cc             | 102 +++
+ .../user_scripts/browser/renderer_startup_helper.h | 105 +++
+ .../browser/resources/browser_resources.grd        |  14 +
+ .../browser/resources/user-script-ui/BUILD.gn      |   8 +
+ .../resources/user-script-ui/user-scripts-ui.html  |  14 +
+ .../resources/user-script-ui/user-scripts-ui.js    |   9 +
+ .../user_scripts/browser/ui/user_scripts_ui.cc     | 146 ++++
+ .../user_scripts/browser/ui/user_scripts_ui.h      |  46 ++
+ .../user_scripts/browser/user_script_loader.cc     | 727 ++++++++++++++++++
+ .../user_scripts/browser/user_script_loader.h      | 168 +++++
+ .../user_scripts/browser/user_script_pref_info.cc  |  34 +
+ .../user_scripts/browser/user_script_pref_info.h   |  72 ++
+ .../user_scripts/browser/user_script_prefs.cc      | 277 +++++++
+ .../user_scripts/browser/user_script_prefs.h       |  62 ++
+ .../browser/userscripts_browser_client.cc          |  78 ++
+ .../browser/userscripts_browser_client.h           |  62 ++
+ components/user_scripts/common/BUILD.gn            |  56 ++
+ components/user_scripts/common/constants.h         |  15 +
+ components/user_scripts/common/error_utils.cc      |  54 ++
+ components/user_scripts/common/error_utils.h       |  22 +
+ components/user_scripts/common/host_id.cc          |  31 +
+ components/user_scripts/common/host_id.h           |  35 +
+ .../user_scripts/common/mojom/renderer.mojom       |  12 +
+ components/user_scripts/common/script_constants.h  |  33 +
+ components/user_scripts/common/url_pattern.cc      | 813 ++++++++++++++++++++
+ components/user_scripts/common/url_pattern.h       | 306 ++++++++
+ components/user_scripts/common/url_pattern_set.cc  | 229 ++++++
+ components/user_scripts/common/url_pattern_set.h   | 103 +++
+ components/user_scripts/common/user_script.cc      | 330 ++++++++
+ components/user_scripts/common/user_script.h       | 402 ++++++++++
+ .../user_scripts/common/user_scripts_features.cc   |  32 +
+ .../user_scripts/common/user_scripts_features.h    |  36 +
+ components/user_scripts/common/view_type.cc        |  37 +
+ components/user_scripts/common/view_type.h         |  48 ++
+ components/user_scripts/renderer/BUILD.gn          |  65 ++
+ .../renderer/extension_frame_helper.cc             |  95 +++
+ .../user_scripts/renderer/extension_frame_helper.h |  90 +++
+ components/user_scripts/renderer/injection_host.cc |  16 +
+ components/user_scripts/renderer/injection_host.h  |  41 +
+ .../renderer/resources/greasemonkey_api.js         |  82 ++
+ .../resources/user_scripts_renderer_resources.grd  |  14 +
+ components/user_scripts/renderer/script_context.cc | 190 +++++
+ components/user_scripts/renderer/script_context.h  |  67 ++
+ .../user_scripts/renderer/script_injection.cc      | 296 ++++++++
+ .../user_scripts/renderer/script_injection.h       | 155 ++++
+ .../renderer/script_injection_manager.cc           | 413 +++++++++++
+ .../renderer/script_injection_manager.h            | 100 +++
+ components/user_scripts/renderer/script_injector.h | 100 +++
+ .../user_scripts/renderer/scripts_run_info.cc      |  31 +
+ .../user_scripts/renderer/scripts_run_info.h       |  70 ++
+ .../user_scripts/renderer/user_script_injector.cc  | 227 ++++++
+ .../user_scripts/renderer/user_script_injector.h   |  86 +++
+ .../user_scripts/renderer/user_script_set.cc       | 260 +++++++
+ components/user_scripts/renderer/user_script_set.h | 101 +++
+ .../renderer/user_script_set_manager.cc            |  65 ++
+ .../renderer/user_script_set_manager.h             |  56 ++
+ .../renderer/user_scripts_dispatcher.cc            |  64 ++
+ .../renderer/user_scripts_dispatcher.h             |  67 ++
+ .../renderer/user_scripts_renderer_client.cc       | 108 +++
+ .../renderer/user_scripts_renderer_client.h        |  38 +
+ .../user_scripts/renderer/web_ui_injection_host.cc |  40 +
+ .../user_scripts/renderer/web_ui_injection_host.h  |  31 +
+ .../user_scripts/strings/userscripts_strings.grdp  |  54 ++
+ .../Experimental-user-scripts-support.inc          |  13 +
+ tools/gritsettings/resource_ids.spec               |   6 +
+ 83 files changed, 8941 insertions(+), 1 deletion(-)
 
-diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
---- a/chrome/android/BUILD.gn
-+++ b/chrome/android/BUILD.gn
-@@ -172,7 +172,11 @@ if (_is_default_toolchain) {
-       "//chrome/android/java/res_app/layout/main_forked_with_secondary_ui_container.xml",
-     ]
- 
--    deps = [
-+    # this need to be into android_resources("chrome_app_java_resources") section because
-+    # android:java_resources are packed *_percent.pak and placed in the executable folder
-+    deps = [ "//components/user_scripts/android:java_resources" ]
-+
-+    deps += [
-       ":chrome_base_module_resources",
-       ":ui_locale_string_resources",
-       "//chrome/android/webapk/libs/common:splash_resources",
-@@ -768,6 +772,7 @@ if (_is_default_toolchain) {
-       "//components/ukm/android:java",
-       "//components/url_formatter/android:url_formatter_java",
-       "//components/user_prefs/android:java",
-+      "//components/user_scripts/android:java",
-       "//components/variations:variations_java",
-       "//components/variations/android:variations_java",
-       "//components/viz/service:service_java",
-@@ -1833,6 +1838,7 @@ if (_is_default_toolchain) {
-   java_group("chrome_public_non_pak_assets") {
-     deps = [
-       "//chrome/android/webapk/libs/runtime_library:runtime_library_assets",
-+      "//components/user_scripts/android:user_scripts_assets",
-     ]
-   }
- 
-diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/java/res/xml/main_preferences.xml
---- a/chrome/android/java/res/xml/main_preferences.xml
-+++ b/chrome/android/java/res/xml/main_preferences.xml
-@@ -133,6 +133,11 @@ found in the LICENSE file.
-         android:key="useragent_settings"
-         android:order="20"
-         android:title="@string/prefs_useragent_settings"/>
-+    <Preference
-+        android:fragment="org.chromium.components.user_scripts.UserScriptsPreferences"
-+        android:key="userscripts_settings"
-+        android:order="20"
-+        android:title="@string/prefs_userscripts_settings"/>
-     <Preference
-         android:fragment="org.chromium.chrome.browser.language.settings.LanguageSettings"
-         android:key="languages"
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
-@@ -89,6 +89,7 @@ import org.chromium.ui.base.DeviceFormFactor;
- import org.chromium.ui.base.MimeTypeUtils;
- import org.chromium.ui.widget.Toast;
- import org.chromium.url.GURL;
-+import org.chromium.chrome.browser.user_scripts.UserScriptsUtils;
- 
- import java.io.File;
- import java.util.Locale;
-@@ -484,6 +485,12 @@ public class DownloadUtils {
-      * @param req The {@link DownloadOpenRequest} with all open-file parameters.
-      */
-     private static boolean doOpenFile(DownloadOpenRequest req) {
-+        if (UserScriptsUtils.getInstance().openFile(
-+                req.mFilePath, req.mMimeType, req.mDownloadGuid,
-+                req.mOriginalUrl, req.mReferrer,
-+                getUriForItem(req.mFilePath))) {
-+            return true;
-+        }
-         DownloadManagerService service = DownloadManagerService.getDownloadManagerService();
-         boolean isIncognito = OtrProfileId.isOffTheRecord(req.mOtrProfileId);
- 
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
-@@ -152,6 +152,8 @@ import java.util.Date;
- import java.util.List;
- import java.util.Locale;
- 
-+import org.chromium.chrome.browser.user_scripts.UserScriptsUtils;
-+
- /**
-  * Handles the initialization dependencies of the browser process. This is meant to handle the
-  * initialization that is not tied to any particular Activity, and the logic that should only be
-@@ -635,6 +637,8 @@ public class ProcessInitializationHandler {
- 
-                     initAsyncDiskTask();
- 
-+                    UserScriptsUtils.Initialize();
-+
-                     AfterStartupTaskUtils.setStartupComplete();
- 
-                     PartnerBrowserCustomizations.getInstance()
-diff --git a/chrome/android/java_sources.gni b/chrome/android/java_sources.gni
---- a/chrome/android/java_sources.gni
-+++ b/chrome/android/java_sources.gni
-@@ -7,6 +7,7 @@ import("//chrome/android/chrome_java_sources.gni")
- import("//chrome/common/features.gni")
- import("//components/offline_pages/buildflags/features.gni")
- import("//device/vr/buildflags/buildflags.gni")
-+import("//components/user_scripts/android/java_sources.gni")
- 
- # Only used for testing, should not be shipped to end users.
- if (enable_offline_pages_harness) {
-@@ -26,3 +27,5 @@ if (enable_cardboard) {
-     "java/src/org/chromium/chrome/browser/vr/VrCompositorDelegateProviderImpl.java",
-   ]
- }
-+
-+chrome_java_sources += userscripts_java_sources
-diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
---- a/chrome/browser/BUILD.gn
-+++ b/chrome/browser/BUILD.gn
-@@ -2755,6 +2755,11 @@ source_set("browser") {
-     ]
- 
-     deps -= [ "//components/storage_monitor" ]
-+    deps += [
-+      "//components/user_scripts/common",
-+      "//components/user_scripts/browser",
-+      "//components/user_scripts/android",
-+    ]
-   } else {
-     #!is_android
-     deps += [
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -213,6 +213,7 @@
- #include "components/ui_devtools/switches.h"
+@@ -209,6 +209,7 @@
+ #include "components/universal_optout/features.h"
  #include "components/variations/variations_switches.h"
  #include "components/version_info/channel.h"
 +#include "components/user_scripts/common/user_scripts_features.h"
@@ -364,7 +126,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -296,6 +296,7 @@
+@@ -306,6 +306,7 @@
  #include "components/feed/core/v2/ios_shared_prefs.h"      // nogncheck
  #include "components/ntp_tiles/popular_sites_impl.h"
  #include "components/permissions/contexts/geolocation_permission_context_android.h"
@@ -372,8 +134,8 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #include "components/webapps/browser/android/install_prompt_prefs.h"
  #endif  // BUILDFLAG(IS_ANDROID)
  
-@@ -1906,6 +1907,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
-   omnibox::RegisterProfilePrefs(registry);
+@@ -2210,6 +2211,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+ #endif
    ZeroSuggestProvider::RegisterProfilePrefs(registry);
    NtpCustomBackgroundService::RegisterProfilePrefs(registry);
 +#if BUILDFLAG(IS_ANDROID)
@@ -382,23 +144,10 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  
  #if BUILDFLAG(ENABLE_SESSION_SERVICE)
    RegisterSessionServiceLogProfilePrefs(registry);
-diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
---- a/chrome/browser/profiles/BUILD.gn
-+++ b/chrome/browser/profiles/BUILD.gn
-@@ -418,6 +418,9 @@ source_set("profile") {
-     "//content/public/browser",
-     "//extensions/buildflags",
-   ]
-+  if (is_android) {
-+    deps += [ "//components/user_scripts/browser" ]
-+  }
-   if (enable_extensions) {
-     deps += [ "//extensions/browser" ]
-   }
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -668,6 +668,11 @@
+@@ -657,6 +657,11 @@
  #include "chrome/browser/net/nss_service_factory.h"
  #endif
  
@@ -410,7 +159,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
  void AddProfilesExtraParts(ChromeBrowserMainParts* main_parts) {
    main_parts->AddParts(std::make_unique<ChromeBrowserMainExtraPartsProfiles>());
  }
-@@ -1619,6 +1624,10 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1574,6 +1579,10 @@ void ChromeBrowserMainExtraPartsProfiles::
  
    WebDataServiceFactory::GetInstance();
    webrtc_event_logging::WebRtcEventLogManagerKeyedServiceFactory::GetInstance();
@@ -421,57 +170,10 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
  }
  
  void ChromeBrowserMainExtraPartsProfiles::PreProfileInit() {
-diff --git a/chrome/browser/profiles/profile_manager.cc b/chrome/browser/profiles/profile_manager.cc
---- a/chrome/browser/profiles/profile_manager.cc
-+++ b/chrome/browser/profiles/profile_manager.cc
-@@ -121,6 +121,10 @@
- #include "extensions/common/manifest.h"
- #endif
- 
-+#if BUILDFLAG(IS_ANDROID)
-+#include "components/user_scripts/browser/userscripts_browser_client.h"
-+#endif
-+
- #if BUILDFLAG(ENABLE_SESSION_SERVICE)
- #include "chrome/browser/sessions/app_session_service_factory.h"
- #include "chrome/browser/sessions/session_service_factory.h"
-@@ -1605,6 +1609,13 @@ void ProfileManager::DoFinalInitForServices(Profile* profile,
-   // extension::ManagementPolicy) and InitProfileUserPrefs (for setting the
-   // initializing the supervised flag if necessary).
-   ChildAccountServiceFactory::GetForProfile(profile)->Init();
-+#if BUILDFLAG(IS_ANDROID)
-+  user_scripts::UserScriptsBrowserClient* userscript_client =
-+      user_scripts::UserScriptsBrowserClient::GetInstance();
-+  if (userscript_client) {
-+    userscript_client->SetProfile(profile);
-+  }
-+#endif
- #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-   // After the ManagementPolicy has been set, update it for the Supervised User
-   // Extension Delegate, which has been created before the profile
 diff --git a/chrome/browser/profiles/renderer_updater.cc b/chrome/browser/profiles/renderer_updater.cc
 --- a/chrome/browser/profiles/renderer_updater.cc
 +++ b/chrome/browser/profiles/renderer_updater.cc
-@@ -39,6 +39,8 @@
- #include "chrome/browser/signin/bound_session_credentials/bound_session_cookie_refresh_service_factory.h"
- #endif  // BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
- 
-+#include "components/user_scripts/browser/user_script_prefs.h"
-+
- RendererUpdater::RendererUpdater(Profile* profile)
-     : profile_(profile),
-       is_off_the_record_(profile_->IsOffTheRecord()),
-@@ -74,6 +76,9 @@ RendererUpdater::RendererUpdater(Profile* profile)
-   force_youtube_restrict_.Init(policy::policy_prefs::kForceYouTubeRestrict,
-                                pref_service);
-   allowed_domains_for_apps_.Init(prefs::kAllowedDomainsForApps, pref_service);
-+#if BUILDFLAG(IS_ANDROID)
-+  activate_userscripts_.Init(user_scripts::prefs::kUserScriptsEnabled, pref_service);
-+#endif
- 
-   pref_change_registrar_.Init(pref_service);
-   pref_change_registrar_.Add(
-@@ -88,6 +93,12 @@ RendererUpdater::RendererUpdater(Profile* profile)
+@@ -96,6 +96,12 @@ RendererUpdater::RendererUpdater(Profile* profile)
        prefs::kAllowedDomainsForApps,
        base::BindRepeating(&RendererUpdater::UpdateAllRenderers,
                            base::Unretained(this)));
@@ -481,26 +183,27 @@ diff --git a/chrome/browser/profiles/renderer_updater.cc b/chrome/browser/profil
 +      base::BindRepeating(&RendererUpdater::UpdateAllRenderers,
 +                          base::Unretained(this)));
 +#endif
- }
  
- RendererUpdater::~RendererUpdater() {
-@@ -231,5 +242,11 @@ chrome::mojom::DynamicParamsPtr RendererUpdater::CreateRendererDynamicParams()
+ #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY) && !BUILDFLAG(IS_ANDROID)
+   if (auto* platform_runtime_host =
+@@ -251,7 +257,12 @@ chrome::mojom::DynamicParamsPtr RendererUpdater::CreateRendererDynamicParams()
        GetBoundSessionThrottlerParams(),
  #endif
        force_google_safesearch_.GetValue(), force_youtube_restrict_.GetValue(),
--      allowed_domains_for_apps_.GetValue());
+-      allowed_domains_for_apps_.GetValue()
 +      allowed_domains_for_apps_.GetValue(),
 +#if BUILDFLAG(IS_ANDROID)
 +      activate_userscripts_.GetValue()
 +#else
 +      false
 +#endif
-+  );
- }
+ #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY) && !BUILDFLAG(IS_ANDROID)
+           ,
+       GetPlatformRuntimeHeaders()
 diff --git a/chrome/browser/profiles/renderer_updater.h b/chrome/browser/profiles/renderer_updater.h
 --- a/chrome/browser/profiles/renderer_updater.h
 +++ b/chrome/browser/profiles/renderer_updater.h
-@@ -102,6 +102,9 @@ class RendererUpdater : public KeyedService
+@@ -116,6 +116,9 @@ class RendererUpdater : public KeyedService
  
    // Prefs that we sync to the renderers.
    BooleanPrefMember force_google_safesearch_;
@@ -509,36 +212,11 @@ diff --git a/chrome/browser/profiles/renderer_updater.h b/chrome/browser/profile
 +#endif
    IntegerPrefMember force_youtube_restrict_;
    StringPrefMember allowed_domains_for_apps_;
- };
-diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
---- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-+++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -51,6 +51,10 @@
- #include "chrome/browser/ui/webui/policy/policy_ui.h"
- #include "chrome/browser/ui/webui/predictors/predictors_ui.h"
- #include "chrome/browser/ui/webui/proxy_config_ui.h"
-+
-+#if BUILDFLAG(IS_ANDROID)
-+#include "components/user_scripts/browser/ui/user_scripts_ui.h"
-+#endif
- #include "chrome/browser/ui/webui/regional_capabilities_internals/regional_capabilities_internals_ui.h"
- #include "chrome/browser/ui/webui/saved_tab_groups_unsupported/saved_tab_groups_unsupported_ui.h"
- #include "chrome/browser/ui/webui/segmentation_internals/segmentation_internals_ui.h"
-@@ -492,7 +496,9 @@ void RegisterChromeWebUIConfigs() {
-   map.AddWebUIConfig(
-       std::make_unique<safe_browsing::ChromeSafeBrowsingUIConfig>());
- #endif
--
-+#if BUILDFLAG(IS_ANDROID)
-+  map.AddWebUIConfig(std::make_unique<user_scripts::UserScriptsUIConfig>());
-+#endif
- #if BUILDFLAG(ENTERPRISE_WATERMARK)
-   map.AddWebUIConfig(std::make_unique<WatermarkUIConfig>());
- #endif
+ 
 diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -148,6 +148,7 @@ template("chrome_extra_paks") {
+@@ -166,6 +166,7 @@ template("chrome_extra_paks") {
        "$root_gen_dir/third_party/blink/public/resources/inspector_overlay_resources.pak",
        "$root_gen_dir/third_party/blink/public/strings/permission_element_generated_strings.pak",
        "$root_gen_dir/ui/resources/ui_lottie_resources.pak",
@@ -546,7 +224,7 @@ diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
        "$root_gen_dir/ui/webui/resources/webui_resources.pak",
      ]
  
-@@ -179,6 +180,7 @@ template("chrome_extra_paks") {
+@@ -203,6 +204,7 @@ template("chrome_extra_paks") {
        "//third_party/blink/public/strings:permission_element_generated_strings",
        "//ui/resources:ui_lottie_resources_grd",
        "//ui/webui/resources",
@@ -557,18 +235,18 @@ diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
 diff --git a/chrome/common/renderer_configuration.mojom b/chrome/common/renderer_configuration.mojom
 --- a/chrome/common/renderer_configuration.mojom
 +++ b/chrome/common/renderer_configuration.mojom
-@@ -30,6 +30,7 @@ struct DynamicParams {
+@@ -33,6 +33,7 @@ struct DynamicParams {
    bool force_safe_search = true;
    int32 youtube_restrict = 0;
    string allowed_domains_for_apps;
 +  bool allow_userscript = false;
- };
  
- // The renderer configuration parameters are set during the process lock update
+   // Request headers produced by the Platform Runtime library. Empty until the
+   // browser has a value.
 diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
-@@ -237,6 +237,12 @@ static_library("renderer") {
+@@ -247,6 +247,12 @@ static_library("renderer") {
      deps += [ "//components/webapps/isolated_web_apps:scheme" ]
    }
  
@@ -580,12 +258,12 @@ diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
 +
    data_deps = [ "//tools/v8_context_snapshot" ]
  
-   configs += [ "//build/config/compiler:wexit_time_destructors" ]
+   if (enable_bound_session_credentials) {
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -267,6 +267,11 @@
- #include "chrome/renderer/media/chrome_key_systems.h"
+@@ -281,6 +281,11 @@
+ #include "chrome/renderer/searchbox/searchbox_extension.h"
  #endif
  
 +#if BUILDFLAG(IS_ANDROID)
@@ -596,8 +274,8 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  using autofill::AutofillAgent;
  using autofill::PasswordAutofillAgent;
  using autofill::PasswordGenerationAgent;
-@@ -446,6 +451,14 @@ void ChromeContentRendererClient::RenderThreadStarted() {
-       WebString::FromAscii(extensions::kExtensionScheme));
+@@ -479,6 +484,14 @@ void ChromeContentRendererClient::RenderThreadStarted() {
+         // BUILDFLAG(IS_CHROMEOS)
  #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
 +#if BUILDFLAG(IS_ANDROID)
@@ -611,7 +289,7 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  #if BUILDFLAG(ENABLE_SPELLCHECK)
    if (!spellcheck_)
      InitSpellCheck();
-@@ -654,6 +667,15 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -690,6 +703,15 @@ void ChromeContentRendererClient::RenderFrameCreated(
        render_frame, std::make_unique<ChromePrintRenderFrameHelperDelegate>());
  #endif
  
@@ -627,7 +305,7 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  #if BUILDFLAG(ENABLE_PAINT_PREVIEW)
    new paint_preview::PaintPreviewRecorderImpl(render_frame);
  #endif
-@@ -1416,6 +1438,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentStart(
+@@ -1494,6 +1516,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentStart(
        render_frame);
    // |render_frame| might be dead by now.
  #endif
@@ -645,7 +323,7 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  }
  
  void ChromeContentRendererClient::RunScriptsAtDocumentEnd(
-@@ -1425,6 +1458,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentEnd(
+@@ -1503,6 +1536,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentEnd(
        render_frame);
    // |render_frame| might be dead by now.
  #endif
@@ -663,7 +341,7 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  }
  
  void ChromeContentRendererClient::RunScriptsAtDocumentIdle(
-@@ -1434,6 +1478,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentIdle(
+@@ -1512,6 +1556,17 @@ void ChromeContentRendererClient::RunScriptsAtDocumentIdle(
        render_frame);
    // |render_frame| might be dead by now.
  #endif
@@ -684,9 +362,9 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
 diff --git a/chrome/renderer/chrome_render_thread_observer.cc b/chrome/renderer/chrome_render_thread_observer.cc
 --- a/chrome/renderer/chrome_render_thread_observer.cc
 +++ b/chrome/renderer/chrome_render_thread_observer.cc
-@@ -52,6 +52,10 @@
- #include "third_party/blink/public/web/web_security_policy.h"
- #include "third_party/blink/public/web/web_view.h"
+@@ -57,6 +57,10 @@
+ #include "chrome/common/request_header_integrity/platform_runtime_headers.h"  // nogncheck
+ #endif
  
 +#if BUILDFLAG(IS_ANDROID)
 +#include "components/user_scripts/renderer/user_scripts_renderer_client.h"
@@ -695,8 +373,8 @@ diff --git a/chrome/renderer/chrome_render_thread_observer.cc b/chrome/renderer/
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chrome/renderer/ash_merge_session_loader_throttle.h"
  #endif
-@@ -214,6 +218,9 @@ void ChromeRenderThreadObserver::SetConfiguration(
-     chrome::mojom::DynamicParamsPtr params) {
+@@ -223,6 +227,9 @@ void ChromeRenderThreadObserver::SetConfiguration(
+ #endif
    base::AutoLock lock(dynamic_params_lock_);
    dynamic_params_ = std::move(params);
 +#if BUILDFLAG(IS_ANDROID)
@@ -704,13 +382,13 @@ diff --git a/chrome/renderer/chrome_render_thread_observer.cc b/chrome/renderer/
 +#endif
  }
  
- #if !BUILDFLAG(IS_ANDROID)
+ void ChromeRenderThreadObserver::SetConfigurationOnProcessLockUpdate(
 diff --git a/components/components_strings.grd b/components/components_strings.grd
 --- a/components/components_strings.grd
 +++ b/components/components_strings.grd
-@@ -343,6 +343,7 @@
+@@ -342,6 +342,7 @@
        <part file="version_ui_strings.grdp" />
-       <part file="webapps_strings.grdp" />
+       <part file="webapps_strings.grdp" /><part file="cromite_components_strings_grd/placeholder.txt"/>
        <part file="wallet_strings.grdp" />
 +      <part file="user_scripts/strings/userscripts_strings.grdp" />
        <part file="collaboration_strings.grdp" />
@@ -871,1586 +549,6 @@ new file mode 100644
 +```
 +
 +See also: https://github.com/bromite/bromite/pull/857
-diff --git a/components/user_scripts/android/BUILD.gn b/components/user_scripts/android/BUILD.gn
-new file mode 100755
---- /dev/null
-+++ b/components/user_scripts/android/BUILD.gn
-@@ -0,0 +1,103 @@
-+# This file is part of Bromite.
-+
-+# Bromite is free software: you can redistribute it and/or modify
-+# it under the terms of the GNU General Public License as published by
-+# the Free Software Foundation, either version 3 of the License, or
-+# (at your option) any later version.
-+
-+# Bromite is distributed in the hope that it will be useful,
-+# but WITHOUT ANY WARRANTY; without even the implied warranty of
-+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+# GNU General Public License for more details.
-+
-+# You should have received a copy of the GNU General Public License
-+# along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+
-+import("//build/config/android/rules.gni")
-+import("//third_party/jni_zero/jni_zero.gni")
-+
-+generate_jni("user_scripts_jni_headers") {
-+  sources =
-+      [ "java/src/org/chromium/components/user_scripts/UserScriptsBridge.java" ]
-+}
-+
-+android_resources("java_resources") {
-+  sources = [
-+    "java/res/layout/accept_script_item.xml",
-+    "java/res/layout/accept_script_list.xml",
-+    "java/res/layout/scripts_preference.xml",
-+    "java/res/values/dimens.xml",
-+    "java/res/xml/userscripts_preferences.xml",
-+  ]
-+
-+  deps = [
-+    "//components/browser_ui/strings/android:browser_ui_strings_grd",
-+    "//components/browser_ui/styles/android:java_resources",
-+    "//components/strings:components_strings_grd",
-+    "//ui/android:ui_java_resources",
-+  ]
-+}
-+
-+android_assets("user_scripts_assets") {
-+  renaming_sources = [
-+    "//components/user_scripts/assets/Allow-playing-videos-in-background.user.js",
-+    "//components/user_scripts/assets/disable-amp.user.js",
-+    "//components/user_scripts/assets/Dont-track-me-Google.user.js",
-+  ]
-+
-+  renaming_destinations = [
-+    "user_scripts_assets/Allow-playing-videos-in-background.user.js",
-+    "user_scripts_assets/disable-amp.user.js",
-+    "user_scripts_assets/Dont-track-me-Google.user.js",
-+  ]
-+
-+  deps = []
-+  disable_compression = true
-+}
-+
-+android_library("java") {
-+  sources = [
-+    "java/src/org/chromium/components/user_scripts/FragmentWindowAndroid.java",
-+    "java/src/org/chromium/components/user_scripts/IUserScriptsUtils.java",
-+    "java/src/org/chromium/components/user_scripts/ScriptInfo.java",
-+    "java/src/org/chromium/components/user_scripts/ScriptListBaseAdapter.java",
-+    "java/src/org/chromium/components/user_scripts/ScriptListPreference.java",
-+    "java/src/org/chromium/components/user_scripts/UserScriptsBridge.java",
-+    "java/src/org/chromium/components/user_scripts/UserScriptsPreferences.java",
-+  ]
-+  deps = [
-+    ":java_resources",
-+    "//base:base_java",
-+    "//base:content_uri_utils_java",
-+    "//build/android:build_java",
-+    "//components/browser_ui/settings/android:java",
-+    "//components/browser_ui/widget/android:java",
-+    "//components/embedder_support/android:browser_context_java",
-+    "//components/prefs/android:java",
-+    "//content/public/android:content_java",
-+    "//third_party/androidx:androidx_annotation_annotation_java",
-+    "//third_party/androidx:androidx_appcompat_appcompat_resources_java",
-+    "//third_party/androidx:androidx_core_core_java",
-+    "//third_party/androidx:androidx_fragment_fragment_java",
-+    "//third_party/androidx:androidx_preference_preference_java",
-+    "//third_party/androidx:androidx_recyclerview_recyclerview_java",
-+    "//third_party/jni_zero:jni_zero_java",
-+    "//ui/android:ui_java",
-+  ]
-+  srcjar_deps = [ ":user_scripts_jni_headers" ]
-+  resources_package = "org.chromium.components.user_scripts"
-+}
-+
-+source_set("android") {
-+  sources = [
-+    "user_scripts_bridge.cc",
-+    "user_scripts_bridge.h",
-+  ]
-+  deps = [
-+    ":user_scripts_jni_headers",
-+    "//base",
-+    "//components/permissions",
-+    "//components/user_scripts/browser",
-+    "//content/public/browser",
-+  ]
-+}
-diff --git a/components/user_scripts/android/java/res/layout/accept_script_item.xml b/components/user_scripts/android/java/res/layout/accept_script_item.xml
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/res/layout/accept_script_item.xml
-@@ -0,0 +1,160 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Copyright 2017 The Chromium Authors. All rights reserved.
-+     Use of this source code is governed by a BSD-style license that can be
-+     found in the LICENSE file. -->
-+
-+<LinearLayout
-+    xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto"
-+    xmlns:tools="http://schemas.android.com/tools"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:orientation="vertical"
-+    android:layout_gravity="center_vertical" >
-+
-+    <LinearLayout
-+        android:layout_marginStart="0dp"
-+        android:paddingStart="@dimen/draggable_list_item_padding"
-+        android:paddingEnd="@dimen/draggable_list_item_padding"
-+        style="@style/ListItemContainer">
-+
-+        <Switch
-+            android:id="@+id/switch_widget"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:paddingEnd="15dp"
-+            android:focusable="false"
-+            android:background="@null" />
-+
-+        <LinearLayout
-+            android:layout_width="0dp"
-+            android:layout_height="wrap_content"
-+            android:layout_weight="1"
-+            android:orientation="vertical"
-+            android:layout_gravity="center_vertical" >
-+
-+            <TextView
-+                android:id="@+id/title"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                style="@style/PreferenceTitle" />
-+
-+            <TextView
-+                android:id="@+id/description"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                style="@style/PreferenceSummary" />
-+
-+            <LinearLayout
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_weight="1"
-+                android:paddingTop="5dp"
-+                android:layout_gravity="center_vertical" >
-+
-+               <TextView
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:paddingEnd="5dp"
-+                    style="@style/PreferenceSummary"
-+                    android:text="@string/scripts_item_version"
-+                    android:textStyle="bold" />
-+
-+                <TextView
-+                    android:id="@+id/version"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    style="@style/PreferenceSummary" />
-+
-+            </LinearLayout>
-+
-+            <LinearLayout
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_weight="1"
-+                android:layout_gravity="center_vertical" >
-+
-+               <TextView
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:paddingEnd="5dp"
-+                    style="@style/PreferenceSummary"
-+                    android:text="@string/scripts_item_filename"
-+                    android:textStyle="bold" />
-+
-+                <TextView
-+                    android:id="@+id/file"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    style="@style/PreferenceSummary" />
-+
-+            </LinearLayout>
-+
-+            <LinearLayout
-+                android:id="@+id/url_container"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_weight="1"
-+                android:layout_gravity="center_vertical" >
-+
-+               <TextView
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:paddingEnd="5dp"
-+                    style="@style/PreferenceSummary"
-+                    android:text="@string/scripts_item_url"
-+                    android:textStyle="bold" />
-+
-+                <TextView
-+                    android:id="@+id/url"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:autoLink="web"
-+                    android:focusable="true"
-+                    android:linksClickable="true" />
-+
-+            </LinearLayout>
-+
-+        </LinearLayout>
-+
-+        <org.chromium.ui.listmenu.ListMenuButton
-+            android:id="@+id/more"
-+            android:layout_width="wrap_content"
-+            android:layout_height="match_parent"
-+            android:paddingStart="@dimen/default_list_row_padding"
-+            android:paddingEnd="@dimen/default_list_row_padding"
-+            android:background="@null"
-+            android:src="@drawable/ic_more_vert_24dp"
-+            app:menuMaxWidth="@dimen/pref_scripts_item_popup_width"
-+            app:tint="@color/default_icon_color_tint_list"
-+            tools:ignore="ContentDescription" />
-+
-+    </LinearLayout>
-+
-+    <LinearLayout
-+        android:id="@+id/error_layout"
-+        android:layout_marginStart="0dp"
-+        android:paddingStart="@dimen/draggable_list_item_padding"
-+        android:paddingEnd="2dp"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        style="@style/ListItemContainer">
-+
-+        <ImageView
-+                android:id="@+id/icon"
-+                android:layout_width="40dp"
-+                android:layout_height="wrap_content"
-+                android:paddingEnd="15dp"
-+                android:adjustViewBounds="true"
-+                android:importantForAccessibility="no"
-+                app:srcCompat="@drawable/ic_error_outline_red_24dp"/>
-+
-+        <TextView
-+            android:id="@+id/error"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:textColor="#F00"
-+            style="@style/PreferenceSummary" />
-+
-+    </LinearLayout>
-+</LinearLayout>
-diff --git a/components/user_scripts/android/java/res/layout/accept_script_list.xml b/components/user_scripts/android/java/res/layout/accept_script_list.xml
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/res/layout/accept_script_list.xml
-@@ -0,0 +1,10 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Copyright 2017 The Chromium Authors. All rights reserved.
-+     Use of this source code is governed by a BSD-style license that can be
-+     found in the LICENSE file. -->
-+
-+<androidx.recyclerview.widget.RecyclerView
-+    xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:id="@+id/script_list"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content" />
-\ No newline at end of file
-diff --git a/components/user_scripts/android/java/res/layout/scripts_preference.xml b/components/user_scripts/android/java/res/layout/scripts_preference.xml
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/res/layout/scripts_preference.xml
-@@ -0,0 +1,40 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Copyright 2017 The Chromium Authors. All rights reserved.
-+     Use of this source code is governed by a BSD-style license that can be
-+     found in the LICENSE file. -->
-+
-+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:id="@+id/accept_scripts_list_container"
-+    style="@style/PreferenceLayout"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:paddingStart="0dp"
-+    android:paddingEnd="0dp"
-+    android:padding="0dp"
-+    android:orientation="vertical" >
-+
-+    <TextView
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        android:padding="@dimen/draggable_list_item_padding"
-+        android:text="@string/scripts_list_description" />
-+
-+    <FrameLayout
-+        android:id="@android:id/widget_frame"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content" />
-+
-+    <TextView
-+        android:id="@+id/add_script"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        android:background="?attr/selectableItemBackground"
-+        android:clickable="true"
-+        android:gravity="center_vertical"
-+        android:padding="@dimen/draggable_list_item_padding"
-+        android:paddingStart="@dimen/pref_scripts_add_button_padding"
-+        android:drawablePadding="@dimen/pref_scripts_add_button_padding"
-+        android:text="@string/add_script"
-+        style="@style/PreferenceTitle" />
-+
-+</LinearLayout>
-\ No newline at end of file
-diff --git a/components/user_scripts/android/java/res/values/dimens.xml b/components/user_scripts/android/java/res/values/dimens.xml
-new file mode 100755
---- /dev/null
-+++ b/components/user_scripts/android/java/res/values/dimens.xml
-@@ -0,0 +1,11 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Copyright 2014 The Chromium Authors. All rights reserved.
-+     Use of this source code is governed by a BSD-style license that can be
-+     found in the LICENSE file. -->
-+
-+<resources xmlns:tools="http://schemas.android.com/tools">
-+
-+    <dimen name="pref_scripts_add_button_padding">24dp</dimen>
-+    <dimen name="pref_scripts_item_popup_width">260dp</dimen>
-+
-+</resources>
-diff --git a/components/user_scripts/android/java/res/xml/userscripts_preferences.xml b/components/user_scripts/android/java/res/xml/userscripts_preferences.xml
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/res/xml/userscripts_preferences.xml
-@@ -0,0 +1,34 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+-->
-+
-+<PreferenceScreen
-+    xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto">
-+
-+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-+        android:key="enabled_switch"
-+        android:title="@string/option_userscript_flag"
-+        android:summaryOn="@string/option_userscript_flag_on"
-+        android:summaryOff="@string/option_userscript_flag_off" />
-+
-+    <org.chromium.components.user_scripts.ScriptListPreference
-+        android:key="script_list"
-+        android:layout="@layout/scripts_preference"
-+        android:widgetLayout="@layout/accept_script_list" />
-+
-+</PreferenceScreen>
-diff --git a/components/user_scripts/android/java/src/org/chromium/chrome/browser/user_scripts/UserScriptsUtils.java b/components/user_scripts/android/java/src/org/chromium/chrome/browser/user_scripts/UserScriptsUtils.java
-new file mode 100755
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/chrome/browser/user_scripts/UserScriptsUtils.java
-@@ -0,0 +1,88 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.chrome.browser.user_scripts;
-+
-+import android.content.Context;
-+import android.content.Intent;
-+import android.provider.Browser;
-+import android.provider.MediaStore;
-+import android.net.Uri;
-+
-+import org.chromium.base.ContextUtils;
-+import org.chromium.base.ContentUriUtils;
-+import org.chromium.base.IntentUtils;
-+
-+import org.chromium.chrome.browser.IntentHandler;
-+import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
-+import org.chromium.components.browser_ui.settings.SettingsNavigation;
-+
-+import org.chromium.components.user_scripts.UserScriptsPreferences;
-+import org.chromium.components.user_scripts.UserScriptsBridge;
-+import org.chromium.components.user_scripts.IUserScriptsUtils;
-+
-+public class UserScriptsUtils implements IUserScriptsUtils
-+{
-+    private static UserScriptsUtils instance;
-+
-+    private UserScriptsUtils() {}
-+
-+    public static void Initialize() {
-+        instance = new UserScriptsUtils();
-+        UserScriptsBridge.registerUtils(instance);
-+    }
-+
-+    public static UserScriptsUtils getInstance() {
-+        if (instance == null) Initialize();
-+        return instance;
-+    }
-+
-+    public boolean openFile(String filePath, String mimeType, String downloadGuid,
-+                            String originalUrl, String referrer, Uri contentUri) {
-+        if (UserScriptsBridge.isEnabled() == false) return false;
-+
-+        Context context = ContextUtils.getApplicationContext();
-+
-+        String visibleName = filePath;
-+        if (ContentUriUtils.isContentUri(visibleName)) {
-+            visibleName = ContentUriUtils.getDisplayName(contentUri, context,
-+                MediaStore.MediaColumns.DISPLAY_NAME);
-+        }
-+
-+        if (visibleName.toUpperCase().endsWith(".USER.JS") == false) return false;
-+
-+        SettingsNavigation settingsNavigation =
-+                    SettingsNavigationFactory.createSettingsNavigation();
-+        Intent intent = settingsNavigation.createSettingsIntent(
-+                context, UserScriptsPreferences.class,
-+                UserScriptsPreferences.createFragmentArgsForInstall(filePath));
-+        IntentUtils.safeStartActivity(context, intent);
-+
-+        return true;
-+    }
-+
-+    public void openSourceFile(String scriptKey) {
-+        Context context = ContextUtils.getApplicationContext();
-+
-+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("chrome://user-scripts/?key=" + scriptKey));
-+        intent.putExtra(Browser.EXTRA_APPLICATION_ID, context.getPackageName());
-+        intent.putExtra(Browser.EXTRA_CREATE_NEW_TAB, true);
-+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-+        intent.setPackage(context.getPackageName());
-+        IntentHandler.startChromeLauncherActivityForTrustedIntent(intent);
-+    }
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/FragmentWindowAndroid.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/FragmentWindowAndroid.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/FragmentWindowAndroid.java
-@@ -0,0 +1,96 @@
-+// Copyright 2019 The Chromium Authors. All rights reserved.
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+package org.chromium.components.user_scripts;
-+
-+import android.annotation.TargetApi;
-+import android.app.Activity;
-+import android.content.Context;
-+import android.content.Intent;
-+import android.content.IntentSender;
-+import android.os.Build;
-+import android.view.View;
-+
-+import androidx.fragment.app.Fragment;
-+import androidx.annotation.Nullable;
-+
-+import org.chromium.ui.base.ActivityKeyboardVisibilityDelegate;
-+import org.chromium.ui.base.ImmutableWeakReference;
-+import org.chromium.ui.base.IntentRequestTracker;
-+import org.chromium.ui.base.IntentRequestTracker.Delegate;
-+import org.chromium.ui.base.WindowAndroid;
-+import org.chromium.ui.insets.InsetObserver;
-+
-+import java.lang.ref.WeakReference;
-+
-+import org.chromium.ui.permissions.ActivityAndroidPermissionDelegate;
-+
-+/**
-+ * Implements intent sending for a fragment based window. This should be created when
-+ * onAttach() is called on the fragment, and destroyed when onDetach() is called.
-+ */
-+public class FragmentWindowAndroid extends WindowAndroid {
-+    private Fragment mFragment;
-+
-+    private static class TrackerDelegateImpl implements Delegate {
-+        private final Fragment mFragment;
-+        // This WeakReference is purely to avoid gc churn of creating a new WeakReference in
-+        // every getActivity call. It is not needed for correctness.
-+        private ImmutableWeakReference<Activity> mActivityWeakRefHolder;
-+
-+        /**
-+         * Create an instance of delegate for the given fragment that will own the
-+         * IntentRequestTracker.
-+         * @param fragment The fragment that owns the IntentRequestTracker.
-+         */
-+        private TrackerDelegateImpl(Fragment fragment) {
-+            mFragment = fragment;
-+        }
-+
-+        @Override
-+        public boolean startActivityForResult(Intent intent, int requestCode) {
-+            mFragment.startActivityForResult(intent, requestCode, null);
-+            return true;
-+        }
-+
-+        @Override
-+        public boolean startIntentSenderForResult(IntentSender intentSender, int requestCode) {
-+            try {
-+                mFragment.startIntentSenderForResult(
-+                        intentSender, requestCode, new Intent(), 0, 0, 0, null);
-+            } catch (IntentSender.SendIntentException e) {
-+                return false;
-+            }
-+            return true;
-+        }
-+
-+        @Override
-+        public void finishActivity(int requestCode) {
-+            Activity activity = getActivity().get();
-+            if (activity == null) return;
-+            activity.finishActivity(requestCode);
-+        }
-+
-+        @Override
-+        public final WeakReference<Activity> getActivity() {
-+            if (mActivityWeakRefHolder == null
-+                    || mActivityWeakRefHolder.get() != mFragment.getActivity()) {
-+                mActivityWeakRefHolder = new ImmutableWeakReference<>(mFragment.getActivity());
-+            }
-+            return mActivityWeakRefHolder;
-+        }
-+    }
-+
-+    FragmentWindowAndroid(Context context, Fragment fragment, @Nullable InsetObserver insetObserver) {
-+        super(context,
-+              /*activityTopResumedSupported*/ false,
-+              IntentRequestTracker.createFromDelegate(new TrackerDelegateImpl(fragment)),
-+              insetObserver,
-+              /* trackOcclusion= */ true);
-+        mFragment = fragment;
-+
-+        setKeyboardDelegate(new ActivityKeyboardVisibilityDelegate(getActivity()));
-+        setAndroidPermissionDelegate(new ActivityAndroidPermissionDelegate(getActivity()));
-+    }
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/IUserScriptsUtils.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/IUserScriptsUtils.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/IUserScriptsUtils.java
-@@ -0,0 +1,22 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+public interface IUserScriptsUtils {
-+    public void openSourceFile(String scriptKey);
-+}
-\ No newline at end of file
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptInfo.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptInfo.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptInfo.java
-@@ -0,0 +1,37 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+import java.time.LocalDateTime;
-+
-+public class ScriptInfo {
-+    public String Key;
-+    public String Name;
-+    public String Description;
-+    public String Version;
-+    public String FilePath;
-+    public String UrlSource;
-+
-+    public boolean Enabled;
-+    public LocalDateTime InstallTime;
-+
-+    public String ParserError;
-+    public boolean ForceDisabled;
-+
-+    public ScriptInfo() {}
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListBaseAdapter.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListBaseAdapter.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListBaseAdapter.java
-@@ -0,0 +1,162 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+import android.content.Context;
-+import android.view.LayoutInflater;
-+import android.view.MotionEvent;
-+import android.view.View;
-+import android.view.ViewGroup;
-+import android.view.accessibility.AccessibilityManager;
-+import android.view.accessibility.AccessibilityManager.AccessibilityStateChangeListener;
-+import android.widget.ImageView;
-+import android.widget.TextView;
-+import android.widget.Switch;
-+import android.widget.CompoundButton;
-+import android.widget.LinearLayout;
-+
-+import androidx.annotation.DrawableRes;
-+import androidx.annotation.NonNull;
-+import androidx.core.view.ViewCompat;
-+import androidx.recyclerview.widget.RecyclerView.ViewHolder;
-+
-+import org.chromium.components.browser_ui.widget.dragreorder.DragReorderableListAdapter;
-+import org.chromium.components.browser_ui.widget.dragreorder.DragStateDelegate;
-+import org.chromium.ui.listmenu.ListMenuButton;
-+import org.chromium.ui.listmenu.ListMenuDelegate;
-+
-+import java.util.ArrayList;
-+import java.util.List;
-+
-+public class ScriptListBaseAdapter extends DragReorderableListAdapter<ScriptInfo> {
-+
-+    class ItemClickListener {
-+        void onScriptOnOff(boolean Enabled) {}
-+        void onScriptClicked() {}
-+    }
-+
-+    static class ScriptInfoRowViewHolder extends ViewHolder {
-+        private TextView mTitle;
-+        private TextView mDescription;
-+        private TextView mVersion;
-+        private TextView mFile;
-+        private TextView mUrl;
-+        private TextView mError;
-+        private Switch mSwitch;
-+        private ImageView mIcon;
-+        private LinearLayout mErrorLayout;
-+        private LinearLayout mUrlContainer;
-+
-+        private ListMenuButton mMoreButton;
-+
-+        private CompoundButton.OnCheckedChangeListener mOnOffListener;
-+
-+        ScriptInfoRowViewHolder(View view) {
-+            super(view);
-+
-+            mSwitch = view.findViewById(R.id.switch_widget);
-+            mTitle = view.findViewById(R.id.title);
-+            mDescription = view.findViewById(R.id.description);
-+            mVersion = view.findViewById(R.id.version);
-+            mFile = view.findViewById(R.id.file);
-+            mUrl = view.findViewById(R.id.url);
-+            mUrlContainer = view.findViewById(R.id.url_container);
-+            mError = view.findViewById(R.id.error);
-+            mIcon = view.findViewById(R.id.icon);
-+            mErrorLayout = view.findViewById(R.id.error_layout);
-+
-+            mMoreButton = view.findViewById(R.id.more);
-+        }
-+
-+        protected void updateScriptInfo(ScriptInfo item) {
-+            mSwitch.setOnCheckedChangeListener(null);
-+            mSwitch.setChecked(item.Enabled);
-+            mSwitch.setOnCheckedChangeListener(mOnOffListener);
-+
-+            mSwitch.setEnabled(true);
-+            if (item.ForceDisabled) {
-+                mSwitch.setEnabled(false);
-+            }
-+
-+            mTitle.setText(item.Name);
-+            mDescription.setText(item.Description);
-+            mVersion.setText(item.Version);
-+            mFile.setText(item.Key);
-+            mUrl.setText(item.UrlSource);
-+            mError.setText(item.ParserError);
-+
-+            mUrl.setVisibility(View.VISIBLE);
-+            if (item.UrlSource == null || item.UrlSource.isEmpty()) {
-+                mUrlContainer.setVisibility(View.GONE);
-+            }
-+            mErrorLayout.setVisibility(View.VISIBLE);
-+            if (item.ParserError == null || item.ParserError.isEmpty()) {
-+                mErrorLayout.setVisibility(View.GONE);
-+            }
-+        }
-+
-+        void setMenuButtonDelegate(@NonNull ListMenuDelegate delegate) {
-+            mMoreButton.setVisibility(View.VISIBLE);
-+            mMoreButton.setDelegate(delegate);
-+            // Set item row end padding 0 when MenuButton is visible.
-+            ViewCompat.setPaddingRelative(itemView, ViewCompat.getPaddingStart(itemView),
-+                    itemView.getPaddingTop(), 0, itemView.getPaddingBottom());
-+        }
-+
-+        void setItemListener(@NonNull ItemClickListener listener) {
-+            mOnOffListener = (buttonView, isChecked) -> listener.onScriptOnOff(isChecked);
-+            mSwitch.setOnCheckedChangeListener(mOnOffListener);
-+            itemView.setOnClickListener(view -> listener.onScriptClicked());
-+        }
-+    }
-+
-+    ScriptListBaseAdapter(Context context) {
-+        super(context);
-+    }
-+
-+    @Override
-+    public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int i) {
-+        View row = LayoutInflater.from(viewGroup.getContext())
-+                           .inflate(R.layout.accept_script_item, viewGroup, false);
-+        return new ScriptInfoRowViewHolder(row);
-+    }
-+
-+    @Override
-+    public void onBindViewHolder(ViewHolder viewHolder, int i) {
-+        ((ScriptInfoRowViewHolder) viewHolder).updateScriptInfo(mItems.get(i));
-+    }
-+
-+    void setDisplayedScriptInfo(List<ScriptInfo> values) {
-+        mItems = new ArrayList<>(values);
-+        notifyDataSetChanged();
-+    }
-+
-+    @Override
-+    protected void setOrder(List<ScriptInfo> order) {
-+    }
-+
-+    @Override
-+    protected boolean isActivelyDraggable(ViewHolder viewHolder) {
-+        return isPassivelyDraggable(viewHolder);
-+    }
-+
-+    @Override
-+    protected boolean isPassivelyDraggable(ViewHolder viewHolder) {
-+        return viewHolder instanceof ScriptInfoRowViewHolder;
-+    }
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListPreference.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListPreference.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/ScriptListPreference.java
-@@ -0,0 +1,171 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+import android.content.Context;
-+import android.content.Intent;
-+import android.provider.Browser;
-+import android.net.Uri;
-+import android.util.AttributeSet;
-+import android.widget.TextView;
-+import android.widget.Toast;
-+
-+import androidx.preference.Preference;
-+import androidx.preference.PreferenceViewHolder;
-+import androidx.recyclerview.widget.DividerItemDecoration;
-+import androidx.recyclerview.widget.LinearLayoutManager;
-+import androidx.recyclerview.widget.RecyclerView;
-+import androidx.recyclerview.widget.RecyclerView.ViewHolder;
-+
-+import org.chromium.ui.base.WindowAndroid;
-+import org.chromium.ui.base.ActivityWindowAndroid;
-+
-+import org.chromium.base.ApplicationStatus;
-+import org.chromium.base.ContextUtils;
-+import org.chromium.components.browser_ui.widget.ListItemBuilder;
-+import org.chromium.components.browser_ui.widget.TintedDrawable;
-+import org.chromium.components.browser_ui.widget.BrowserUiListMenuUtils;
-+import org.chromium.ui.listmenu.BasicListMenu;
-+import org.chromium.ui.listmenu.ListMenu;
-+import org.chromium.ui.listmenu.ListMenuItemProperties;
-+import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
-+
-+import org.chromium.components.user_scripts.ScriptListBaseAdapter;
-+import org.chromium.components.user_scripts.FragmentWindowAndroid;
-+
-+import java.util.List;
-+
-+public class ScriptListPreference extends Preference {
-+    private static class ScriptListAdapter
-+            extends ScriptListBaseAdapter {
-+        private final Context mContext;
-+
-+        ScriptListAdapter(Context context) {
-+            super(context);
-+            mContext = context;
-+        }
-+
-+        @Override
-+        public void onBindViewHolder(ViewHolder holder, int position) {
-+            super.onBindViewHolder(holder, position);
-+
-+            final ScriptInfo info = getItemByPosition(position);
-+
-+            ModelList menuItems = new ModelList();
-+
-+            menuItems.add(new ListItemBuilder().withTitleRes(R.string.remove).build());
-+            menuItems.add(new ListItemBuilder().withTitleRes(R.string.scripts_view_source)
-+                    .withEnabled(info.ParserError == null || info.ParserError.isEmpty())
-+                    .build());
-+
-+            ListMenu.Delegate delegate = (model, view) -> {
-+                int textId = model.get(ListMenuItemProperties.TITLE_ID);
-+                if (textId == R.string.remove) {
-+                    UserScriptsBridge.RemoveScript(info.Key);
-+                } else if (textId == R.string.scripts_view_source) {
-+                    UserScriptsBridge.getUtils().openSourceFile(info.Key);
-+                }
-+            };
-+            ((ScriptInfoRowViewHolder) holder)
-+                    .setMenuButtonDelegate(() -> BrowserUiListMenuUtils.getBasicListMenu(mContext, menuItems, delegate));
-+            ((ScriptInfoRowViewHolder) holder)
-+                    .setItemListener(new ScriptListBaseAdapter.ItemClickListener() {
-+                        @Override
-+                        public void onScriptOnOff(boolean Enabled) {
-+                            UserScriptsBridge.SetScriptEnabled(info.Key, Enabled);
-+                        }
-+
-+                        @Override
-+                        public void onScriptClicked() {}
-+                    });
-+        }
-+
-+        // @Override
-+        public void onDataUpdated(boolean enabled) {
-+            List<ScriptInfo> list = UserScriptsBridge.getUserScriptItems();
-+            if (enabled == false) {
-+                for (ScriptInfo script : list) {
-+                    script.ForceDisabled = true;
-+                }
-+            }
-+            setDisplayedScriptInfo(list);
-+        }
-+    }
-+
-+    private TextView mAddButton;
-+    private RecyclerView mRecyclerView;
-+    private ScriptListAdapter mAdapter;
-+    private FragmentWindowAndroid mWindowAndroid;
-+
-+    public ScriptListPreference(Context context, AttributeSet attrs) {
-+        super(context, attrs);
-+        mAdapter = new ScriptListAdapter(context);
-+    }
-+
-+    public void setWindowAndroid(FragmentWindowAndroid windowAndroid) {
-+        mWindowAndroid = windowAndroid;
-+    }
-+
-+    @Override
-+    public void onBindViewHolder(PreferenceViewHolder holder) {
-+        super.onBindViewHolder(holder);
-+
-+        mAddButton = (TextView) holder.findViewById(R.id.add_script);
-+        mAddButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
-+                TintedDrawable.constructTintedDrawable(
-+                        getContext(), R.drawable.plus, R.color.default_control_color_active_baseline),
-+                null, null, null);
-+        mAddButton.setOnClickListener(view -> {
-+            UserScriptsBridge.SelectAndAddScriptFromFile(mWindowAndroid);
-+        });
-+
-+        mRecyclerView = (RecyclerView) holder.findViewById(R.id.script_list);
-+        LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
-+        mRecyclerView.setLayoutManager(layoutManager);
-+        mRecyclerView.addItemDecoration(
-+                new DividerItemDecoration(getContext(), layoutManager.getOrientation()));
-+        mRecyclerView.setEnabled(this.isEnabled());
-+        UserScriptsBridge.RegisterLoadCallback(this);
-+
-+        // We do not want the RecyclerView to be announced by screen readers every time
-+        // the view is bound.
-+        if (mRecyclerView.getAdapter() != mAdapter) {
-+            mRecyclerView.setAdapter(mAdapter);
-+            // Initialize script list.
-+            mAdapter.onDataUpdated(this.isEnabled());
-+        }
-+    }
-+
-+    @Override
-+    public void setEnabled (boolean enabled) {
-+        super.setEnabled(enabled);
-+        if (mRecyclerView != null) mRecyclerView.setEnabled(enabled);
-+        NotifyScriptsChanged();
-+    }
-+
-+    public void NotifyScriptsChanged() {
-+        mAdapter.onDataUpdated(this.isEnabled());
-+    }
-+
-+    public void OnUserScriptLoaded(boolean result, String error) {
-+        if (result == false) {
-+            Toast toast = Toast.makeText(getContext(), error, Toast.LENGTH_LONG);
-+            toast.show();
-+        }
-+    }
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsBridge.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsBridge.java
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsBridge.java
-@@ -0,0 +1,212 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+import java.util.ArrayList;
-+import java.util.List;
-+import java.lang.ref.WeakReference;
-+
-+import org.json.JSONArray;
-+import org.json.JSONException;
-+import org.json.JSONObject;
-+
-+import android.content.Context;
-+import android.content.Intent;
-+import android.net.Uri;
-+import android.provider.MediaStore;
-+import androidx.annotation.Nullable;
-+import android.app.AlertDialog;
-+import android.content.DialogInterface;
-+
-+import org.jni_zero.CalledByNative;
-+import org.jni_zero.JNINamespace;
-+import org.jni_zero.NativeMethods;
-+import org.chromium.base.ContentUriUtils;
-+import org.chromium.base.Log;
-+import org.chromium.ui.base.WindowAndroid;
-+
-+import org.chromium.components.user_scripts.ScriptListPreference;
-+import org.chromium.components.user_scripts.IUserScriptsUtils;
-+
-+@JNINamespace("user_scripts")
-+public class UserScriptsBridge {
-+    private static final String TAG = "UserScript";
-+
-+    static WeakReference<ScriptListPreference> observer;
-+
-+    private static IUserScriptsUtils utilInstance;
-+
-+    public static void registerUtils(IUserScriptsUtils instance) {
-+        utilInstance = instance;
-+    }
-+
-+    public static IUserScriptsUtils getUtils() {
-+        return utilInstance;
-+    }
-+
-+    public static boolean isEnabled() {
-+        return UserScriptsBridgeJni.get().isEnabled();
-+    }
-+
-+    public static void setEnabled(boolean enabled) {
-+        UserScriptsBridgeJni.get().setEnabled(enabled);
-+    }
-+
-+    public static void RemoveScript(String key) {
-+        UserScriptsBridgeJni.get().removeScript(key);
-+    }
-+
-+    public static void SetScriptEnabled(String key,
-+                                        boolean enabled) {
-+        UserScriptsBridgeJni.get().setScriptEnabled(key, enabled);
-+    }
-+
-+    public static void Reload() {
-+        UserScriptsBridgeJni.get().reload();
-+    }
-+
-+    public static void SelectAndAddScriptFromFile(WindowAndroid window) {
-+        Context context = window.getContext().get();
-+
-+        Intent fileSelector = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-+        fileSelector.addCategory(Intent.CATEGORY_OPENABLE);
-+        fileSelector.setType("*/*");
-+        fileSelector.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-+
-+        window.showIntent(fileSelector,
-+            new WindowAndroid.IntentCallback() {
-+                @Override
-+                public void onIntentCompleted(int resultCode, Intent data) {
-+                    if (data == null) return;
-+                    Uri filePath = data.getData();
-+                    TryToInstall(context, filePath.toString());
-+                }
-+            },
-+            null);
-+    }
-+
-+    public static void TryToInstall(Context context, String ScriptFullPath) {
-+        DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
-+            @Override
-+            public void onClick(DialogInterface dialog, int which) {
-+                switch (which){
-+                    case DialogInterface.BUTTON_POSITIVE:
-+                        UserScriptsBridgeJni.get().tryToInstall(ScriptFullPath);
-+                        break;
-+
-+                    case DialogInterface.BUTTON_NEGATIVE:
-+                        break;
-+                }
-+            }
-+        };
-+
-+        String scriptName = ScriptFullPath;
-+        if (ContentUriUtils.isContentUri(scriptName)) {
-+            scriptName = ContentUriUtils.getFilePathFromContentUri(Uri.parse(scriptName));
-+            if (scriptName == null) {
-+                // fallback to content uri name if fail
-+                scriptName = ContentUriUtils.getDisplayName(Uri.parse(ScriptFullPath), context,
-+                    MediaStore.MediaColumns.DISPLAY_NAME);
-+            }
-+        }
-+
-+        String message = context.getString(R.string.ask_to_install, scriptName);
-+
-+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-+        builder.setMessage(message)
-+            .setPositiveButton(context.getString(R.string.ok), dialogClickListener)
-+            .setNegativeButton(context.getString(R.string.no), dialogClickListener)
-+            .show();
-+    }
-+
-+    public static List<ScriptInfo> getUserScriptItems() {
-+        List<ScriptInfo> list = new ArrayList<>();
-+        try {
-+            String json = UserScriptsBridgeJni.get().getScriptsInfo();
-+
-+            JSONObject jsonObject = new JSONObject(json);
-+
-+            JSONArray scripts = jsonObject.names();
-+            if (scripts != null) {
-+                Log.i(TAG, "User Scripts Loaded: %s", json);
-+                Log.i(TAG, "Totals scripts: %s", Integer.toString(scripts.length()));
-+                for (int i = 0; i < scripts.length(); i++) {
-+                    String key = (String) scripts.get(i);
-+                    JSONObject script = jsonObject.getJSONObject(key);
-+
-+                    ScriptInfo si = new ScriptInfo();
-+                    si.Key = key;
-+                    list.add(si);
-+
-+                    if(script.has("name")) si.Name = script.getString("name");
-+                    if(script.has("description")) si.Description = script.getString("description");
-+                    if(script.has("version")) si.Version = script.getString("version");
-+                    if(script.has("file_path")) si.FilePath = script.getString("file_path");
-+                    if(script.has("url_source")) si.UrlSource = script.getString("url_source");
-+                    if(script.has("parser_error")) si.ParserError = script.getString("parser_error");
-+                    if(script.has("force_disabled")) si.ForceDisabled = script.getBoolean("force_disabled");;
-+                    si.Enabled = script.getBoolean("enabled");
-+                }
-+            } else {
-+                Log.i(TAG, "User Scripts list empty");
-+            }
-+        } catch (Exception e) {
-+            Log.e(TAG, "User Scripts Load Error", e.toString());
-+        }
-+        return list;
-+    }
-+
-+    public static void RegisterLoadCallback(ScriptListPreference caller) {
-+        UserScriptsBridgeJni.get().registerLoadCallback();
-+        observer = new WeakReference<ScriptListPreference>(caller);
-+    }
-+
-+    @CalledByNative
-+    private static void shouldRefreshUserScriptList() {
-+        ScriptListPreference reference = observer.get();
-+        if (reference != null) {
-+            reference.NotifyScriptsChanged();
-+        }
-+    }
-+
-+    @CalledByNative
-+    private static void onUserScriptLoaded(boolean result, String error) {
-+        ScriptListPreference reference = observer.get();
-+        if (reference != null) {
-+            reference.OnUserScriptLoaded(result, error);
-+        }
-+    }
-+
-+    @NativeMethods
-+    public interface Natives {
-+        boolean isEnabled();
-+        void setEnabled(boolean enabled);
-+
-+        String getScriptsInfo();
-+
-+        void removeScript(String scriptKey);
-+        void setScriptEnabled(String scriptKey, boolean enabled);
-+
-+        void reload();
-+        void selectAndAddScriptFromFile(WindowAndroid window);
-+        void tryToInstall(String scriptFullPath);
-+
-+        void registerLoadCallback();
-+    }
-+
-+}
-diff --git a/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsPreferences.java b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsPreferences.java
-new file mode 100755
---- /dev/null
-+++ b/components/user_scripts/android/java/src/org/chromium/components/user_scripts/UserScriptsPreferences.java
-@@ -0,0 +1,122 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.user_scripts;
-+
-+import android.app.Activity;
-+import android.content.Context;
-+import android.content.Intent;
-+import android.os.Bundle;
-+import android.provider.Browser;
-+import android.net.Uri;
-+import android.view.MenuItem;
-+import android.view.View;
-+
-+import androidx.preference.Preference;
-+import androidx.preference.PreferenceFragmentCompat;
-+
-+import org.chromium.base.Log;
-+import org.chromium.ui.base.WindowAndroid;
-+import org.chromium.ui.base.ActivityWindowAndroid;
-+
-+import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
-+import org.chromium.components.browser_ui.settings.SettingsFragment;
-+import org.chromium.components.browser_ui.settings.SettingsUtils;
-+import org.chromium.components.browser_ui.settings.TextMessagePreference;
-+
-+import org.chromium.components.user_scripts.UserScriptsBridge;
-+import org.chromium.components.user_scripts.FragmentWindowAndroid;
-+
-+public class UserScriptsPreferences
-+        extends PreferenceFragmentCompat
-+        implements SettingsUtils.ISupportHelpAndFeedback, SettingsFragment {
-+
-+    private static final String PREF_ENABLED_SWITCH = "enabled_switch";
-+    private static final String PREF_SCRIPTLISTPREFERENCE = "script_list";
-+
-+    public static final String EXTRA_SCRIPT_FILE = "org.chromium.chrome.preferences.script_file";
-+
-+    private FragmentWindowAndroid mWindowAndroid;
-+
-+    @Override
-+    public @AnimationType int getAnimationType() {
-+        return AnimationType.PROPERTY;
-+    }
-+
-+    @Override
-+    public void onDestroy() {
-+        if (mWindowAndroid != null) mWindowAndroid.destroy();
-+        super.onDestroy();
-+    }
-+
-+    @Override
-+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-+        getActivity().setTitle(R.string.prefs_userscripts_settings);
-+        SettingsUtils.addPreferencesFromResource(this, R.xml.userscripts_preferences);
-+
-+        ChromeSwitchPreference enabledSwitch =
-+                (ChromeSwitchPreference) findPreference(PREF_ENABLED_SWITCH);
-+        ScriptListPreference listPreference =
-+                (ScriptListPreference) findPreference(PREF_SCRIPTLISTPREFERENCE);
-+
-+        boolean enabled = UserScriptsBridge.isEnabled();
-+        enabledSwitch.setChecked(enabled);
-+        listPreference.setEnabled(enabled);
-+        enabledSwitch.setOnPreferenceChangeListener((preference, newValue) -> {
-+            UserScriptsBridge.setEnabled((boolean) newValue);
-+            listPreference.setEnabled((boolean) newValue);
-+            return true;
-+        });
-+
-+        mWindowAndroid = new FragmentWindowAndroid(getContext(), this, /*InsetObserver*/ null);
-+        listPreference.setWindowAndroid(mWindowAndroid);
-+    }
-+
-+    @Override
-+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-+        // handle picker callback from SelectFileDialog
-+        mWindowAndroid.getIntentRequestTracker().onActivityResult(requestCode, resultCode, data);
-+    }
-+
-+    public void onHelpAndFeebackPressed() {
-+        Context context = getContext();
-+
-+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bromite/bromite/wiki/UserScripts"));
-+        // Let Chromium know that this intent is from Chromium, so that it does not close the app when
-+        // the user presses 'back' button.
-+        intent.putExtra(Browser.EXTRA_APPLICATION_ID, context.getPackageName());
-+        intent.putExtra(Browser.EXTRA_CREATE_NEW_TAB, true);
-+        intent.setPackage(context.getPackageName());
-+        context.startActivity(intent);
-+    }
-+
-+    public static Bundle createFragmentArgsForInstall(String filePath) {
-+        Bundle fragmentArgs = new Bundle();
-+        fragmentArgs.putSerializable(EXTRA_SCRIPT_FILE, filePath);
-+        return fragmentArgs;
-+    }
-+
-+    @Override
-+    public void onActivityCreated(Bundle savedInstanceState) {
-+        super.onActivityCreated(savedInstanceState);
-+
-+        String scriptToInstall = (String)getArguments().getSerializable(EXTRA_SCRIPT_FILE);
-+        if (scriptToInstall != null) {
-+            UserScriptsBridge.TryToInstall(getContext(), scriptToInstall);
-+        }
-+    }
-+}
-diff --git a/components/user_scripts/android/java_sources.gni b/components/user_scripts/android/java_sources.gni
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/java_sources.gni
-@@ -0,0 +1,18 @@
-+# This file is part of Bromite.
-+
-+# Bromite is free software: you can redistribute it and/or modify
-+# it under the terms of the GNU General Public License as published by
-+# the Free Software Foundation, either version 3 of the License, or
-+# (at your option) any later version.
-+
-+# Bromite is distributed in the hope that it will be useful,
-+# but WITHOUT ANY WARRANTY; without even the implied warranty of
-+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+# GNU General Public License for more details.
-+
-+# You should have received a copy of the GNU General Public License
-+# along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+
-+userscripts_java_sources = [
-+  "//components/user_scripts/android/java/src/org/chromium/chrome/browser/user_scripts/UserScriptsUtils.java",
-+]
-diff --git a/components/user_scripts/android/user_scripts_bridge.cc b/components/user_scripts/android/user_scripts_bridge.cc
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/user_scripts_bridge.cc
-@@ -0,0 +1,174 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+#include <jni.h>
-+#include <algorithm>
-+#include <string>
-+#include <vector>
-+#include <sstream>
-+#include <iterator>
-+
-+#include "base/android/callback_android.h"
-+#include "base/android/jni_android.h"
-+#include "base/android/jni_array.h"
-+#include "base/android/jni_string.h"
-+#include "base/android/scoped_java_ref.h"
-+#include "ui/android/window_android.h"
-+
-+#include "components/user_scripts/android/user_scripts_jni_headers/UserScriptsBridge_jni.h"
-+#include "../browser/userscripts_browser_client.h"
-+#include "user_scripts_bridge.h"
-+
-+using base::android::AttachCurrentThread;
-+using base::android::ConvertJavaStringToUTF8;
-+using base::android::ConvertUTF16ToJavaString;
-+using base::android::ConvertUTF8ToJavaString;
-+using base::android::JavaRef;
-+using base::android::ScopedJavaGlobalRef;
-+using base::android::ScopedJavaLocalRef;
-+using content::BrowserContext;
-+
-+namespace {
-+
-+user_scripts::UserScriptsBrowserClient* GetUserScriptsBrowserClient() {
-+  return user_scripts::UserScriptsBrowserClient::GetInstance();
-+}
-+
-+class CallbackObserver : public user_scripts::UserScriptLoader::Observer {
-+  private:
-+    void OnScriptsLoaded(user_scripts::UserScriptLoader* loader,
-+                         content::BrowserContext* browser_context) override {
-+        user_scripts::ShouldRefreshUserScriptList(base::android::AttachCurrentThread());
-+    }
-+
-+    void OnUserScriptLoaded(user_scripts::UserScriptLoader* loader,
-+                            bool result, const std::string& error) override {
-+        user_scripts::OnUserScriptLoaded(base::android::AttachCurrentThread(),
-+          result, error);
-+    }
-+
-+    void OnUserScriptLoaderDestroyed(user_scripts::UserScriptLoader* loader) override {}
-+};
-+
-+CallbackObserver* g_userscripts_loader_observer = NULL;
-+
-+}
-+
-+namespace user_scripts {
-+
-+static jboolean JNI_UserScriptsBridge_IsEnabled(
-+                    JNIEnv* env) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return false;
-+  return client->GetPrefs()->IsEnabled();
-+}
-+
-+static void JNI_UserScriptsBridge_SetEnabled(
-+                    JNIEnv* env,
-+                    jboolean is_enabled) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+  client->GetPrefs()->SetEnabled(is_enabled);
-+  client->GetLoader()->StartLoad();
-+}
-+
-+static base::android::ScopedJavaLocalRef<jstring> JNI_UserScriptsBridge_GetScriptsInfo(
-+                    JNIEnv* env) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return ConvertUTF8ToJavaString(env, {});
-+
-+  std::string json = client->GetPrefs()->GetScriptsInfo();
-+  return ConvertUTF8ToJavaString(env, json);
-+}
-+
-+static void JNI_UserScriptsBridge_RemoveScript(
-+                    JNIEnv* env,
-+                    const JavaRef<jstring>& jscript_key) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  std::string script_key = base::android::ConvertJavaStringToUTF8(jscript_key);
-+  client->GetLoader()->RemoveScript(script_key);
-+}
-+
-+static void JNI_UserScriptsBridge_SetScriptEnabled(
-+                    JNIEnv* env,
-+                    const JavaRef<jstring>& jscript_key,
-+                    jboolean is_enabled) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  std::string script_key = base::android::ConvertJavaStringToUTF8(jscript_key);
-+  client->GetLoader()->SetScriptEnabled(script_key, is_enabled);
-+}
-+
-+static void JNI_UserScriptsBridge_Reload(
-+                    JNIEnv* env) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  client->GetLoader()->StartLoad();
-+  user_scripts::ShouldRefreshUserScriptList(env);
-+}
-+
-+static void JNI_UserScriptsBridge_SelectAndAddScriptFromFile(
-+                    JNIEnv* env,
-+                    const JavaRef<jobject>& jwindow_android) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  client->GetLoader()->SelectAndAddScriptFromFile(
-+                    ui::WindowAndroid::FromJavaWindowAndroid(jwindow_android));
-+}
-+
-+static void JNI_UserScriptsBridge_TryToInstall(JNIEnv* env,
-+                         const JavaRef<jstring>& jscript_path) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  std::string script_path = base::android::ConvertJavaStringToUTF8(jscript_path);
-+  base::FilePath path(script_path);
-+
-+  client->GetLoader()->TryToInstall(path);
-+}
-+
-+static void JNI_UserScriptsBridge_RegisterLoadCallback(
-+                    JNIEnv* env) {
-+  user_scripts::UserScriptsBrowserClient* client = GetUserScriptsBrowserClient();
-+  if (client == NULL) return;
-+
-+  if (g_userscripts_loader_observer == NULL) {
-+    g_userscripts_loader_observer = new CallbackObserver();
-+    client->GetLoader()->AddObserver(g_userscripts_loader_observer);
-+  }
-+}
-+
-+static void ShouldRefreshUserScriptList(JNIEnv* env) {
-+  Java_UserScriptsBridge_shouldRefreshUserScriptList(env);
-+}
-+
-+static void OnUserScriptLoaded(JNIEnv* env,
-+              bool result, const std::string& error) {
-+  base::android::ScopedJavaLocalRef<jstring> j_error =
-+    base::android::ConvertUTF8ToJavaString(env, error);
-+
-+  Java_UserScriptsBridge_onUserScriptLoaded(env, result, j_error);
-+}
-+
-+DEFINE_JNI(UserScriptsBridge)
-+
-+}
-diff --git a/components/user_scripts/android/user_scripts_bridge.h b/components/user_scripts/android/user_scripts_bridge.h
-new file mode 100644
---- /dev/null
-+++ b/components/user_scripts/android/user_scripts_bridge.h
-@@ -0,0 +1,31 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+#ifndef COMPONENTS_USERSCRIPS_HELPER_ANDROID_H_
-+#define COMPONENTS_USERSCRIPS_HELPER_ANDROID_H_
-+
-+#include <jni.h>
-+
-+namespace user_scripts {
-+
-+static void ShouldRefreshUserScriptList(JNIEnv* env);
-+static void OnUserScriptLoaded(JNIEnv* env,
-+              bool result, const std::string& error);
-+
-+}  // namespace user_scripts
-+
-+#endif
-\ No newline at end of file
 diff --git a/components/user_scripts/assets/Allow-playing-videos-in-background.user.js b/components/user_scripts/assets/Allow-playing-videos-in-background.user.js
 new file mode 100644
 --- /dev/null
@@ -3446,7 +1544,7 @@ new file mode 100644
 +!function(){"use strict";var t=/(amp\/|amp-|\.amp)/,e=["#amp-mobile-version-switcher > a",'head > link[rel="canonical"]'],r=function(t){new MutationObserver(t).observe(document,{childList:!0,subtree:!0})},n=function(){var t=e.reduce((function(t,e){return t||document.querySelector(e)}),null);if(!t)return null;if(!function(t){try{return new URL(t),!0}catch(t){return!1}}(t.href))return null;var r=new URL(t.href);return r.searchParams.has("amp")&&r.searchParams.delete("amp"),r.href},a=function(t){var e=t.querySelector('[aria-label="AMP logo"], [aria-label="Logo AMP"]');e&&(e.style.display="none")};function o(t){return function(t){if(Array.isArray(t))return i(t)}(t)||function(t){if("undefined"!=typeof Symbol&&null!=t[Symbol.iterator]||null!=t["@@iterator"])return Array.from(t)}(t)||function(t,e){if(t){if("string"==typeof t)return i(t,e);var r={}.toString.call(t).slice(8,-1);return"Object"===r&&t.constructor&&(r=t.constructor.name),"Map"===r||"Set"===r?Array.from(t):"Arguments"===r||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(r)?i(t,e):void 0}}(t)||function(){throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}()}function i(t,e){(null==e||e>t.length)&&(e=t.length);for(var r=0,n=Array(e);r<e;r++)n[r]=t[r];return n}var c,u,l,s="https://",f=["ping","data-ved","data-amp-cur","data-amp-title","data-amp","data-amp-vgi","jsaction"],d="google.";u=(c=document.location).href,l=c.origin,u.includes("https://yandex.ru/turbo")||u.includes("turbopages.org")?function(){var t=n();if(t)document.location.href=t;else{var e=document.querySelector('script[data-name="post-message"][data-message]');if(e&&t){var r=e.getAttribute("data-message"),a=JSON.parse(r);a&&a.originalUrl&&(document.location.href=a.originalUrl)}}}():(l.includes(d)&&u.includes("/search")&&r((function(){var t=document.querySelectorAll("a[data-ved]:has(> div[class] > span + svg)"),e=[];t.forEach((function(t){var r=t.previousElementSibling;r&&r.hasAttribute("data-ved")&&e.push(r)}));var r=document.querySelectorAll("a[data-amp]"),n=document.querySelectorAll("a[data-amp-vgi]");[].concat(o(r),o(n),o(t),e).forEach((function(t){f.forEach((function(e){t.removeAttribute(e)}))}))})),l.includes(d)||function(){if(document.querySelector('script[src^="https://cdn.ampproject.org/"]')){var t=n();t&&(document.location.href=t)}}(),l.includes("news.google.")?r((function(){window.self===window.top&&document.querySelectorAll("article > a[jslog]").forEach((function(e){var r=function(e){var r,n=e.substring(e.indexOf(":")+1,e.indexOf("; track:click,vis"));try{r=JSON.parse(atob(n))}catch(t){}if(!r)return null;var a=r.filter((function(t){return"string"==typeof t&&(t.startsWith("http")||t.startsWith("https"))}));return a.length<2?null:a.find((function(e){return!t.test(e)}))||null}(e.getAttribute("jslog"));r&&function(t,e){t.setAttribute("href",e),t.addEventListener("click",(function(t){t.preventDefault(),t.stopPropagation(),document.location.href=e}),!0),a(t)}(e,r)}))})):r((function(){document.querySelectorAll("a[data-amp-cdn]").forEach((function(t){var e=t.href;e.includes("cdn.ampproject.org")&&(e=s+e.substr(e.indexOf("cdn.ampproject.org/wp/s/")+24)),e.substr(8).startsWith("amp.")&&(e=s+e.substr(12)),(e=e.replace("?amp&","?&"))!==t.href&&(t.setAttribute("href",e),t.addEventListener("click",(function(t){t.preventDefault(),t.stopPropagation(),document.location.href=e}),!0),a(t))}))})))}();
 \ No newline at end of file
 diff --git a/components/user_scripts/browser/BUILD.gn b/components/user_scripts/browser/BUILD.gn
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/BUILD.gn
 @@ -0,0 +1,79 @@
@@ -3530,7 +1628,7 @@ new file mode 100755
 +  ]
 +}
 diff --git a/components/user_scripts/browser/file_task_runner.cc b/components/user_scripts/browser/file_task_runner.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/file_task_runner.cc
 @@ -0,0 +1,40 @@
@@ -3575,7 +1673,7 @@ new file mode 100755
 +
 +}  // namespace user_scripts
 diff --git a/components/user_scripts/browser/file_task_runner.h b/components/user_scripts/browser/file_task_runner.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/file_task_runner.h
 @@ -0,0 +1,34 @@
@@ -4098,7 +2196,7 @@ new file mode 100644
 +
 +#endif
 diff --git a/components/user_scripts/browser/user_script_loader.cc b/components/user_scripts/browser/user_script_loader.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/user_script_loader.cc
 @@ -0,0 +1,727 @@
@@ -4830,7 +2928,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/browser/user_script_loader.h b/components/user_scripts/browser/user_script_loader.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/user_script_loader.h
 @@ -0,0 +1,168 @@
@@ -5468,7 +3566,7 @@ new file mode 100644
 +
 +#endif // USERSCRIPTS_BROWSER_USERSCRIPT_PREFS_H_
 diff --git a/components/user_scripts/browser/userscripts_browser_client.cc b/components/user_scripts/browser/userscripts_browser_client.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/userscripts_browser_client.cc
 @@ -0,0 +1,78 @@
@@ -5551,7 +3649,7 @@ new file mode 100755
 +
 +}  // namespace user_scripts
 diff --git a/components/user_scripts/browser/userscripts_browser_client.h b/components/user_scripts/browser/userscripts_browser_client.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/browser/userscripts_browser_client.h
 @@ -0,0 +1,62 @@
@@ -5618,10 +3716,10 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_BROWSER_USERSCRIPTS_BROWSER_CLIENT_H_
 diff --git a/components/user_scripts/common/BUILD.gn b/components/user_scripts/common/BUILD.gn
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/BUILD.gn
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,56 @@
 +# Copyright 2014 The Chromium Authors. All rights reserved.
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
@@ -5669,8 +3767,6 @@ new file mode 100755
 +}
 +
 +mojom("mojom") {
-+  disable_variants = true
-+
 +  sources = [
 +    "mojom/renderer.mojom",
 +  ]
@@ -5681,7 +3777,7 @@ new file mode 100755
 +  ]
 +}
 diff --git a/components/user_scripts/common/constants.h b/components/user_scripts/common/constants.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/constants.h
 @@ -0,0 +1,15 @@
@@ -5701,7 +3797,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_CONSTANTS_H_
 diff --git a/components/user_scripts/common/error_utils.cc b/components/user_scripts/common/error_utils.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/error_utils.cc
 @@ -0,0 +1,54 @@
@@ -5760,7 +3856,7 @@ new file mode 100755
 +
 +}  // namespace user_scripts
 diff --git a/components/user_scripts/common/error_utils.h b/components/user_scripts/common/error_utils.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/error_utils.h
 @@ -0,0 +1,22 @@
@@ -5787,7 +3883,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_ERROR_UTILS_H_
 diff --git a/components/user_scripts/common/host_id.cc b/components/user_scripts/common/host_id.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/host_id.cc
 @@ -0,0 +1,31 @@
@@ -5823,7 +3919,7 @@ new file mode 100755
 +  return type_ == host_id.type_ && id_ == host_id.id_;
 +}
 diff --git a/components/user_scripts/common/host_id.h b/components/user_scripts/common/host_id.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/host_id.h
 @@ -0,0 +1,35 @@
@@ -5880,7 +3976,7 @@ new file mode 100644
 +
 +};
 diff --git a/components/user_scripts/common/script_constants.h b/components/user_scripts/common/script_constants.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/script_constants.h
 @@ -0,0 +1,33 @@
@@ -5918,7 +4014,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_SCRIPT_CONSTANTS_H_
 diff --git a/components/user_scripts/common/url_pattern.cc b/components/user_scripts/common/url_pattern.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/url_pattern.cc
 @@ -0,0 +1,813 @@
@@ -6736,7 +4832,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/common/url_pattern.h b/components/user_scripts/common/url_pattern.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/url_pattern.h
 @@ -0,0 +1,306 @@
@@ -7047,7 +5143,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_URL_PATTERN_H_
 diff --git a/components/user_scripts/common/url_pattern_set.cc b/components/user_scripts/common/url_pattern_set.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/url_pattern_set.cc
 @@ -0,0 +1,229 @@
@@ -7281,7 +5377,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/common/url_pattern_set.h b/components/user_scripts/common/url_pattern_set.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/url_pattern_set.h
 @@ -0,0 +1,103 @@
@@ -7389,7 +5485,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_URL_PATTERN_SET_H_
 diff --git a/components/user_scripts/common/user_script.cc b/components/user_scripts/common/user_script.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/user_script.cc
 @@ -0,0 +1,330 @@
@@ -7724,7 +5820,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/common/user_script.h b/components/user_scripts/common/user_script.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/user_script.h
 @@ -0,0 +1,402 @@
@@ -8209,7 +6305,7 @@ new file mode 100644
 +
 +#endif
 diff --git a/components/user_scripts/common/view_type.cc b/components/user_scripts/common/view_type.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/view_type.cc
 @@ -0,0 +1,37 @@
@@ -8251,7 +6347,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/common/view_type.h b/components/user_scripts/common/view_type.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/common/view_type.h
 @@ -0,0 +1,48 @@
@@ -8304,7 +6400,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_COMMON_VIEW_TYPE_H_
 diff --git a/components/user_scripts/renderer/BUILD.gn b/components/user_scripts/renderer/BUILD.gn
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/BUILD.gn
 @@ -0,0 +1,65 @@
@@ -8374,7 +6470,7 @@ new file mode 100755
 +  ]
 +}
 diff --git a/components/user_scripts/renderer/extension_frame_helper.cc b/components/user_scripts/renderer/extension_frame_helper.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/extension_frame_helper.cc
 @@ -0,0 +1,95 @@
@@ -8474,7 +6570,7 @@ new file mode 100755
 +
 +}  // namespace user_scripts
 diff --git a/components/user_scripts/renderer/extension_frame_helper.h b/components/user_scripts/renderer/extension_frame_helper.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/extension_frame_helper.h
 @@ -0,0 +1,90 @@
@@ -8569,7 +6665,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_EXTENSION_FRAME_HELPER_H_
 diff --git a/components/user_scripts/renderer/injection_host.cc b/components/user_scripts/renderer/injection_host.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/injection_host.cc
 @@ -0,0 +1,16 @@
@@ -8590,7 +6686,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/renderer/injection_host.h b/components/user_scripts/renderer/injection_host.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/injection_host.h
 @@ -0,0 +1,41 @@
@@ -8636,7 +6732,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_INJECTION_HOST_H_
 diff --git a/components/user_scripts/renderer/resources/greasemonkey_api.js b/components/user_scripts/renderer/resources/greasemonkey_api.js
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/resources/greasemonkey_api.js
 @@ -0,0 +1,82 @@
@@ -8723,7 +6819,7 @@ new file mode 100755
 +  }
 +})();
 diff --git a/components/user_scripts/renderer/resources/user_scripts_renderer_resources.grd b/components/user_scripts/renderer/resources/user_scripts_renderer_resources.grd
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/resources/user_scripts_renderer_resources.grd
 @@ -0,0 +1,14 @@
@@ -8742,7 +6838,7 @@ new file mode 100755
 +  </release>
 +</grit>
 diff --git a/components/user_scripts/renderer/script_context.cc b/components/user_scripts/renderer/script_context.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_context.cc
 @@ -0,0 +1,190 @@
@@ -8937,7 +7033,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/script_context.h b/components/user_scripts/renderer/script_context.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_context.h
 @@ -0,0 +1,67 @@
@@ -9009,7 +7105,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_SCRIPT_CONTEXT_H_
 diff --git a/components/user_scripts/renderer/script_injection.cc b/components/user_scripts/renderer/script_injection.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_injection.cc
 @@ -0,0 +1,296 @@
@@ -9310,7 +7406,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/script_injection.h b/components/user_scripts/renderer/script_injection.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_injection.h
 @@ -0,0 +1,155 @@
@@ -9470,7 +7566,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_SCRIPT_INJECTION_H_
 diff --git a/components/user_scripts/renderer/script_injection_manager.cc b/components/user_scripts/renderer/script_injection_manager.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_injection_manager.cc
 @@ -0,0 +1,413 @@
@@ -9888,7 +7984,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/script_injection_manager.h b/components/user_scripts/renderer/script_injection_manager.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_injection_manager.h
 @@ -0,0 +1,100 @@
@@ -9993,7 +8089,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/renderer/script_injector.h b/components/user_scripts/renderer/script_injector.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/script_injector.h
 @@ -0,0 +1,100 @@
@@ -10098,7 +8194,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_SCRIPT_INJECTOR_H_
 diff --git a/components/user_scripts/renderer/scripts_run_info.cc b/components/user_scripts/renderer/scripts_run_info.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/scripts_run_info.cc
 @@ -0,0 +1,31 @@
@@ -10134,7 +8230,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/scripts_run_info.h b/components/user_scripts/renderer/scripts_run_info.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/scripts_run_info.h
 @@ -0,0 +1,70 @@
@@ -10209,7 +8305,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_SCRIPTS_RUN_INFO_H_
 diff --git a/components/user_scripts/renderer/user_script_injector.cc b/components/user_scripts/renderer/user_script_injector.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_injector.cc
 @@ -0,0 +1,227 @@
@@ -10441,7 +8537,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/user_script_injector.h b/components/user_scripts/renderer/user_script_injector.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_injector.h
 @@ -0,0 +1,86 @@
@@ -10532,7 +8628,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_USER_SCRIPT_INJECTOR_H_
 diff --git a/components/user_scripts/renderer/user_script_set.cc b/components/user_scripts/renderer/user_script_set.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_set.cc
 @@ -0,0 +1,260 @@
@@ -10797,7 +8893,7 @@ new file mode 100755
 +
 +}  // namespace extensions
 diff --git a/components/user_scripts/renderer/user_script_set.h b/components/user_scripts/renderer/user_script_set.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_set.h
 @@ -0,0 +1,101 @@
@@ -10903,7 +8999,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_USER_SCRIPT_SET_H_
 diff --git a/components/user_scripts/renderer/user_script_set_manager.cc b/components/user_scripts/renderer/user_script_set_manager.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_set_manager.cc
 @@ -0,0 +1,65 @@
@@ -10973,7 +9069,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/renderer/user_script_set_manager.h b/components/user_scripts/renderer/user_script_set_manager.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_script_set_manager.h
 @@ -0,0 +1,56 @@
@@ -11034,7 +9130,7 @@ new file mode 100755
 +
 +#endif
 diff --git a/components/user_scripts/renderer/user_scripts_dispatcher.cc b/components/user_scripts/renderer/user_scripts_dispatcher.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_scripts_dispatcher.cc
 @@ -0,0 +1,64 @@
@@ -11103,7 +9199,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/renderer/user_scripts_dispatcher.h b/components/user_scripts/renderer/user_scripts_dispatcher.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_scripts_dispatcher.h
 @@ -0,0 +1,67 @@
@@ -11175,7 +9271,7 @@ new file mode 100755
 +
 +#endif
 diff --git a/components/user_scripts/renderer/user_scripts_renderer_client.cc b/components/user_scripts/renderer/user_scripts_renderer_client.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_scripts_renderer_client.cc
 @@ -0,0 +1,108 @@
@@ -11288,7 +9384,7 @@ new file mode 100755
 +
 +}
 diff --git a/components/user_scripts/renderer/user_scripts_renderer_client.h b/components/user_scripts/renderer/user_scripts_renderer_client.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/user_scripts_renderer_client.h
 @@ -0,0 +1,38 @@
@@ -11331,7 +9427,7 @@ new file mode 100755
 +
 +#endif
 diff --git a/components/user_scripts/renderer/web_ui_injection_host.cc b/components/user_scripts/renderer/web_ui_injection_host.cc
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/web_ui_injection_host.cc
 @@ -0,0 +1,40 @@
@@ -11376,7 +9472,7 @@ new file mode 100755
 +  return id().id();
 +}
 diff --git a/components/user_scripts/renderer/web_ui_injection_host.h b/components/user_scripts/renderer/web_ui_injection_host.h
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/renderer/web_ui_injection_host.h
 @@ -0,0 +1,31 @@
@@ -11412,7 +9508,7 @@ new file mode 100755
 +
 +#endif  // USERSCRIPTS_RENDERER_WEB_UI_INJECTION_HOST_H_
 diff --git a/components/user_scripts/strings/userscripts_strings.grdp b/components/user_scripts/strings/userscripts_strings.grdp
-new file mode 100755
+new file mode 100644
 --- /dev/null
 +++ b/components/user_scripts/strings/userscripts_strings.grdp
 @@ -0,0 +1,54 @@
@@ -11491,7 +9587,7 @@ new file mode 100644
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
-@@ -1406,6 +1406,12 @@
+@@ -1417,6 +1417,12 @@
      "META": {"sizes": {"includes": [50]}},
      "includes": [7505],
    },
@@ -11504,4 +9600,3 @@ diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_
    # END components/ section.
  
    # START ios/ section.
---

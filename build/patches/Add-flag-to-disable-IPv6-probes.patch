@@ -4,15 +4,12 @@ Subject: Add flag to disable IPv6 probes
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../about_flags_cc/add-flag-to-disable-IPv6-probes.inc    | 8 ++++++++
- .../base/features_cc/add-flag-to-disable-IPv6-probes.inc  | 3 +++
- .../base/features_h/add-flag-to-disable-IPv6-probes.inc   | 2 ++
- net/BUILD.gn                                              | 1 +
- net/dns/host_resolver_manager.cc                          | 8 ++++++++
+ .../browser/about_flags_cc/add-flag-to-disable-IPv6-probes.inc    | 8 ++++++++
+ .../net/base/features_cc/add-flag-to-disable-IPv6-probes.inc      | 3 +++
+ .../net/base/features_h/add-flag-to-disable-IPv6-probes.inc       | 2 ++
+ net/BUILD.gn                                                      | 1 +
+ net/dns/host_resolver_manager.cc                                  | 8 ++++++++
  5 files changed, 22 insertions(+)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/add-flag-to-disable-IPv6-probes.inc
- create mode 100644 cromite_flags/net/base/features_cc/add-flag-to-disable-IPv6-probes.inc
- create mode 100644 cromite_flags/net/base/features_h/add-flag-to-disable-IPv6-probes.inc
 
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/add-flag-to-disable-IPv6-probes.inc b/cromite_flags/chrome/browser/about_flags_cc/add-flag-to-disable-IPv6-probes.inc
 new file mode 100644
@@ -45,7 +42,7 @@ new file mode 100644
 diff --git a/net/BUILD.gn b/net/BUILD.gn
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1220,6 +1220,7 @@ component("net") {
+@@ -1273,6 +1273,7 @@ component("net") {
      ":net_deps",
      "//components/network_time/time_tracker",
      "//components/unexportable_keys",
@@ -56,7 +53,7 @@ diff --git a/net/BUILD.gn b/net/BUILD.gn
 diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
 --- a/net/dns/host_resolver_manager.cc
 +++ b/net/dns/host_resolver_manager.cc
-@@ -114,6 +114,7 @@
+@@ -115,6 +115,7 @@
  #include "net/log/net_log_event_type.h"
  #include "net/log/net_log_source.h"
  #include "net/log/net_log_source_type.h"
@@ -64,7 +61,7 @@ diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
  #include "net/log/net_log_with_source.h"
  #include "net/socket/client_socket_factory.h"
  #include "net/url_request/url_request_context.h"
-@@ -1592,6 +1593,13 @@ int HostResolverManager::StartIPv6ReachabilityCheck(
+@@ -1600,6 +1601,13 @@ int HostResolverManager::StartIPv6ReachabilityCheck(
      return OK;
    }
  
@@ -78,4 +75,3 @@ diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
    if (probing_ipv6_) {
      ipv6_request_callbacks_.push_back(std::move(callback));
      return ERR_IO_PENDING;
---

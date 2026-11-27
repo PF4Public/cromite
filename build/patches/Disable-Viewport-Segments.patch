@@ -7,10 +7,9 @@ since it exposes the geometry of the fold.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../blink/common/features_cc/Disable-ViewportSegments.inc      | 1 +
- .../blink/renderer/platform/runtime_enabled_features.json5     | 3 +--
+ .../third_party/blink/common/features_cc/Disable-ViewportSegments.inc  | 1 +
+ third_party/blink/renderer/platform/runtime_enabled_features.json5     | 3 +--
  2 files changed, 2 insertions(+), 2 deletions(-)
- create mode 100644 cromite_flags/third_party/blink/common/features_cc/Disable-ViewportSegments.inc
 
 diff --git a/cromite_flags/third_party/blink/common/features_cc/Disable-ViewportSegments.inc b/cromite_flags/third_party/blink/common/features_cc/Disable-ViewportSegments.inc
 new file mode 100644
@@ -21,7 +20,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -6712,8 +6712,7 @@
+@@ -7289,8 +7289,7 @@
        status: "stable",
      },
      {
@@ -30,5 +29,4 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
 +      name: "ViewportSegments", status: "test", public: true
      },
      {
-       name: "ViewTransitionAsyncFinished",
---
+       name: "ViewTransitionLongCallbackTimeoutForTesting",

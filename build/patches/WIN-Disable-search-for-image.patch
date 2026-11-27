@@ -18,4 +18,3 @@ diff --git a/components/renderer_context_menu/context_menu_content_type.cc b/com
  
      case ITEM_GROUP_GLICSHAREIMAGE:
        // Image menu items imply glic share image item.
---

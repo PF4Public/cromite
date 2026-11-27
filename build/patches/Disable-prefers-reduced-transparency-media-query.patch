@@ -4,16 +4,16 @@ Subject: Disable prefers-reduced-transparency media query
 
 This feature can be used for fingerprinting as it exposes a user preference
 ---
- third_party/blink/renderer/core/css/media_query_exp.cc        | 2 +-
- .../blink/renderer/core/css/parser/media_query_parser.cc      | 4 ++--
- .../blink/renderer/core/preferences/preference_manager.idl    | 2 +-
- .../blink/renderer/platform/runtime_enabled_features.json5    | 4 ++++
+ third_party/blink/renderer/core/css/media_query_exp.cc             | 2 +-
+ third_party/blink/renderer/core/css/parser/media_query_parser.cc   | 4 ++--
+ third_party/blink/renderer/core/preferences/preference_manager.idl | 2 +-
+ third_party/blink/renderer/platform/runtime_enabled_features.json5 | 4 ++++
  4 files changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/third_party/blink/renderer/core/css/media_query_exp.cc b/third_party/blink/renderer/core/css/media_query_exp.cc
 --- a/third_party/blink/renderer/core/css/media_query_exp.cc
 +++ b/third_party/blink/renderer/core/css/media_query_exp.cc
-@@ -138,7 +138,7 @@ static inline bool FeatureWithValidIdent(const String& media_feature,
+@@ -136,7 +136,7 @@ static inline bool FeatureWithValidIdent(const String& media_feature,
    }
  
    if (media_feature ==
@@ -25,7 +25,7 @@ diff --git a/third_party/blink/renderer/core/css/media_query_exp.cc b/third_part
 diff --git a/third_party/blink/renderer/core/css/parser/media_query_parser.cc b/third_party/blink/renderer/core/css/parser/media_query_parser.cc
 --- a/third_party/blink/renderer/core/css/parser/media_query_parser.cc
 +++ b/third_party/blink/renderer/core/css/parser/media_query_parser.cc
-@@ -81,8 +81,8 @@ bool MediaQueryParser::MediaQueryFeatureSet::IsAllowedWithoutValue(
+@@ -84,8 +84,8 @@ bool MediaQueryParser::MediaQueryFeatureSet::IsAllowedWithoutValue(
           feature == media_feature_names::kUpdateMediaFeature ||
           (feature == media_feature_names::kPrefersReducedDataMediaFeature &&
            RuntimeEnabledFeatures::PrefersReducedDataEnabled()) ||
@@ -50,7 +50,7 @@ diff --git a/third_party/blink/renderer/core/preferences/preference_manager.idl 
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -4802,6 +4802,10 @@
+@@ -5235,6 +5235,10 @@
        name: "PrefersReducedData",
        status: "experimental",
      },
@@ -61,4 +61,3 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
      {
        name: "PrefetchAndPrerenderActivationBeacon",
        origin_trial_feature_name: "PrefetchAndPrerenderActivationBeacon",
---

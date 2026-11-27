@@ -11,27 +11,23 @@ Require: Timezone-customization.patch
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../chrome_content_renderer_client.cc         |  2 +-
- .../renderer/content_settings_agent_impl.cc   |  9 ++++++++-
- .../renderer/content_settings_agent_impl.h    |  2 ++
- content/browser/speech/tts_android.cc         |  2 +-
- content/browser/speech/tts_win.cc             |  2 +-
- .../Disable-speechSynthesis-getVoices-API.inc |  8 ++++++++
- .../Disable-speechSynthesis-getVoices-API.inc |  2 ++
- .../Disable-speechSynthesis-getVoices-API.inc |  3 +++
- .../Disable-speechSynthesis-getVoices-API.inc |  1 +
- .../platform/web_content_settings_client.h    |  2 ++
- .../modules/speech/speech_synthesis.cc        | 19 ++++++++++++++++---
+ chrome/renderer/chrome_content_renderer_client.cc     |  2 +-
+ .../renderer/content_settings_agent_impl.cc           |  9 ++++++++-
+ .../renderer/content_settings_agent_impl.h            |  2 ++
+ content/browser/speech/tts_android.cc                 |  2 +-
+ content/browser/speech/tts_win.cc                     |  2 +-
+ .../Disable-speechSynthesis-getVoices-API.inc         |  8 ++++++++
+ .../Disable-speechSynthesis-getVoices-API.inc         |  2 ++
+ .../Disable-speechSynthesis-getVoices-API.inc         |  3 +++
+ .../Disable-speechSynthesis-getVoices-API.inc         |  1 +
+ .../public/platform/web_content_settings_client.h     |  2 ++
+ .../blink/renderer/modules/speech/speech_synthesis.cc | 19 ++++++++++++++++---
  11 files changed, 45 insertions(+), 7 deletions(-)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Disable-speechSynthesis-getVoices-API.inc
- create mode 100644 cromite_flags/media/base/media_switches_cc/Disable-speechSynthesis-getVoices-API.inc
- create mode 100644 cromite_flags/third_party/blink/common/features_cc/Disable-speechSynthesis-getVoices-API.inc
- create mode 100644 cromite_flags/third_party/blink/common/features_h/Disable-speechSynthesis-getVoices-API.inc
 
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -1422,7 +1422,7 @@ ChromeContentRendererClient::CreateWorkerContentSettingsClient(
+@@ -1500,7 +1500,7 @@ ChromeContentRendererClient::CreateWorkerContentSettingsClient(
  std::unique_ptr<media::SpeechRecognitionClient>
  ChromeContentRendererClient::CreateSpeechRecognitionClient(
      content::RenderFrame* render_frame) {
@@ -120,8 +116,8 @@ new file mode 100644
 --- /dev/null
 +++ b/cromite_flags/media/base/media_switches_cc/Disable-speechSynthesis-getVoices-API.inc
 @@ -0,0 +1,2 @@
-+SET_CROMITE_FEATURE_DISABLED(kLiveCaption);
-+SET_CROMITE_FEATURE_DISABLED(kLiveCaptionWebAudio);
++SET_CROMITE_FEATURE_DISABLED_W_NAMESPACE(media, kLiveCaption);
++SET_CROMITE_FEATURE_DISABLED_W_NAMESPACE(media, kLiveCaptionWebAudio);
 diff --git a/cromite_flags/third_party/blink/common/features_cc/Disable-speechSynthesis-getVoices-API.inc b/cromite_flags/third_party/blink/common/features_cc/Disable-speechSynthesis-getVoices-API.inc
 new file mode 100644
 --- /dev/null
@@ -187,4 +183,3 @@ diff --git a/third_party/blink/renderer/modules/speech/speech_synthesis.cc b/thi
    }
    VoicesDidChange();
  }
---

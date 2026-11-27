@@ -7,25 +7,19 @@ user choice in desktop platforms.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../browser/chrome_content_browser_client.cc  | 36 ++++++-
- ...eInsecurePrivateNetworkContentSetting.java | 93 +++++++++++++++++++
- .../insecure_private_network.grdp             | 18 ++++
- .../insecure_private_network.inc              | 25 +++++
- .../INSECURE_PRIVATE_NETWORK.inc              |  3 +
- .../local_network_access_util.cc              |  6 +-
- ...rivate-network-access-content-settings.inc |  2 +
- services/network/public/cpp/features.cc       |  2 +-
- 8 files changed, 178 insertions(+), 7 deletions(-)
- create mode 100644 components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/BromiteInsecurePrivateNetworkContentSetting.java
- create mode 100644 components/browser_ui/strings/bromite_content_settings/insecure_private_network.grdp
- create mode 100644 components/content_settings/core/browser/bromite_content_settings/insecure_private_network.inc
- create mode 100644 components/content_settings/core/common/bromite_content_settings/INSECURE_PRIVATE_NETWORK.inc
- create mode 100644 cromite_flags/services/network/public/cpp/features_cc/Private-network-access-content-settings.inc
+ chrome/browser/chrome_content_browser_client.cc    | 36 ++++++++++++++++++++--
+ .../insecure_private_network.grdp                  | 18 +++++++++++
+ .../insecure_private_network.inc                   | 25 +++++++++++++++
+ .../INSECURE_PRIVATE_NETWORK.inc                   |  3 ++
+ .../renderer_host/local_network_access_util.cc     |  6 ++--
+ .../Private-network-access-content-settings.inc    |  2 ++
+ services/network/public/cpp/features.cc            |  2 +-
+ 7 files changed, 85 insertions(+), 7 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -4155,6 +4155,31 @@ bool ShouldPromptOnMultipleMatchingCertificates(const Profile* profile) {
+@@ -4228,6 +4228,31 @@ bool ShouldPromptOnMultipleMatchingCertificates(const Profile* profile) {
    return false;
  }
  
@@ -57,7 +51,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  }  // namespace
  
  base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
-@@ -8074,12 +8099,17 @@ content::ContentBrowserClient::LocalNetworkAccessRequestPolicyOverride
+@@ -8404,12 +8429,17 @@ content::ContentBrowserClient::LocalNetworkAccessRequestPolicyOverride
  ChromeContentBrowserClient::ShouldOverrideLocalNetworkAccessRequestPolicy(
      content::BrowserContext* browser_context,
      const url::Origin& origin) {
@@ -78,104 +72,6 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  
    Profile* profile = Profile::FromBrowserContext(browser_context);
  
-diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/BromiteInsecurePrivateNetworkContentSetting.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/BromiteInsecurePrivateNetworkContentSetting.java
-new file mode 100644
---- /dev/null
-+++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/BromiteInsecurePrivateNetworkContentSetting.java
-@@ -0,0 +1,93 @@
-+/*
-+    This file is part of Bromite.
-+
-+    Bromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Bromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.components.browser_ui.site_settings.impl;
-+
-+import org.chromium.components.browser_ui.site_settings.R;
-+
-+import org.chromium.components.browser_ui.site_settings.BromiteCustomContentSetting;
-+import org.chromium.components.browser_ui.site_settings.ContentSettingsResources;
-+import org.chromium.components.browser_ui.site_settings.SiteSettingsCategory;
-+import org.chromium.components.content_settings.ContentSetting;
-+import org.chromium.components.content_settings.ContentSettingsType;
-+import org.chromium.content_public.browser.BrowserContextHandle;
-+
-+import androidx.annotation.Nullable;
-+import androidx.preference.Preference;
-+import androidx.preference.PreferenceScreen;
-+
-+import java.util.ArrayList;
-+
-+public class BromiteInsecurePrivateNetworkContentSetting extends BromiteCustomContentSetting {
-+    public BromiteInsecurePrivateNetworkContentSetting() {
-+        super(/*contentSettingsType*/ ContentSettingsType.INSECURE_PRIVATE_NETWORK,
-+              /*defaultEnabledValue*/ ContentSetting.ALLOW,
-+              /*defaultDisabledValue*/ ContentSetting.BLOCK,
-+              /*allowException*/ true,
-+              /*preferenceKey*/ "insecure_private_network",
-+              /*profilePrefKey*/ "insecure_private_network");
-+    }
-+
-+    @Override
-+    public ContentSettingsResources.ResourceItem getResourceItem() {
-+        return new ContentSettingsResources.ResourceItem(
-+            /*icon*/ R.drawable.web_asset,
-+            /*title*/ R.string.insecure_private_network_permission_title,
-+            /*defaultEnabledValue*/ getDefaultEnabledValue(),
-+            /*defaultDisabledValue*/ getDefaultDisabledValue(),
-+            /*enabledSummary*/ R.string.website_settings_category_insecure_private_network_allowed,
-+            /*disabledSummary*/ R.string.website_settings_category_insecure_private_network_blocked,
-+            /*summaryOverrideForScreenReader*/ 0);
-+    }
-+
-+    @Override
-+    public int getCategorySummary(@Nullable @ContentSetting int value) {
-+        switch (value) {
-+            case ContentSetting.ALLOW:
-+                return R.string.website_settings_category_insecure_private_network_allowed;
-+            case ContentSetting.BLOCK:
-+                return R.string.website_settings_category_insecure_private_network_blocked;
-+            default:
-+                return 0;
-+        }
-+    }
-+
-+    @Override
-+    public int getCategoryDescription() {
-+        return R.string.settings_site_settings_insecure_private_network_description;
-+    }
-+
-+    @Override
-+    public boolean requiresTriStateContentSetting() {
-+        return false;
-+    }
-+
-+    @Override
-+    public boolean showOnlyDescriptions() {
-+        return true;
-+    }
-+
-+    @Override
-+    public int getAddExceptionDialogMessage() {
-+        return R.string.website_settings_category_insecure_private_network_allowed;
-+    }
-+
-+    @Override
-+    public @Nullable Boolean considerException(SiteSettingsCategory category, @ContentSetting int value) {
-+        return value != ContentSetting.BLOCK;
-+    }
-+}
 diff --git a/components/browser_ui/strings/bromite_content_settings/insecure_private_network.grdp b/components/browser_ui/strings/bromite_content_settings/insecure_private_network.grdp
 new file mode 100644
 --- /dev/null
@@ -240,7 +136,7 @@ new file mode 100644
 diff --git a/content/browser/renderer_host/local_network_access_util.cc b/content/browser/renderer_host/local_network_access_util.cc
 --- a/content/browser/renderer_host/local_network_access_util.cc
 +++ b/content/browser/renderer_host/local_network_access_util.cc
-@@ -121,13 +121,13 @@ Policy DerivePolicyForNonSecureContext(
+@@ -125,13 +125,13 @@ Policy DerivePolicyForNonSecureContext(
        // Requests from the `unknown` address space are controlled separately
        // because it is unclear why they happen in the first place. The goal is
        // to reduce instances of this happening before enabling this feature.
@@ -256,7 +152,7 @@ diff --git a/content/browser/renderer_host/local_network_access_util.cc b/conten
      case AddressSpace::kPublic:
      case AddressSpace::kLoopback:
        // Private network requests from non secure contexts are blocked if the
-@@ -137,7 +137,7 @@ Policy DerivePolicyForNonSecureContext(
+@@ -141,7 +141,7 @@ Policy DerivePolicyForNonSecureContext(
        // has no effect. Indeed, requests initiated from the local address space
        // are never considered private network requests - they cannot target
        // more-private address spaces.
@@ -275,7 +171,7 @@ new file mode 100644
 diff --git a/services/network/public/cpp/features.cc b/services/network/public/cpp/features.cc
 --- a/services/network/public/cpp/features.cc
 +++ b/services/network/public/cpp/features.cc
-@@ -240,7 +240,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -227,7 +227,7 @@ BASE_FEATURE_PARAM(bool,
                     kLocalNetworkAccessChecksWarn,
                     &kLocalNetworkAccessChecks,
                     /*name=*/"LocalNetworkAccessChecksWarn",
@@ -284,4 +180,3 @@ diff --git a/services/network/public/cpp/features.cc b/services/network/public/c
  
  // Enables Local Network Access checks for WebRTC.
  // Blocks local network requests without user permission to prevent exploitation
---

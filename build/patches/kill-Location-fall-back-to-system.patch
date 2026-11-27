@@ -4,15 +4,14 @@ Subject: kill Location, fall back to system
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- services/device/geolocation/BUILD.gn          |  1 -
- .../geolocation/LocationProviderFactory.java  | 20 ++-----------------
- services/device/public/cpp/device_features.cc |  3 ++-
- 3 files changed, 4 insertions(+), 20 deletions(-)
+ services/device/geolocation/BUILD.gn          | 1 -
+ services/device/public/cpp/device_features.cc | 3 ++-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/services/device/geolocation/BUILD.gn b/services/device/geolocation/BUILD.gn
 --- a/services/device/geolocation/BUILD.gn
 +++ b/services/device/geolocation/BUILD.gn
-@@ -159,7 +159,6 @@ if (is_android) {
+@@ -157,7 +157,6 @@ if (is_android) {
        "android/java/src/org/chromium/device/geolocation/LocationProviderAdapter.java",
        "android/java/src/org/chromium/device/geolocation/LocationProviderAndroid.java",
        "android/java/src/org/chromium/device/geolocation/LocationProviderFactory.java",
@@ -20,44 +19,10 @@ diff --git a/services/device/geolocation/BUILD.gn b/services/device/geolocation/
      ]
  
      deps = [
-diff --git a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderFactory.java b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderFactory.java
---- a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderFactory.java
-+++ b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderFactory.java
-@@ -56,28 +56,12 @@ public class LocationProviderFactory {
- 
-     @CalledByNative
-     public static void useGmsCoreLocationProvider() {
--        sUseGmsCoreLocationProvider = true;
-+        sUseGmsCoreLocationProvider = false;
-     }
- 
-     public static LocationProvider create() {
-         if (sProviderImpl != null) return sProviderImpl;
--
--        if (sUseGmsCoreLocationProvider
--                && LocationProviderGmsCore.isGooglePlayServicesAvailable(
--                        ContextUtils.getApplicationContext())) {
--            sProviderImpl = new LocationProviderGmsCore(ContextUtils.getApplicationContext());
--            RecordHistogram.recordEnumeratedHistogram(
--                    "Geolocation.AndroidLocationProvider.ProviderType",
--                    LocationProviderType.GMS_CORE,
--                    LocationProviderType.COUNT);
--
--        } else {
--            sProviderImpl = new LocationProviderAndroid(ContextUtils.getApplicationContext());
--            RecordHistogram.recordEnumeratedHistogram(
--                    "Geolocation.AndroidLocationProvider.ProviderType",
--                    LocationProviderType.ANDROID,
--                    LocationProviderType.COUNT);
--        }
-+        sProviderImpl = new LocationProviderAndroid(ContextUtils.getApplicationContext());
-         return sProviderImpl;
-     }
- 
 diff --git a/services/device/public/cpp/device_features.cc b/services/device/public/cpp/device_features.cc
 --- a/services/device/public/cpp/device_features.cc
 +++ b/services/device/public/cpp/device_features.cc
-@@ -113,6 +113,7 @@ BASE_FEATURE(kLocationProviderManager, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -119,6 +119,7 @@ BASE_FEATURE(kLocationProviderManager, base::FEATURE_ENABLED_BY_DEFAULT);
  #else
  BASE_FEATURE(kLocationProviderManager, base::FEATURE_DISABLED_BY_DEFAULT);
  #endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
@@ -65,7 +30,7 @@ diff --git a/services/device/public/cpp/device_features.cc b/services/device/pub
  
  #if BUILDFLAG(IS_ANDROID)
  // Enables registering & unregistering of the Battery Status Manager broadcast
-@@ -161,7 +162,7 @@ const base::FeatureParam<device::mojom::LocationProviderManagerMode>
+@@ -170,7 +171,7 @@ const base::FeatureParam<device::mojom::LocationProviderManagerMode>
  const base::FeatureParam<device::mojom::LocationProviderManagerMode>
      kLocationProviderManagerParam{
          &kLocationProviderManager, "LocationProviderManagerMode",
@@ -74,4 +39,3 @@ diff --git a/services/device/public/cpp/device_features.cc b/services/device/pub
          &location_provider_manager_mode_options};
  #endif  // BUILDFLAG(IS_MAC)
  
---

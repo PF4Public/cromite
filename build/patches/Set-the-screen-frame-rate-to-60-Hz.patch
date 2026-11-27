@@ -9,31 +9,27 @@ The feature can be disabled using the throttle-main-thread-to-60hz flag (enabled
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- cc/base/features.cc                           |  9 ++-------
- cc/scheduler/scheduler_state_machine.cc       | 20 ++++++++++++++-----
- .../java/res/xml/privacy_preferences.xml      |  6 ++++++
- chrome/browser/about_flags.cc                 |  6 +++---
- .../browser/chrome_content_browser_client.cc  | 11 ++++++++++
- .../Set-the-screen-frame-rate-to-60-Hz.grdp   |  9 +++++++++
- components/viz/common/features.cc             |  3 +++
- .../common/frame_sinks/begin_frame_source.cc  | 14 ++++++++++++-
- .../common/frame_sinks/begin_frame_source.h   |  1 +
- .../frame_sinks/delay_based_time_source.cc    |  2 +-
- components/viz/service/display/display.cc     | 18 +++++++++++++++--
- .../external_begin_frame_source_android.cc    | 13 ++++++++++++
- .../external_begin_frame_source_android.h     |  2 ++
- .../root_compositor_frame_sink_impl.cc        | 10 ++++++++--
- .../Set-the-screen-frame-rate-to-60-Hz.inc    |  7 +++++++
- .../core/animation/animation_clock.cc         | 11 +++++++---
- .../core/view_transition/view_transition.cc   |  2 ++
- 17 files changed, 120 insertions(+), 24 deletions(-)
- create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Set-the-screen-frame-rate-to-60-Hz.grdp
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Set-the-screen-frame-rate-to-60-Hz.inc
+ cc/base/features.cc                                  |  9 ++-------
+ cc/scheduler/scheduler_state_machine.cc              | 20 +++++++++++++++-----
+ chrome/browser/about_flags.cc                        |  6 +++---
+ chrome/browser/chrome_content_browser_client.cc      | 11 +++++++++++
+ components/viz/common/features.cc                    |  3 +++
+ .../viz/common/frame_sinks/begin_frame_source.cc     | 14 +++++++++++++-
+ .../viz/common/frame_sinks/begin_frame_source.h      |  1 +
+ .../common/frame_sinks/delay_based_time_source.cc    |  2 +-
+ components/viz/service/display/display.cc            | 18 ++++++++++++++++--
+ .../external_begin_frame_source_android.cc           | 13 +++++++++++++
+ .../external_begin_frame_source_android.h            |  2 ++
+ .../frame_sinks/root_compositor_frame_sink_impl.cc   | 10 ++++++++--
+ .../Set-the-screen-frame-rate-to-60-Hz.inc           |  7 +++++++
+ .../blink/renderer/core/animation/animation_clock.cc | 11 ++++++++---
+ .../renderer/core/view_transition/view_transition.cc |  2 ++
+ 15 files changed, 105 insertions(+), 24 deletions(-)
 
 diff --git a/cc/base/features.cc b/cc/base/features.cc
 --- a/cc/base/features.cc
 +++ b/cc/base/features.cc
-@@ -158,6 +158,7 @@ BASE_FEATURE(kInitImageDecodeLastUseTime, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -170,6 +170,7 @@ BASE_FEATURE(kInitImageDecodeLastUseTime, base::FEATURE_ENABLED_BY_DEFAULT);
  
  BASE_FEATURE(kThrottleRepeatedNoDamageFrames,
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -41,7 +37,7 @@ diff --git a/cc/base/features.cc b/cc/base/features.cc
  
  BASE_FEATURE_PARAM(int,
                     kThrottleRepeatedNoDamageFramesThreshold1,
-@@ -184,13 +185,7 @@ BASE_FEATURE_PARAM(int,
+@@ -196,13 +197,7 @@ BASE_FEATURE_PARAM(int,
                     2);
  
  // Enabled on Android, after a field trial showed improvements.
@@ -54,8 +50,8 @@ diff --git a/cc/base/features.cc b/cc/base/features.cc
 -);
 +CROMITE_FEATURE(kThrottleMainFrameTo60Hz, "ThrottleMainFrameTo60Hz", base::FEATURE_ENABLED_BY_DEFAULT);
  
- #if BUILDFLAG(IS_ANDROID)
- BASE_FEATURE(kThrottleMainFrameTo60HzWebView,
+ BASE_FEATURE(kThrottleOffscreenCanvasTo60Hz, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
 diff --git a/cc/scheduler/scheduler_state_machine.cc b/cc/scheduler/scheduler_state_machine.cc
 --- a/cc/scheduler/scheduler_state_machine.cc
 +++ b/cc/scheduler/scheduler_state_machine.cc
@@ -72,16 +68,16 @@ diff --git a/cc/scheduler/scheduler_state_machine.cc b/cc/scheduler/scheduler_st
  #else
    return true;
  #endif
-@@ -1483,6 +1479,8 @@ void SchedulerStateMachine::FrameIntervalUpdated(
+@@ -1461,6 +1457,8 @@ base::TimeDelta SchedulerStateMachine::GetMainFrameThrottledInterval(
    //
    // Apply some slack, so that if for some reason the interval is a bit larger
    // than 8.33333333333333ms, then we catch it still.
 +#if !BUILDFLAG(IS_ANDROID)
 +#endif
    bool fast_vsync_interval =
+       frame_interval.is_positive() &&
        frame_interval < base::Hertz(120) * (1 / kFrameThrottlingSlackFactor);
-   if (fast_vsync_interval && IsEligibleToThrottleMainFrameRate()) {
-@@ -1809,6 +1807,11 @@ void SchedulerStateMachine::UpdateConsecutiveNoDamageThrottlingInterval() {
+@@ -1816,6 +1814,11 @@ void SchedulerStateMachine::UpdateConsecutiveNoDamageThrottlingInterval() {
      return;
    }
  
@@ -93,7 +89,7 @@ diff --git a/cc/scheduler/scheduler_state_machine.cc b/cc/scheduler/scheduler_st
    if (DisableThrottlingDueToHighFramerateRequests()) {
      consecutive_no_damage_main_frames_ = 0;
      main_frame_consecutive_no_damage_throttled_interval_ = base::TimeDelta();
-@@ -1840,6 +1843,13 @@ bool SchedulerStateMachine::DisableThrottlingDueToHighFramerateRequests()
+@@ -1847,6 +1850,13 @@ bool SchedulerStateMachine::DisableThrottlingDueToHighFramerateRequests()
  }
  
  base::TimeDelta SchedulerStateMachine::MainFrameThrottledInterval() const {
@@ -107,26 +103,10 @@ diff --git a/cc/scheduler/scheduler_state_machine.cc b/cc/scheduler/scheduler_st
    if (DisableThrottlingDueToHighFramerateRequests()) {
      return base::TimeDelta();
    } else {
-diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
---- a/chrome/android/java/res/xml/privacy_preferences.xml
-+++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -88,6 +88,12 @@ found in the LICENSE file.
-         android:summary="@string/tab_switcher_list_mode_summary"
-         app:featureName="TabSwitcherListMode"
-         app:needRestart="true" />
-+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-+        android:key="throttle_main_thread_to_60hz"
-+        android:title="@string/throttle_main_thread_to_60hz_title"
-+        android:summary="@string/throttle_main_thread_to_60hz_summary"
-+        app:featureName="throttle-main-thread-to-60hz"
-+        app:needRestart="true" />
-     <PreferenceCategory
-         android:key="security_section"
-       android:title="@string/security_section_title" />
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -11255,9 +11255,9 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -11466,9 +11466,9 @@ const FeatureEntry kFeatureEntries[] = {
       FEATURE_VALUE_TYPE(::features::kBlockRootWindowAccessibleNameChangeEvent)},
  #endif  // BUILDFLAG(IS_MAC)
  
@@ -142,15 +122,15 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -55,6 +55,7 @@
+@@ -57,6 +57,7 @@
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "build/config/chromebox_for_meetings/buildflags.h"  // PLATFORM_CFM
 +#include "cc/base/features.h"
  #include "chrome/browser/accessibility/caption_settings_dialog.h"
- #include "chrome/browser/after_startup_task_utils.h"
- #include "chrome/browser/ai/ai_manager.h"
-@@ -336,6 +337,7 @@
+ #include "chrome/browser/accessibility/page_colors_controller.h"
+ #include "chrome/browser/actor/actor_commit_deferring_condition.h"
+@@ -354,6 +355,7 @@
  #include "components/variations/variations_associated_data.h"
  #include "components/variations/variations_switches.h"
  #include "components/version_info/version_info.h"
@@ -158,7 +138,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "components/webapps/common/web_app_id.h"
  #include "components/webui/chrome_urls/pref_names.h"
  #include "content/public/browser/browser_accessibility_state.h"
-@@ -2934,6 +2936,15 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -3142,6 +3144,15 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
    command_line->AppendSwitchASCII(ash::switches::kHomedir, homedir.value());
  #endif
  
@@ -174,20 +154,6 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
    if (process_type == switches::kRendererProcess) {
      content::RenderProcessHost* process =
          content::RenderProcessHost::FromID(child_process_id);
-diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Set-the-screen-frame-rate-to-60-Hz.grdp b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Set-the-screen-frame-rate-to-60-Hz.grdp
-new file mode 100644
---- /dev/null
-+++ b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Set-the-screen-frame-rate-to-60-Hz.grdp
-@@ -0,0 +1,9 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<grit-part>
-+    <message name="IDS_THROTTLE_MAIN_THREAD_TO_60HZ_TITLE" desc="Text for 'Allow custom tab intents' settings-privacy option.">
-+        Throttle frame rate to 60hz
-+    </message>
-+    <message name="IDS_THROTTLE_MAIN_THREAD_TO_60HZ_SUMMARY" desc="Summary text for 'Allow custom tab intents' settings-privacy option.">
-+        Throttle compositor frame rate to 60fps, even when VSync rate is higher.
-+    </message>
-+</grit-part>
 diff --git a/components/viz/common/features.cc b/components/viz/common/features.cc
 --- a/components/viz/common/features.cc
 +++ b/components/viz/common/features.cc
@@ -197,9 +163,9 @@ diff --git a/components/viz/common/features.cc b/components/viz/common/features.
  #include "ui/gl/gl_switches.h"
 +#include "cc/base/features.h"
  
- #if BUILDFLAG(IS_ANDROID)
- #include "base/android/device_info.h"
-@@ -429,6 +430,8 @@ int MaxOverlaysConsidered() {
+ 
+ #if BUILDFLAG(IS_WIN)
+@@ -512,6 +513,8 @@ int MaxOverlaysConsidered() {
  }
  
  bool ShouldOnBeginFrameThrottleVideo() {
@@ -249,7 +215,7 @@ diff --git a/components/viz/common/frame_sinks/begin_frame_source.cc b/component
 diff --git a/components/viz/common/frame_sinks/begin_frame_source.h b/components/viz/common/frame_sinks/begin_frame_source.h
 --- a/components/viz/common/frame_sinks/begin_frame_source.h
 +++ b/components/viz/common/frame_sinks/begin_frame_source.h
-@@ -371,6 +371,7 @@ class VIZ_COMMON_EXPORT BackToBackBeginFrameSource
+@@ -372,6 +372,7 @@ class VIZ_COMMON_EXPORT BackToBackBeginFrameSource
        pending_begin_frame_observers_;
    uint64_t next_sequence_number_;
    base::TimeDelta vsync_interval_ = BeginFrameArgs::DefaultInterval();
@@ -307,7 +273,7 @@ diff --git a/components/viz/service/display/display.cc b/components/viz/service/
 diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_android.cc b/components/viz/service/frame_sinks/external_begin_frame_source_android.cc
 --- a/components/viz/service/frame_sinks/external_begin_frame_source_android.cc
 +++ b/components/viz/service/frame_sinks/external_begin_frame_source_android.cc
-@@ -23,6 +23,7 @@
+@@ -25,6 +25,7 @@
  #include "third_party/perfetto/include/perfetto/tracing/track_event_args.h"
  #include "ui/gfx/android/achoreographer_compat.h"
  #include "ui/gl/gl_features.h"
@@ -315,7 +281,7 @@ diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_andr
  
  // Must come after all headers that specialize FromJniType() / ToJniType().
  #include "components/viz/service/service_jni_headers/ExternalBeginFrameSourceAndroid_jni.h"
-@@ -274,6 +275,10 @@ ExternalBeginFrameSourceAndroid::ExternalBeginFrameSourceAndroid(
+@@ -356,6 +357,10 @@ ExternalBeginFrameSourceAndroid::ExternalBeginFrameSourceAndroid(
      float refresh_rate,
      bool requires_align_with_java)
      : ExternalBeginFrameSource(this, restart_id) {
@@ -326,7 +292,7 @@ diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_andr
    // Android WebView requires begin frame to be inside the "animate" stage of
    // input-animate-draw stages of the java Choreographer, which requires using
    // java Choreographer.
-@@ -307,6 +312,14 @@ void ExternalBeginFrameSourceAndroid::OnVSyncImpl(
+@@ -391,6 +396,14 @@ void ExternalBeginFrameSourceAndroid::OnVSyncImpl(
    DCHECK_EQ(base::TimeTicks::GetClock(),
              base::TimeTicks::Clock::LINUX_CLOCK_MONOTONIC);
    base::TimeTicks frame_time = ToTimeTicks(time_nanos);
@@ -344,7 +310,7 @@ diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_andr
 diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_android.h b/components/viz/service/frame_sinks/external_begin_frame_source_android.h
 --- a/components/viz/service/frame_sinks/external_begin_frame_source_android.h
 +++ b/components/viz/service/frame_sinks/external_begin_frame_source_android.h
-@@ -52,6 +52,8 @@ class VIZ_SERVICE_EXPORT ExternalBeginFrameSourceAndroid
+@@ -55,6 +55,8 @@ class VIZ_SERVICE_EXPORT ExternalBeginFrameSourceAndroid
    std::unique_ptr<AChoreographerImpl> achoreographer_;
    base::android::ScopedJavaGlobalRef<jobject> j_object_;
    BeginFrameArgsGenerator begin_frame_args_generator_;
@@ -356,15 +322,15 @@ diff --git a/components/viz/service/frame_sinks/external_begin_frame_source_andr
 diff --git a/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc b/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
 --- a/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
 +++ b/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
-@@ -21,6 +21,7 @@
- #include "base/time/time.h"
+@@ -22,6 +22,7 @@
+ #include "base/trace_event/trace_event.h"
  #include "base/tracing/protos/chrome_track_event.pbzero.h"
  #include "build/build_config.h"
 +#include "cc/base/features.h"
  #include "components/viz/common/features.h"
  #include "components/viz/common/frame_sinks/begin_frame_source.h"
  #include "components/viz/service/display/display.h"
-@@ -787,7 +788,10 @@ void RootCompositorFrameSinkImpl::FrameIntervalDeciderResultCallback(
+@@ -859,7 +860,10 @@ void RootCompositorFrameSinkImpl::FrameIntervalDeciderResultCallback(
            result);
    interval = interval_and_compat.first;
    gfx::SurfaceControlFrameRateCompatibility compat = interval_and_compat.second;
@@ -376,7 +342,7 @@ diff --git a/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.
    if (decided_display_interval_ == interval &&
        decided_display_frame_rate_compat_ == compat) {
      return;
-@@ -809,7 +813,9 @@ void RootCompositorFrameSinkImpl::FrameIntervalDeciderResultCallback(
+@@ -881,7 +885,9 @@ void RootCompositorFrameSinkImpl::FrameIntervalDeciderResultCallback(
              return interval.interval;
            }),
        result);
@@ -430,7 +396,7 @@ diff --git a/third_party/blink/renderer/core/animation/animation_clock.cc b/thir
 diff --git a/third_party/blink/renderer/core/view_transition/view_transition.cc b/third_party/blink/renderer/core/view_transition/view_transition.cc
 --- a/third_party/blink/renderer/core/view_transition/view_transition.cc
 +++ b/third_party/blink/renderer/core/view_transition/view_transition.cc
-@@ -1282,7 +1282,9 @@ void ViewTransition::WillCommitCompositorFrame() {
+@@ -1319,7 +1319,9 @@ void ViewTransition::WillCommitCompositorFrame() {
    // There should only be 1 commit when we're in the capturing phase and
    // rendering is paused immediately after it finishes.
    if (state_ == State::kCapturing) {
@@ -440,4 +406,3 @@ diff --git a/third_party/blink/renderer/core/view_transition/view_transition.cc 
      if (delegate_ && delegate_->IsEarlyCallbackEnabled()) {
        document_->GetTaskRunner(TaskType::kDOMManipulation)
            ->PostTask(
---

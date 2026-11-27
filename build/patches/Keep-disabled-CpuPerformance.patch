@@ -7,13 +7,24 @@ see https://github.com/explainers-by-googlers/cpu-performance?tab=readme-ov-file
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../blink/renderer/platform/runtime_enabled_features.json5    | 4 +---
- 1 file changed, 1 insertion(+), 3 deletions(-)
+ .../renderer/platform/runtime_enabled_features.json5    | 17 ++++++++---------
+ 1 file changed, 8 insertions(+), 9 deletions(-)
 
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -1432,9 +1432,7 @@
+@@ -778,8 +778,8 @@
+       status: "stable",
+     },
+     {
+-      name: "AttributionReporting",
+-      status: "stable",
++      name: "AttributionReporting", // keep disabled
++      status: "experimental",       // keep disabled
+       base_feature: "none",
+       public: true,
+     },
+@@ -1558,9 +1558,7 @@
        // https://chromestatus.com/feature/5189864286978048
        // https://github.com/WICG/cpu-performance/
        name: "CpuPerformance",
@@ -24,4 +35,35 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
      },
      {
        name: "CrashReportingStorageAPI",
---
+@@ -3676,6 +3674,7 @@
+         "GlobalPrivacyControlForce"
+       ],
+       base_feature: "none",
++      public: true,
+     },
+     {
+       // Gates the navigator.globalPrivacyControl JavaScript API.
+@@ -5327,8 +5326,8 @@
+       base_feature: "none",
+     },
+     {
+-      name: "PrivateStateTokens",
+-      status: "stable",
++      name: "PrivateStateTokens", // disabled
++      status: "experimental",     // by default
+       base_feature: "none",
+       public: true,
+     },
+@@ -6960,10 +6959,10 @@
+       status: "experimental",
+     },
+     {
+-      name: "TopicsAPI",
++      name: "TopicsAPI",       // keep disabled
+       base_feature: "none",
+       public: true,
+-      status: "stable",
++      status: "experimental",  // keep disabled
+     },
+     // This feature allows touch dragging and a context menu to occur
+     // simultaneously, with the assumption that the menu is non-modal.  Without

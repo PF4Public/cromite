@@ -6,7 +6,7 @@ This reverts commit e72fc9b64116bf259e516096fcc60b58ae8ae1b3.
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../policy/content/policy_blocklist_navigation_throttle.cc     | 3 ++-
+ components/policy/content/policy_blocklist_navigation_throttle.cc | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/components/policy/content/policy_blocklist_navigation_throttle.cc b/components/policy/content/policy_blocklist_navigation_throttle.cc
@@ -29,4 +29,3 @@ diff --git a/components/policy/content/policy_blocklist_navigation_throttle.cc b
      PolicyBlocklistState view_source_blocklist_state =
          GetViewSourceNavigationBlocklistState();
      if (view_source_blocklist_state.url_blocklist_state ==
---

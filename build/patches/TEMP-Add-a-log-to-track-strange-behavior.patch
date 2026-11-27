@@ -4,13 +4,42 @@ Subject: TEMP Add a log to track strange behavior
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- net/spdy/spdy_session.cc | 1 +
- 1 file changed, 1 insertion(+)
+ net/spdy/spdy_session.cc | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/net/spdy/spdy_session.cc b/net/spdy/spdy_session.cc
 --- a/net/spdy/spdy_session.cc
 +++ b/net/spdy/spdy_session.cc
-@@ -3188,6 +3188,7 @@ void SpdySession::OnHeaders(spdy::SpdyStreamId stream_id,
+@@ -724,7 +724,8 @@ bool SpdySession::CanPool(TransportSecurityState* transport_security_state,
+                           const SSLInfo& ssl_info,
+                           const SSLConfigService& ssl_config_service,
+                           std::string_view old_hostname,
+-                          std::string_view new_hostname) {
++                          std::string_view new_hostname,
++                          const net::NetworkAnonymizationKey& network_anonymization_key) {
+   // Pooling is prohibited if the server cert is not valid for the new domain,
+   // and for connections on which client certs were sent. It is also prohibited
+   // when channel ID was sent if the hosts are from different eTLDs+1.
+@@ -742,7 +743,7 @@ bool SpdySession::CanPool(TransportSecurityState* transport_security_state,
+ 
+   if (transport_security_state->CheckPublicKeyPins(
+           new_hostname, ssl_info.is_issued_by_known_root,
+-          ssl_info.public_key_hashes) ==
++          ssl_info.public_key_hashes, network_anonymization_key) ==
+       TransportSecurityState::PKPStatus::VIOLATED) {
+     return false;
+   }
+@@ -1007,7 +1008,8 @@ bool SpdySession::VerifyDomainAuthentication(std::string_view domain) const {
+     return true;  // This is not a secure session, so all domains are okay.
+ 
+   return CanPool(transport_security_state_, ssl_info, *ssl_config_service_,
+-                 host_port_pair().host(), domain);
++                 host_port_pair().host(), domain,
++                 spdy_session_key_.network_anonymization_key());
+ }
+ 
+ void SpdySession::EnqueueStreamWrite(
+@@ -3193,6 +3195,7 @@ void SpdySession::OnHeaders(spdy::SpdyStreamId stream_id,
    if (it == active_streams_.end()) {
      // NOTE:  it may just be that the stream was cancelled.
      LOG(WARNING) << "Received HEADERS for invalid stream " << stream_id;
@@ -18,4 +47,13 @@ diff --git a/net/spdy/spdy_session.cc b/net/spdy/spdy_session.cc
      return;
    }
  
---
+@@ -3234,7 +3237,8 @@ void SpdySession::OnAltSvc(
+       return;
+     }
+     if (!CanPool(transport_security_state_, ssl_info, *ssl_config_service_,
+-                 host_port_pair().host(), gurl.host())) {
++                 host_port_pair().host(), gurl.host(),
++                 spdy_session_key_.network_anonymization_key())) {
+       return;
+     }
+     scheme_host_port = url::SchemeHostPort(gurl);

@@ -3,16 +3,16 @@ Date: Sat, 9 Apr 2022 21:43:35 +0200
 Subject: Disable crash reporting
 
 ---
- chrome/browser/chrome_content_browser_client.cc          | 9 ---------
- content/browser/renderer_host/render_frame_host_impl.cc  | 1 +
- content/browser/web_contents/web_contents_impl.cc        | 2 +-
- .../controller/javascript_call_stack_collector.cc        | 2 +-
+ chrome/browser/chrome_content_browser_client.cc                  | 9 ---------
+ content/browser/renderer_host/render_frame_host_impl.cc          | 1 +
+ content/browser/web_contents/web_contents_impl.cc                | 2 +-
+ .../blink/renderer/controller/javascript_call_stack_collector.cc | 2 +-
  4 files changed, 3 insertions(+), 11 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -2904,15 +2904,6 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -3112,15 +3112,6 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
          base::NumberToString(pid));
    }
  #endif
@@ -31,18 +31,18 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -17186,6 +17186,7 @@ void RenderFrameHostImpl::OnSameDocumentCommitProcessed(
- void RenderFrameHostImpl::MaybeGenerateCrashReport(
-     base::TerminationStatus status,
-     int exit_code) {
+@@ -17290,6 +17290,7 @@ void RenderFrameHostImpl::TakeNewDocumentPropertiesFromNavigation(
+         FROM_HERE,
+         base::BindOnce(&RenderFrameHostImpl::BindReportingObserver,
+                        weak_ptr_factory_.GetWeakPtr(), std::move(receiver)));
 +  if ((true)) return;
-   if (!last_committed_url_.SchemeIsHTTPOrHTTPS()) {
-     return;
    }
+ 
+   dip_reporter_ = navigation_request->TakeDipReporter();
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -11208,7 +11208,7 @@ void WebContentsImpl::RendererUnresponsive(
+@@ -11446,7 +11446,7 @@ void WebContentsImpl::RendererUnresponsive(
    base::UmaHistogramEnumeration(
        "ReportingAndNEL.UnresponsiveRenderer.CrashReportOutcome", outcome);
  
@@ -54,7 +54,7 @@ diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser
 diff --git a/third_party/blink/renderer/controller/javascript_call_stack_collector.cc b/third_party/blink/renderer/controller/javascript_call_stack_collector.cc
 --- a/third_party/blink/renderer/controller/javascript_call_stack_collector.cc
 +++ b/third_party/blink/renderer/controller/javascript_call_stack_collector.cc
-@@ -98,7 +98,7 @@ void GenerateJavaScriptCallStack(v8::Isolate* isolate, void* data) {
+@@ -97,7 +97,7 @@ void GenerateJavaScriptCallStack(v8::Isolate* isolate, void* data) {
      return;
    }
    ExecutionContext* execution_context = ToExecutionContext(script_state);
@@ -63,4 +63,3 @@ diff --git a/third_party/blink/renderer/controller/javascript_call_stack_collect
            DocumentPolicyIncludeJSCallStacksInCrashReportsEnabled(
                execution_context)) {
      PostHandleCollectedCallStackTask(collector, builder);
---

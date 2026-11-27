@@ -4,7 +4,7 @@ Subject: Fix crash on customize profile ui
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../theme_color_picker/theme_color_picker_handler.cc            | 2 +-
+ .../cr_components/theme_color_picker/theme_color_picker_handler.cc      | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc b/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc
@@ -19,4 +19,3 @@ diff --git a/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_colo
    color->seed = color_info.color;
    color->background = is_dark_mode ? color_palette->primary().get(80)
                                     : color_palette->primary().get(40);
---

@@ -9,26 +9,13 @@ See also:
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../browser/incognito/IncognitoSnapshotController.java      | 2 +-
- chrome/browser/flag-metadata.json                           | 6 +++---
- 2 files changed, 4 insertions(+), 4 deletions(-)
+ chrome/browser/flag-metadata.json | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
 
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoSnapshotController.java b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoSnapshotController.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoSnapshotController.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoSnapshotController.java
-@@ -49,7 +49,7 @@ public abstract class IncognitoSnapshotController {
-         boolean expectedSecureState = mIsShowingIncognitoSupplier.get();
-         if (ChromeFeatureList.sIncognitoScreenshot.isEnabled()) {
-             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
--                mActivity.setRecentsScreenshotEnabled(!expectedSecureState);
-+                mActivity.setRecentsScreenshotEnabled(true);
-             }
-             expectedSecureState = false;
-         }
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
-@@ -6169,10 +6169,10 @@
+@@ -6360,10 +6360,10 @@
      "expiry_milestone": 160
    },
    {
@@ -41,5 +28,4 @@ diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.js
 +    "expiry_milestone": -1          // -
    },
    {
-     "name": "incognito-theme-overlay-testing",
---
+     "name": "infobar-banner-revamp",

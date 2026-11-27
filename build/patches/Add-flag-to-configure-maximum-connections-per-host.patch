@@ -8,12 +8,11 @@ with limited CPU/memory resources and it is disabled by default.
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../common/network_switch_list.h                |  4 ++++
- .../spoof_checks/top_domains/BUILD.gn           |  1 +
- ...o-configure-maximum-connections-per-host.inc | 17 +++++++++++++++++
- net/socket/client_socket_pool_manager.cc        | 16 ++++++++++++++++
+ .../common/network_switch_list.h                        |  4 ++++
+ .../url_formatter/spoof_checks/top_domains/BUILD.gn     |  1 +
+ ...d-flag-to-configure-maximum-connections-per-host.inc | 17 +++++++++++++++++
+ net/socket/client_socket_pool_manager.cc                | 16 ++++++++++++++++
  4 files changed, 38 insertions(+)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/add-flag-to-configure-maximum-connections-per-host.inc
 
 diff --git a/components/network_session_configurator/common/network_switch_list.h b/components/network_session_configurator/common/network_switch_list.h
 --- a/components/network_session_configurator/common/network_switch_list.h
@@ -95,4 +94,3 @@ diff --git a/net/socket/client_socket_pool_manager.cc b/net/socket/client_socket
    return g_max_sockets_per_group[std::to_underlying(pool_type)];
  }
  
---

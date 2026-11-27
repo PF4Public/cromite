@@ -13,24 +13,21 @@ Based on the work of Shukan (https://habr.com/ru/articles/954284)
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../Enable-clienthello-fragmentation.inc      |  8 ++++++
- .../Enable-clienthello-fragmentation.inc      |  3 ++
- .../Enable-clienthello-fragmentation.inc      |  1 +
- net/http/http_proxy_connect_job.cc            |  3 +-
- net/http/http_proxy_connect_job.h             |  2 +-
- net/socket/connect_job.cc                     |  9 ++++--
- net/socket/connect_job.h                      |  2 +-
- net/socket/ssl_client_socket.h                |  2 ++
- net/socket/ssl_client_socket_impl.cc          | 14 +++++++++-
- net/socket/ssl_client_socket_impl.h           |  3 ++
- net/socket/ssl_connect_job.cc                 | 28 +++++++++++++++++--
- net/socket/ssl_connect_job.h                  |  3 ++
- net/ssl/ssl_config.h                          |  2 ++
- third_party/boringssl/src/ssl/s3_both.cc      |  5 +++-
- 14 files changed, 75 insertions(+), 10 deletions(-)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Enable-clienthello-fragmentation.inc
- create mode 100644 cromite_flags/net/base/features_cc/Enable-clienthello-fragmentation.inc
- create mode 100644 cromite_flags/net/base/features_h/Enable-clienthello-fragmentation.inc
+ .../Enable-clienthello-fragmentation.inc           |  8 +++++++
+ .../Enable-clienthello-fragmentation.inc           |  3 +++
+ .../Enable-clienthello-fragmentation.inc           |  1 +
+ net/http/http_proxy_connect_job.cc                 |  3 ++-
+ net/http/http_proxy_connect_job.h                  |  2 +-
+ net/socket/connect_job.cc                          |  9 ++++---
+ net/socket/connect_job.h                           |  2 +-
+ net/socket/ssl_client_socket.h                     |  2 ++
+ net/socket/ssl_client_socket_impl.cc               | 19 ++++++++++++---
+ net/socket/ssl_client_socket_impl.h                |  3 +++
+ net/socket/ssl_connect_job.cc                      | 28 ++++++++++++++++++++--
+ net/socket/ssl_connect_job.h                       |  3 +++
+ net/ssl/ssl_config.h                               |  2 ++
+ third_party/boringssl/src/ssl/s3_both.cc           |  5 +++-
+ 14 files changed, 78 insertions(+), 12 deletions(-)
 
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Enable-clienthello-fragmentation.inc b/cromite_flags/chrome/browser/about_flags_cc/Enable-clienthello-fragmentation.inc
 new file mode 100644
@@ -144,7 +141,7 @@ diff --git a/net/socket/ssl_client_socket.h b/net/socket/ssl_client_socket.h
 diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket_impl.cc
 --- a/net/socket/ssl_client_socket_impl.cc
 +++ b/net/socket/ssl_client_socket_impl.cc
-@@ -350,6 +350,10 @@ void SSLClientSocketImpl::SetSSLKeyLogger(
+@@ -347,6 +347,10 @@ void SSLClientSocketImpl::SetSSLKeyLogger(
    SSLContext::GetInstance()->SetSSLKeyLogger(std::move(logger));
  }
  
@@ -155,7 +152,7 @@ diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket
  std::vector<uint8_t> SSLClientSocketImpl::GetECHRetryConfigs() {
    const uint8_t* retry_configs;
    size_t retry_configs_len;
-@@ -418,6 +422,10 @@ int SSLClientSocketImpl::Connect(CompletionOnceCallback callback) {
+@@ -415,6 +419,10 @@ int SSLClientSocketImpl::Connect(CompletionOnceCallback callback) {
      return rv;
    }
  
@@ -166,7 +163,7 @@ diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket
    // Set SSL to client mode. Handshake happens in the loop below.
    SSL_set_connect_state(ssl_.get());
  
-@@ -958,6 +966,7 @@ int SSLClientSocketImpl::DoHandshake() {
+@@ -954,6 +962,7 @@ int SSLClientSocketImpl::DoHandshake() {
  
    int rv = SSL_do_handshake(ssl_.get());
    int net_error = OK;
@@ -174,7 +171,7 @@ diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket
    if (rv <= 0) {
      int ssl_error = SSL_get_error(ssl_.get(), rv);
      if (ssl_error == SSL_ERROR_WANT_X509_LOOKUP && !send_client_cert_) {
-@@ -984,8 +993,11 @@ int SSLClientSocketImpl::DoHandshake() {
+@@ -980,8 +989,11 @@ int SSLClientSocketImpl::DoHandshake() {
        return ERR_IO_PENDING;
      }
  
@@ -187,6 +184,25 @@ diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket
      NetLogOpenSSLError(net_log_, NetLogEventType::SSL_HANDSHAKE_ERROR,
                         net_error, ssl_error, error_info);
    }
+@@ -1278,7 +1290,8 @@ ssl_verify_result_t SSLClientSocketImpl::HandleVerifyResult() {
+         context_->transport_security_state()->CheckPublicKeyPins(
+             host_and_port_.host(),
+             server_cert_verify_result_.is_issued_by_known_root,
+-            server_cert_verify_result_.public_key_hashes);
++            server_cert_verify_result_.public_key_hashes,
++            ssl_config_.network_anonymization_key);
+     switch (pin_validity) {
+       case TransportSecurityState::PKPStatus::VIOLATED:
+         server_cert_verify_result_.cert_status |=
+@@ -1298,7 +1311,7 @@ ssl_verify_result_t SSLClientSocketImpl::HandleVerifyResult() {
+       IsCertStatusError(server_cert_verify_result_.cert_status) &&
+       result != ERR_CERT_KNOWN_INTERCEPTION_BLOCKED &&
+       context_->transport_security_state()->ShouldSSLErrorsBeFatal(
+-          host_and_port_.host());
++          ssl_config_.network_anonymization_key, host_and_port_.host());
+ 
+   if (IsCertificateError(result)) {
+     if (!GetECHNameOverride().empty()) {
 diff --git a/net/socket/ssl_client_socket_impl.h b/net/socket/ssl_client_socket_impl.h
 --- a/net/socket/ssl_client_socket_impl.h
 +++ b/net/socket/ssl_client_socket_impl.h
@@ -216,9 +232,9 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
  constexpr base::TimeDelta kSSLHandshakeTimeout(base::Seconds(30));
 +constexpr base::TimeDelta kSSLHandshakeTimeoutWithFragmentation(base::Seconds(2));
  
- }  // namespace
- 
-@@ -101,7 +102,10 @@ SSLConnectJob::SSLConnectJob(
+ bool IsEchEnabled(SSLClientContext* ssl_client_context,
+                   const HostPortPair& host_and_port) {
+@@ -107,7 +108,10 @@ SSLConnectJob::SSLConnectJob(
            NetLogEventType::SSL_CONNECT_JOB_CONNECT),
        params_(std::move(params)),
        callback_(base::BindRepeating(&SSLConnectJob::OnIOComplete,
@@ -230,7 +246,7 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
  
  SSLConnectJob::~SSLConnectJob() {
    // In the case the job was canceled, need to delete nested job first to
-@@ -359,7 +363,10 @@ int SSLConnectJob::DoSSLConnect() {
+@@ -365,7 +369,10 @@ int SSLConnectJob::DoSSLConnect() {
    next_state_ = STATE_SSL_CONNECT_COMPLETE;
  
    // Set the timeout to just the time allowed for the SSL handshake.
@@ -242,7 +258,7 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
  
    // Get the transport's connect start and DNS times.
    const LoadTimingInfo::ConnectTiming& socket_connect_timing =
-@@ -419,6 +426,7 @@ int SSLConnectJob::DoSSLConnect() {
+@@ -425,6 +432,7 @@ int SSLConnectJob::DoSSLConnect() {
    }
    ssl_config.server_padding_to_request =
        ssl_client_context()->config().RequestServerPadding();
@@ -250,7 +266,7 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
  
    net_log().AddEvent(NetLogEventType::SSL_CONNECT_JOB_SSL_CONNECT, [&] {
      base::DictValue dict;
-@@ -475,6 +483,12 @@ int SSLConnectJob::DoSSLConnectComplete(int result) {
+@@ -482,6 +490,12 @@ int SSLConnectJob::DoSSLConnectComplete(int result) {
    // retry on a potentially unreliably network connection.
    //
    // TODO(crbug.com/40085786): Remove this now redundant retry.
@@ -263,7 +279,7 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
    if (disable_legacy_crypto_with_fallback_ &&
        (result == ERR_CONNECTION_CLOSED || result == ERR_CONNECTION_RESET ||
         result == ERR_SSL_PROTOCOL_ERROR ||
-@@ -546,6 +560,16 @@ SSLConnectJob::State SSLConnectJob::GetInitialState(
+@@ -554,6 +568,16 @@ SSLConnectJob::State SSLConnectJob::GetInitialState(
    NOTREACHED();
  }
  
@@ -303,7 +319,7 @@ diff --git a/net/socket/ssl_connect_job.h b/net/socket/ssl_connect_job.h
 diff --git a/net/ssl/ssl_config.h b/net/ssl/ssl_config.h
 --- a/net/ssl/ssl_config.h
 +++ b/net/ssl/ssl_config.h
-@@ -137,6 +137,8 @@ struct NET_EXPORT SSLConfig {
+@@ -136,6 +136,8 @@ struct NET_EXPORT SSLConfig {
    // retry the connection.
    std::vector<uint8_t> ech_config_list;
  
@@ -328,4 +344,3 @@ diff --git a/third_party/boringssl/src/ssl/s3_both.cc b/third_party/boringssl/sr
      while (!rest.empty()) {
        Span<const uint8_t> chunk =
            rest.first(std::min(size_t{ssl->max_send_fragment}, rest.size()));
---

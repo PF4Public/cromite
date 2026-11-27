@@ -7,28 +7,27 @@ deactivating the debugger javascript statement
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../src/front_end/core/sdk/DebuggerModel.ts   | 10 +++++++
- .../src/front_end/core/sdk/sdk-meta.ts        | 27 +++++++++++++++++++
- .../generated/InspectorBackendCommands.ts     |  4 +++
- .../front_end/generated/protocol-mapping.d.ts |  4 +++
- .../generated/protocol-proxy-api.d.ts         |  2 ++
- .../src/front_end/generated/protocol.ts       |  4 +++
- .../devtools_protocol/browser_protocol.json   | 15 ++++++++---
- v8/include/js_protocol.pdl                    |  4 +++
- v8/src/common/message-template.h              |  1 +
- v8/src/debug/debug-interface.cc               |  5 ++++
- v8/src/debug/debug-interface.h                |  3 +++
- v8/src/debug/debug.h                          |  5 ++++
- v8/src/execution/messages.cc                  |  1 +
- v8/src/inspector/v8-debugger-agent-impl.cc    |  8 ++++++
- v8/src/inspector/v8-debugger-agent-impl.h     |  1 +
- v8/src/runtime/runtime-debug.cc               | 17 ++++++++++--
- 16 files changed, 106 insertions(+), 5 deletions(-)
+ .../src/front_end/core/sdk/DebuggerModel.ts             | 10 ++++++++++
+ .../src/front_end/generated/InspectorBackendCommands.ts |  4 ++++
+ .../src/front_end/generated/protocol-mapping.d.ts       |  4 ++++
+ .../src/front_end/generated/protocol-proxy-api.d.ts     |  2 ++
+ .../src/front_end/generated/protocol.ts                 |  4 ++++
+ .../src/front_end/panels/sources/sources-meta.ts        | 14 ++++++++++++++
+ .../public/devtools_protocol/browser_protocol.json      | 15 ++++++++++++---
+ v8/include/js_protocol.pdl                              |  4 ++++
+ v8/src/common/message-template.h                        |  1 +
+ v8/src/debug/debug-interface.cc                         |  5 +++++
+ v8/src/debug/debug-interface.h                          |  3 +++
+ v8/src/debug/debug.h                                    |  5 +++++
+ v8/src/inspector/v8-debugger-agent-impl.cc              |  8 ++++++++
+ v8/src/inspector/v8-debugger-agent-impl.h               |  1 +
+ v8/src/runtime/runtime-debug.cc                         | 17 +++++++++++++++--
+ 15 files changed, 92 insertions(+), 5 deletions(-)
 
 diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts b/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
 --- a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
 +++ b/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
-@@ -205,12 +205,14 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -229,12 +229,14 @@ export class DebuggerModel extends SDKModel<EventTypes> {
      this.#disableAsyncStackTracesSetting.addChangeListener(this.asyncStackTracesStateChanged, this);
      this.#breakpointsActiveSetting = settings.resolve(breakpointsActiveSettingDescriptor);
      this.#breakpointsActiveSetting.addChangeListener(this.breakpointsActiveChanged, this);
@@ -43,7 +42,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
  
      if (!target.suspended()) {
        void this.enableDebugger();
-@@ -425,6 +427,12 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -449,6 +451,12 @@ export class DebuggerModel extends SDKModel<EventTypes> {
      return this.agent.invoke_setAsyncCallStackDepth({maxDepth});
    }
  
@@ -56,63 +55,19 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
    private breakpointsActiveChanged(): void {
      void this.agent.invoke_setBreakpointsActive({active: this.#breakpointsActiveSetting.get()});
    }
-@@ -919,6 +927,8 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -958,6 +966,8 @@ export class DebuggerModel extends SDKModel<EventTypes> {
      this.#pauseOnUncaughtExceptionSetting.removeChangeListener(this.pauseOnExceptionStateChanged, this);
      this.#disableAsyncStackTracesSetting.removeChangeListener(this.asyncStackTracesStateChanged, this);
      this.#breakpointsActiveSetting.removeChangeListener(this.breakpointsActiveChanged, this);
 +    this.target().targetManager().settings.moduleSetting('disableDebuggerStatement')
 +        .removeChangeListener(this.debuggerStatementChanged, this);
      this.#jsSourceMapsEnabledSetting.removeChangeListener(this.jsSourceMapsStateChanged, this);
-   }
- 
-diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/sdk-meta.ts b/third_party/devtools-frontend/src/front_end/core/sdk/sdk-meta.ts
---- a/third_party/devtools-frontend/src/front_end/core/sdk/sdk-meta.ts
-+++ b/third_party/devtools-frontend/src/front_end/core/sdk/sdk-meta.ts
-@@ -6,6 +6,14 @@ import * as Common from '../common/common.js';
- import * as i18n from '../i18n/i18n.js';
- 
- const UIStrings = {
-+  /**
-+   * @description Title of a setting under the Debugger category in Settings.
-+   */
-+  disableDebuggerStatement: 'Disable debugger statement',
-+  /**
-+   * @description Option that keeps JavaScript debugger statements enabled.
-+   */
-+  enableDebuggerStatement: 'Enable debugger statement',
-   /**
-    * @description Title of a setting that disables JPEG XL format.
-    */
-@@ -97,6 +105,25 @@ Common.Settings.registerSettingExtension({
-   defaultValue: false,
- });
- 
-+Common.Settings.registerSettingExtension({
-+  category: Common.Settings.SettingCategory.DEBUGGER,
-+  title: i18nLazyString(UIStrings.disableDebuggerStatement),
-+  settingName: 'disableDebuggerStatement',
-+  settingType: Common.Settings.SettingType.BOOLEAN,
-+  defaultValue: false,
-+  order: 999,
-+  options: [
-+    {
-+      value: true,
-+      title: i18nLazyString(UIStrings.disableDebuggerStatement),
-+    },
-+    {
-+      value: false,
-+      title: i18nLazyString(UIStrings.enableDebuggerStatement),
-+    },
-+  ],
-+});
-+
- Common.Settings.registerSettingExtension({
-   category: Common.Settings.SettingCategory.RENDERING,
-   settingName: 'webp-format-disabled',
+     // Drop all scripts and their source maps, so they don't outlive the target in case something
+     // still holds on to this model (e.g. a console message with "Preserve log" enabled).
 diff --git a/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts b/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
 --- a/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
 +++ b/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
-@@ -1530,6 +1530,10 @@ inspectorBackend.registerCommand("Debugger.resume", [{"name": "terminateOnResume
+@@ -1553,6 +1553,10 @@ inspectorBackend.registerCommand("Debugger.resume", [{"name": "terminateOnResume
  inspectorBackend.registerCommand("Debugger.searchInContent", [{"name": "scriptId", "type": "string", "optional": false, "description": "Id of the script to search in.", "typeRef": "Runtime.ScriptId"}, {"name": "query", "type": "string", "optional": false, "description": "String to search for.", "typeRef": null}, {"name": "caseSensitive", "type": "boolean", "optional": true, "description": "If true, search is case sensitive.", "typeRef": null}, {"name": "isRegex", "type": "boolean", "optional": true, "description": "If true, treats string parameter as regex.", "typeRef": null}], ["result"], "Searches for given string in script content.");
  inspectorBackend.registerCommand("Debugger.setAsyncCallStackDepth", [{"name": "maxDepth", "type": "number", "optional": false, "description": "Maximum depth of async call stacks. Setting to `0` will effectively disable collecting async call stacks (default).", "typeRef": null}], [], "Enables or disables async call stacks tracking.");
  inspectorBackend.registerCommand("Debugger.setBlackboxExecutionContexts", [{"name": "uniqueIds", "type": "array", "optional": false, "description": "Array of execution context unique ids for the debugger to ignore.", "typeRef": "string"}], [], "Replace previous blackbox execution contexts with passed ones. Forces backend to skip stepping/pausing in scripts in these execution contexts. VM will try to leave blackboxed script by performing 'step in' several times, finally resorting to 'step out' if unsuccessful.");
@@ -126,7 +81,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/generated/InspectorBack
 diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts b/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
 --- a/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
 +++ b/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
-@@ -5469,6 +5469,10 @@ export namespace ProtocolMapping {
+@@ -5580,6 +5580,10 @@ export namespace ProtocolMapping {
        paramsType: [Protocol.Debugger.SetBlackboxExecutionContextsRequest];
        returnType: void;
      };
@@ -140,7 +95,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-mapp
 diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts b/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
 --- a/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
 +++ b/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
-@@ -4949,6 +4949,8 @@ declare namespace ProtocolProxyApi {
+@@ -5041,6 +5041,8 @@ declare namespace ProtocolProxyApi {
       */
      invoke_setBlackboxExecutionContexts(params: Protocol.Debugger.SetBlackboxExecutionContextsRequest): Promise<Protocol.ProtocolResponseWithError>;
  
@@ -152,7 +107,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-prox
 diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol.ts b/third_party/devtools-frontend/src/front_end/generated/protocol.ts
 --- a/third_party/devtools-frontend/src/front_end/generated/protocol.ts
 +++ b/third_party/devtools-frontend/src/front_end/generated/protocol.ts
-@@ -21071,6 +21071,10 @@ export namespace Debugger {
+@@ -21190,6 +21190,10 @@ export namespace Debugger {
      uniqueIds: string[];
    }
  
@@ -163,10 +118,41 @@ diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol.ts b
    export interface SetBlackboxPatternsRequest {
      /**
       * Array of regexps that will be used to check script url for blackbox state.
+diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
+--- a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
++++ b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
+@@ -27,6 +27,10 @@ const UIStrings = {
+    * @description Tooltip text for a setting that controls whether external resource can be loaded in DevTools.
+    */
+   remoteFileLoadingInfo: 'Example resources are source maps. Disabled by default for security reasons.',
++  /**
++   * @description Title of a setting under the Debugger category in Settings.
++   */
++  disableDebuggerStatement: 'Disable JavaScript debugger statement',
+   /**
+    * @description Title of a setting under the Debugger category in Settings.
+    */
+@@ -1637,6 +1641,16 @@ SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.disableAsyncStackTrace
+   ],
+ });
+ 
++Common.Settings.registerSettingExtension({
++  storageType: Common.Settings.SettingStorageType.SYNCED,
++  settingName: 'disableDebuggerStatement',
++  settingType: Common.Settings.SettingType.BOOLEAN,
++  defaultValue: false,
++  category: Common.Settings.SettingCategory.DEBUGGER,
++  order: 3,
++  title: i18nLazyString(UIStrings.disableDebuggerStatement),
++});
++
+ SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.pauseOnExceptionEnabledSettingDescriptor, {
+   category: Common.Settings.SettingCategory.DEBUGGER,
+   options: [
 diff --git a/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json b/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
 --- a/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
 +++ b/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
-@@ -31567,8 +31567,17 @@
+@@ -31829,8 +31829,17 @@
                              "$ref": "WasmDisassemblyChunk"
                          }
                      ]
@@ -186,7 +172,7 @@ diff --git a/third_party/devtools-frontend/src/third_party/blink/public/devtools
                      "name": "nextWasmDisassemblyChunk",
                      "description": "Disassemble the next chunk of lines for the module corresponding to the\nstream. If disassembly is complete, this API will invalidate the streamId\nand return an empty chunk. Any subsequent calls for the now invalid stream\nwill return errors.",
                      "experimental": true,
-@@ -34759,4 +34768,4 @@
+@@ -35034,4 +35043,4 @@
              ]
          }
      ]
@@ -196,7 +182,7 @@ diff --git a/third_party/devtools-frontend/src/third_party/blink/public/devtools
 diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
 --- a/v8/include/js_protocol.pdl
 +++ b/v8/include/js_protocol.pdl
-@@ -364,6 +364,10 @@ domain Debugger
+@@ -375,6 +375,10 @@ domain Debugger
        # List of search matches.
        array of SearchMatch result
  
@@ -210,7 +196,7 @@ diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
 diff --git a/v8/src/common/message-template.h b/v8/src/common/message-template.h
 --- a/v8/src/common/message-template.h
 +++ b/v8/src/common/message-template.h
-@@ -779,6 +779,7 @@ namespace internal {
+@@ -777,6 +777,7 @@ namespace internal {
    /* AggregateError */                                                         \
    T(AllPromisesRejected, "All promises were rejected")                         \
    T(CannotDeepFreezeObject, "Cannot DeepFreeze object of type %")              \
@@ -221,7 +207,7 @@ diff --git a/v8/src/common/message-template.h b/v8/src/common/message-template.h
 diff --git a/v8/src/debug/debug-interface.cc b/v8/src/debug/debug-interface.cc
 --- a/v8/src/debug/debug-interface.cc
 +++ b/v8/src/debug/debug-interface.cc
-@@ -1106,6 +1106,11 @@ void SetAsyncEventDelegate(Isolate* v8_isolate, AsyncEventDelegate* delegate) {
+@@ -1111,6 +1111,11 @@ void SetAsyncEventDelegate(Isolate* v8_isolate, AsyncEventDelegate* delegate) {
    reinterpret_cast<i::Isolate*>(v8_isolate)->set_async_event_delegate(delegate);
  }
  
@@ -236,7 +222,7 @@ diff --git a/v8/src/debug/debug-interface.cc b/v8/src/debug/debug-interface.cc
 diff --git a/v8/src/debug/debug-interface.h b/v8/src/debug/debug-interface.h
 --- a/v8/src/debug/debug-interface.h
 +++ b/v8/src/debug/debug-interface.h
-@@ -341,6 +341,9 @@ class AsyncEventDelegate {
+@@ -351,6 +351,9 @@ class AsyncEventDelegate {
  V8_EXPORT_PRIVATE void SetAsyncEventDelegate(Isolate* isolate,
                                               AsyncEventDelegate* delegate);
  
@@ -249,7 +235,7 @@ diff --git a/v8/src/debug/debug-interface.h b/v8/src/debug/debug-interface.h
 diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
 --- a/v8/src/debug/debug.h
 +++ b/v8/src/debug/debug.h
-@@ -431,6 +431,9 @@ class V8_EXPORT_PRIVATE Debug {
+@@ -444,6 +444,9 @@ class V8_EXPORT_PRIVATE Debug {
    void set_break_points_active(bool v) { break_points_active_ = v; }
    bool break_points_active() const { return break_points_active_; }
  
@@ -259,7 +245,7 @@ diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
    StackFrameId break_frame_id() { return thread_local_.break_frame_id_; }
  
    Handle<Object> return_value_handle();
-@@ -609,6 +612,8 @@ class V8_EXPORT_PRIVATE Debug {
+@@ -643,6 +646,8 @@ class V8_EXPORT_PRIVATE Debug {
    // Termination exception because side effect check has failed.
    bool side_effect_check_failed_;
  
@@ -268,21 +254,10 @@ diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
    // List of active debug info objects.
    DebugInfoCollection debug_infos_;
  
-diff --git a/v8/src/execution/messages.cc b/v8/src/execution/messages.cc
---- a/v8/src/execution/messages.cc
-+++ b/v8/src/execution/messages.cc
-@@ -495,6 +495,7 @@ MaybeHandle<String> MessageFormatter::TryFormat(
-       MessageTemplate::kUndefinedOrNullToObject,
-       MessageTemplate::kUnexpectedStrictReserved,
-       MessageTemplate::kUnexpectedTokenIdentifier,
-+      MessageTemplate::kDebuggerStatementSuppressed,
-       MessageTemplate::kWeakRefsCleanupMustBeCallable};
- 
-   base::Vector<const DirectHandle<String>> remaining_args = args;
 diff --git a/v8/src/inspector/v8-debugger-agent-impl.cc b/v8/src/inspector/v8-debugger-agent-impl.cc
 --- a/v8/src/inspector/v8-debugger-agent-impl.cc
 +++ b/v8/src/inspector/v8-debugger-agent-impl.cc
-@@ -1759,6 +1759,14 @@ Response V8DebuggerAgentImpl::setAsyncCallStackDepth(int depth) {
+@@ -1813,6 +1813,14 @@ Response V8DebuggerAgentImpl::setAsyncCallStackDepth(int depth) {
    return Response::Success();
  }
  
@@ -300,7 +275,7 @@ diff --git a/v8/src/inspector/v8-debugger-agent-impl.cc b/v8/src/inspector/v8-de
 diff --git a/v8/src/inspector/v8-debugger-agent-impl.h b/v8/src/inspector/v8-debugger-agent-impl.h
 --- a/v8/src/inspector/v8-debugger-agent-impl.h
 +++ b/v8/src/inspector/v8-debugger-agent-impl.h
-@@ -164,6 +164,7 @@ class V8DebuggerAgentImpl : public protocol::Debugger::Backend {
+@@ -167,6 +167,7 @@ class V8DebuggerAgentImpl : public protocol::Debugger::Backend {
    Response setReturnValue(
        std::unique_ptr<protocol::Runtime::CallArgument> newValue) override;
    Response setAsyncCallStackDepth(int depth) override;
@@ -311,7 +286,7 @@ diff --git a/v8/src/inspector/v8-debugger-agent-impl.h b/v8/src/inspector/v8-deb
 diff --git a/v8/src/runtime/runtime-debug.cc b/v8/src/runtime/runtime-debug.cc
 --- a/v8/src/runtime/runtime-debug.cc
 +++ b/v8/src/runtime/runtime-debug.cc
-@@ -175,9 +175,10 @@ RUNTIME_FUNCTION(Runtime_DebugBreakAtEntry) {
+@@ -170,9 +170,10 @@ RUNTIME_FUNCTION(Runtime_DebugBreakAtEntry) {
  }
  
  RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
@@ -324,7 +299,7 @@ diff --git a/v8/src/runtime/runtime-debug.cc b/v8/src/runtime/runtime-debug.cc
      isolate->debug()->HandleDebugBreak(
          kIgnoreIfTopFrameBlackboxed,
          v8::debug::BreakReasons({v8::debug::BreakReason::kDebuggerStatement}));
-@@ -185,6 +186,18 @@ RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
+@@ -180,6 +181,18 @@ RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
        return isolate->TerminateExecution();
      }
    }
@@ -343,4 +318,3 @@ diff --git a/v8/src/runtime/runtime-debug.cc b/v8/src/runtime/runtime-debug.cc
    return isolate->stack_guard()->HandleInterrupts();
  }
  
---

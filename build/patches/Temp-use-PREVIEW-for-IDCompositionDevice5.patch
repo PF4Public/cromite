@@ -8,9 +8,9 @@ https://chromium-review.googlesource.com/c/chromium/src/+/6902339
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../viz/service/display_embedder/skia_output_device_dcomp.cc   | 3 ++-
- ui/gl/dc_layer_tree.cc                                         | 3 ++-
- ui/gl/dc_layer_tree.h                                          | 3 ++-
+ components/viz/service/display_embedder/skia_output_device_dcomp.cc | 3 ++-
+ ui/gl/dc_layer_tree.cc                                              | 3 ++-
+ ui/gl/dc_layer_tree.h                                               | 3 ++-
  3 files changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/components/viz/service/display_embedder/skia_output_device_dcomp.cc b/components/viz/service/display_embedder/skia_output_device_dcomp.cc
@@ -64,7 +64,7 @@ diff --git a/ui/gl/dc_layer_tree.h b/ui/gl/dc_layer_tree.h
  #include "third_party/microsoft_dxheaders/src/include/experimental-composition/experimental-dcomp.h"
  #include "ui/gfx/geometry/size.h"
  #include "ui/gfx/overlay_layer_id.h"
-@@ -508,7 +509,7 @@ class GL_EXPORT DCLayerTree {
+@@ -507,7 +508,7 @@ class GL_EXPORT DCLayerTree {
  
    // If supported, a surface that is updated with the contents of the primary
    // plane. If not supported, null.
@@ -73,4 +73,3 @@ diff --git a/ui/gl/dc_layer_tree.h b/ui/gl/dc_layer_tree.h
  
    // This is a number that increments once every time `primary_plane_surface_`
    // is updated, and is used to determine when the contents have changed so
---

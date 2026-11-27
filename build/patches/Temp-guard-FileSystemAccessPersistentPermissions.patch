@@ -3,23 +3,23 @@ Date: Sun, 29 Oct 2023 15:18:24 +0000
 Subject: Temp guard FileSystemAccessPersistentPermissions
 
 ---
- .../chrome_file_system_access_permission_context.cc           | 4 ++--
- .../browser/file_system_access/file_system_access_features.cc | 1 +
+ .../chrome_file_system_access_permission_context.cc                   | 4 ++--
+ chrome/browser/file_system_access/file_system_access_features.cc      | 1 +
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc b/chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc
 --- a/chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc
 +++ b/chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc
-@@ -590,7 +590,7 @@ bool ShouldBlockAccessToPath(
-     }
- 
-     if (path == block_path || path.IsParent(block_path)) {
+@@ -809,7 +809,7 @@ bool ShouldBlockAccessToPath(
+     std::vector<base::FilePath::StringType> block_components =
+         block_path.GetComponents();
+     if (IsPathOrDescendantIgnoreCase(path_components, block_components)) {
 -      LOG(ERROR) << "Blocking access to " << path
 +      LOG(ERROR) << "ShouldBlockAccessToPath: Blocking access to " << path
                   << " because it is a parent of " << block_path;
        return true;
      }
-@@ -678,7 +678,7 @@ bool ShouldBlockAccessToPath(
+@@ -897,7 +897,7 @@ bool ShouldBlockAccessToPath(
    }
  
    // The nearest ancestor blocks access to its children, so block access.
@@ -37,4 +37,3 @@ diff --git a/chrome/browser/file_system_access/file_system_access_features.cc b/
  
 +SET_CROMITE_FEATURE_DISABLED(kFileSystemAccessPersistentPermissions);
  }  // namespace features
---

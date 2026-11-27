@@ -10,128 +10,83 @@ This version contains points of interest marked in the code, which will be remov
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- android_webview/browser/aw_contents.cc        |  2 +-
- cc/input/input_handler.cc                     |  2 +-
- cc/input/scrollbar_controller.cc              |  2 +-
- cc/layers/viewport.cc                         |  4 +-
- cc/mojo_embedder/viz_layer_context.cc         |  2 +-
- cc/trees/commit_state.cc                      |  1 +
- cc/trees/commit_state.h                       |  1 +
- cc/trees/layer_tree_host.cc                   |  5 +-
- cc/trees/layer_tree_host.h                    |  4 ++
- cc/trees/layer_tree_host_impl.cc              |  4 +-
- cc/trees/layer_tree_impl.cc                   | 28 +++++++----
- cc/trees/layer_tree_impl.h                    |  7 ++-
- cc/trees/property_tree.cc                     |  4 +-
- .../java/res/xml/developer_preferences.xml    |  4 ++
- .../chrome/browser/app/ChromeActivity.java    | 21 ++++++++
- .../compositor/CompositorViewHolder.java      |  4 +-
- .../overlay_panel/OverlayPanelContent.java    |  2 +-
- .../chrome/browser/tab/TabBuilder.java        |  2 +-
- .../chromium/chrome/browser/tab/TabImpl.java  |  2 +-
- .../tracing/settings/DeveloperSettings.java   | 10 ++++
- .../actor/OffscreenRenderingManager.java      |  2 +-
- .../android/compositor/tab_content_manager.cc |  6 ++-
- .../overlay_panel/overlay_panel_content.cc    |  2 +-
- .../WebViewResizingHelper.java                |  2 +-
- .../browser/flags/cromite/sPixelPerfect.java  | 33 +++++++++++++
- .../settings/ChromeBaseSettingsFragment.java  |  4 ++
- .../Pixel-perfect-mode.grdp                   |  9 ++++
- components/input/BUILD.gn                     |  2 +
- components/input/android_input_helper.cc      |  2 +-
- components/input/child_frame_input_helper.cc  |  2 +-
- components/input/input_router_impl.cc         |  2 +-
- .../render_widget_host_input_event_router.cc  |  5 +-
- .../input/render_widget_host_view_input.cc    |  3 ++
- components/input/render_widget_targeter.cc    |  4 +-
- .../thin_webview/internal/thin_webview.cc     |  3 +-
- components/viz/service/input/input_manager.cc |  2 +-
- .../render_input_router_support_android.cc    |  2 +-
- ...render_input_router_support_child_frame.cc |  2 +-
- .../viz/service/layers/layer_context_impl.cc  |  2 +-
- .../selection/selection_popup_controller.cc   |  5 +-
- .../cross_process_frame_connector.cc          | 10 ++--
- .../renderer_host/delegated_frame_host.cc     |  2 +-
- ...selection_controller_client_child_frame.cc |  2 +-
- .../renderer_host/render_frame_host_impl.cc   |  2 +-
- .../renderer_host/render_widget_host_impl.cc  | 29 +++++++++--
- .../render_widget_host_view_android.cc        | 17 +++++--
- .../render_widget_host_view_android.h         |  1 +
- .../render_widget_host_view_base.cc           |  6 ++-
- .../render_widget_host_view_base.h            |  2 +
- .../render_widget_host_view_child_frame.cc    |  4 ++
- .../render_widget_host_view_child_frame.h     |  1 +
- .../web_contents/web_contents_android.cc      |  7 ++-
- .../web_contents/web_contents_android.h       |  2 +-
- content/child/runtime_features.cc             |  5 ++
- .../SelectionPopupControllerImpl.java         |  5 +-
- .../browser/webcontents/WebContentsImpl.java  |  6 +--
- .../content_public/browser/WebContents.java   |  2 +-
- content/public/common/content_features.cc     |  4 ++
- .../browser/test/mock/MockWebContents.java    |  2 +-
- .../about_flags_cc/Pixel-perfect-mode.inc     |  7 +++
- .../Pixel-perfect-mode.inc                    |  1 +
- .../content_features_h/Pixel-perfect-mode.inc |  1 +
- .../mojom/compositing/layer_context.mojom     |  1 +
- .../blink/common/widget/visual_properties.cc  |  4 ++
- .../widget/visual_properties_mojom_traits.cc  |  3 ++
- .../public/common/widget/visual_properties.h  |  4 ++
- .../widget/visual_properties_mojom_traits.h   | 11 +++++
- .../mojom/widget/visual_properties.mojom      |  4 ++
- third_party/blink/public/web/web_view.h       |  1 +
- .../blink/renderer/core/css/media_values.cc   |  4 +-
- .../renderer/core/exported/web_view_impl.cc   | 39 +++++++++++----
- .../renderer/core/exported/web_view_impl.h    |  5 ++
- .../renderer/core/frame/local_frame_view.cc   |  5 +-
- .../renderer/core/frame/visual_viewport.cc    | 38 ++++++++++++++-
- .../renderer/core/frame/visual_viewport.h     |  7 ++-
- .../core/frame/web_frame_widget_impl.cc       | 36 ++++++++++++--
- .../core/frame/web_frame_widget_impl.h        |  1 +
- .../core/frame/web_local_frame_impl.cc        |  4 +-
- .../core/html/canvas/html_canvas_element.cc   |  1 +
- .../renderer/core/input/event_handler.cc      |  2 +-
- .../inspector/inspector_emulation_agent.cc    |  3 +-
- third_party/blink/renderer/core/page/page.cc  |  4 ++
- .../core/page/viewport_description.cc         |  2 +-
- .../canvas2d/base_rendering_context_2d.cc     |  5 +-
- .../platform/runtime_enabled_features.json5   |  5 ++
- .../widget/input/input_handler_proxy.cc       | 48 +++++++++++++------
- .../renderer/platform/widget/widget_base.cc   | 26 +++++-----
- .../renderer/platform/widget/widget_base.h    |  2 +-
- ui/android/delegated_frame_host_android.cc    |  2 +-
- ui/android/event_forwarder.cc                 | 14 +++---
- .../ui/base/UiAndroidFeatureList.java         |  6 +++
- .../ui/display/PhysicalDisplayAndroid.java    | 10 ++++
- ui/android/view_android.cc                    | 27 ++++++++---
- ui/android/view_android.h                     |  9 +++-
- ui/display/mojom/screen_info.mojom            |  1 +
- ui/display/mojom/screen_info_mojom_traits.cc  |  1 +
- ui/display/mojom/screen_info_mojom_traits.h   |  4 ++
- ui/display/screen_info.h                      |  1 +
- ui/events/blink/blink_event_util.cc           |  2 +-
- 99 files changed, 529 insertions(+), 136 deletions(-)
- create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java
- create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Pixel-perfect-mode.inc
- create mode 100644 cromite_flags/content/public/common/content_features_cc/Pixel-perfect-mode.inc
- create mode 100644 cromite_flags/content/public/common/content_features_h/Pixel-perfect-mode.inc
+ cc/input/input_handler.cc                          |  2 +-
+ cc/input/scrollbar_controller.cc                   |  2 +-
+ cc/layers/viewport.cc                              |  4 +-
+ cc/mojo_embedder/viz_layer_context.cc              |  2 +-
+ cc/trees/commit_state.cc                           |  1 +
+ cc/trees/commit_state.h                            |  1 +
+ cc/trees/layer_tree_host.cc                        |  5 ++-
+ cc/trees/layer_tree_host.h                         |  4 ++
+ cc/trees/layer_tree_host_impl.cc                   |  4 +-
+ cc/trees/layer_tree_impl.cc                        | 28 +++++++++----
+ cc/trees/layer_tree_impl.h                         |  7 +++-
+ cc/trees/property_tree.cc                          |  4 +-
+ components/input/BUILD.gn                          |  2 +
+ components/input/android_input_helper.cc           |  2 +-
+ components/input/child_frame_input_helper.cc       |  2 +-
+ components/input/input_router_impl.cc              |  2 +-
+ .../input/render_widget_host_input_event_router.cc |  5 ++-
+ components/input/render_widget_host_view_input.cc  |  3 ++
+ components/input/render_widget_targeter.cc         |  4 +-
+ components/thin_webview/internal/thin_webview.cc   |  3 +-
+ components/viz/service/input/input_manager.cc      |  2 +-
+ .../input/render_input_router_support_android.cc   |  2 +-
+ .../render_input_router_support_child_frame.cc     |  2 +-
+ .../viz/service/layers/layer_context_impl.cc       |  2 +-
+ .../renderer_host/cross_process_frame_connector.cc | 10 +++--
+ .../browser/renderer_host/delegated_frame_host.cc  |  2 +-
+ ...ouch_selection_controller_client_child_frame.cc |  2 +-
+ .../renderer_host/render_frame_host_impl.cc        |  2 +-
+ .../renderer_host/render_widget_host_impl.cc       | 29 +++++++++++--
+ .../renderer_host/render_widget_host_view_base.cc  |  6 ++-
+ .../renderer_host/render_widget_host_view_base.h   |  2 +
+ .../render_widget_host_view_child_frame.cc         |  4 ++
+ .../render_widget_host_view_child_frame.h          |  1 +
+ .../browser/web_contents/web_contents_android.cc   |  7 +++-
+ .../browser/web_contents/web_contents_android.h    |  2 +-
+ content/child/runtime_features.cc                  |  5 +++
+ content/public/common/content_features.cc          |  4 ++
+ .../browser/about_flags_cc/Pixel-perfect-mode.inc  |  7 ++++
+ .../content_features_cc/Pixel-perfect-mode.inc     |  1 +
+ .../content_features_h/Pixel-perfect-mode.inc      |  1 +
+ .../public/mojom/compositing/layer_context.mojom   |  1 +
+ .../blink/common/widget/visual_properties.cc       |  4 ++
+ .../widget/visual_properties_mojom_traits.cc       |  3 ++
+ .../blink/public/common/widget/visual_properties.h |  4 ++
+ .../common/widget/visual_properties_mojom_traits.h | 11 +++++
+ .../public/mojom/widget/visual_properties.mojom    |  4 ++
+ third_party/blink/public/web/web_view.h            |  1 +
+ .../blink/renderer/core/css/media_values.cc        |  4 +-
+ .../blink/renderer/core/exported/web_view_impl.cc  | 39 ++++++++++++++----
+ .../blink/renderer/core/exported/web_view_impl.h   |  5 +++
+ .../blink/renderer/core/frame/local_frame_view.cc  |  5 ++-
+ .../blink/renderer/core/frame/visual_viewport.cc   | 38 ++++++++++++++++-
+ .../blink/renderer/core/frame/visual_viewport.h    |  7 +++-
+ .../renderer/core/frame/web_frame_widget_impl.cc   | 36 +++++++++++++---
+ .../renderer/core/frame/web_frame_widget_impl.h    |  1 +
+ .../renderer/core/frame/web_local_frame_impl.cc    |  4 +-
+ .../core/html/canvas/html_canvas_element.cc        |  1 +
+ .../blink/renderer/core/input/event_handler.cc     |  2 +-
+ .../core/inspector/inspector_emulation_agent.cc    |  3 +-
+ third_party/blink/renderer/core/page/page.cc       |  4 ++
+ .../renderer/core/page/viewport_description.cc     |  2 +-
+ .../canvas/canvas2d/base_rendering_context_2d.cc   |  5 ++-
+ .../platform/runtime_enabled_features.json5        |  5 +++
+ .../platform/widget/input/input_handler_proxy.cc   | 48 +++++++++++++++-------
+ .../blink/renderer/platform/widget/widget_base.cc  | 26 ++++++------
+ .../blink/renderer/platform/widget/widget_base.h   |  2 +-
+ ui/display/mojom/screen_info.mojom                 |  1 +
+ ui/display/mojom/screen_info_mojom_traits.cc       |  1 +
+ ui/display/mojom/screen_info_mojom_traits.h        |  4 ++
+ ui/display/screen_info.h                           |  1 +
+ ui/events/blink/blink_event_util.cc                |  2 +-
+ 71 files changed, 356 insertions(+), 98 deletions(-)
 
-diff --git a/android_webview/browser/aw_contents.cc b/android_webview/browser/aw_contents.cc
---- a/android_webview/browser/aw_contents.cc
-+++ b/android_webview/browser/aw_contents.cc
-@@ -1016,7 +1016,7 @@ void AwContents::OnSizeChanged(JNIEnv* env, int w, int h, int ow, int oh) {
-   DCHECK_CURRENTLY_ON(BrowserThread::UI);
-   gfx::Size size(w, h);
-   web_contents_->GetNativeView()->OnPhysicalBackingSizeChanged(size);
--  web_contents_->GetNativeView()->OnSizeChanged(w, h);
-+  web_contents_->GetNativeView()->OnSizeChanged(w, h, w, h);
-   browser_view_renderer_.OnSizeChanged(w, h);
-   AwBrowserProcess::GetInstance()
-       ->visibility_metrics_logger()
 diff --git a/cc/input/input_handler.cc b/cc/input/input_handler.cc
 --- a/cc/input/input_handler.cc
 +++ b/cc/input/input_handler.cc
-@@ -780,7 +780,7 @@ InputHandlerPointerResult InputHandler::MouseMoveAt(
+@@ -797,7 +797,7 @@ InputHandlerPointerResult InputHandler::MouseMoveAt(
    return result;
  }
  
@@ -176,8 +131,8 @@ diff --git a/cc/layers/viewport.cc b/cc/layers/viewport.cc
 diff --git a/cc/mojo_embedder/viz_layer_context.cc b/cc/mojo_embedder/viz_layer_context.cc
 --- a/cc/mojo_embedder/viz_layer_context.cc
 +++ b/cc/mojo_embedder/viz_layer_context.cc
-@@ -1467,7 +1467,7 @@ void VizLayerContext::SetTargetLocalSurfaceId(
-   service_->SetTargetLocalSurfaceId(target_local_surface_id);
+@@ -1469,7 +1469,7 @@ void VizLayerContext::SetTargetLocalSurfaceId(
+   }
  }
  
 -base::TimeTicks VizLayerContext::UpdateDisplayTreeFrom(
@@ -210,7 +165,7 @@ diff --git a/cc/trees/commit_state.h b/cc/trees/commit_state.h
 diff --git a/cc/trees/layer_tree_host.cc b/cc/trees/layer_tree_host.cc
 --- a/cc/trees/layer_tree_host.cc
 +++ b/cc/trees/layer_tree_host.cc
-@@ -1472,7 +1472,7 @@ void LayerTreeHost::SetEventListenerProperties(
+@@ -1502,7 +1502,7 @@ void LayerTreeHost::SetEventListenerProperties(
    SetNeedsCommit();
  }
  
@@ -219,7 +174,7 @@ diff --git a/cc/trees/layer_tree_host.cc b/cc/trees/layer_tree_host.cc
      const gfx::Rect& device_viewport_rect,
      float device_scale_factor,
      const viz::LocalSurfaceId& local_surface_id_from_parent) {
-@@ -1588,10 +1588,12 @@ void LayerTreeHost::SetOverscrollBehavior(const OverscrollBehavior& behavior) {
+@@ -1631,10 +1631,12 @@ void LayerTreeHost::SetOverscrollBehavior(const OverscrollBehavior& behavior) {
  
  void LayerTreeHost::SetPageScaleFactorAndLimits(float page_scale_factor,
                                                  float min_page_scale_factor,
@@ -232,7 +187,7 @@ diff --git a/cc/trees/layer_tree_host.cc b/cc/trees/layer_tree_host.cc
        pending_commit_state()->max_page_scale_factor == max_page_scale_factor) {
      return;
    }
-@@ -1616,6 +1618,7 @@ void LayerTreeHost::SetPageScaleFactorAndLimits(float page_scale_factor,
+@@ -1659,6 +1661,7 @@ void LayerTreeHost::SetPageScaleFactorAndLimits(float page_scale_factor,
    pending_commit_state()->page_scale_factor_limits_set = true;
    pending_commit_state()->page_scale_factor = page_scale_factor;
    pending_commit_state()->min_page_scale_factor = min_page_scale_factor;
@@ -243,7 +198,7 @@ diff --git a/cc/trees/layer_tree_host.cc b/cc/trees/layer_tree_host.cc
 diff --git a/cc/trees/layer_tree_host.h b/cc/trees/layer_tree_host.h
 --- a/cc/trees/layer_tree_host.h
 +++ b/cc/trees/layer_tree_host.h
-@@ -586,6 +586,7 @@ class CC_EXPORT LayerTreeHost : public MutatorHostDelegate {
+@@ -591,6 +591,7 @@ class CC_EXPORT LayerTreeHost : public MutatorHostDelegate {
  
    void SetPageScaleFactorAndLimits(float page_scale_factor,
                                     float min_page_scale_factor,
@@ -251,7 +206,7 @@ diff --git a/cc/trees/layer_tree_host.h b/cc/trees/layer_tree_host.h
                                     float max_page_scale_factor);
    float page_scale_factor() const {
      return pending_commit_state()->page_scale_factor;
-@@ -593,6 +594,9 @@ class CC_EXPORT LayerTreeHost : public MutatorHostDelegate {
+@@ -598,6 +599,9 @@ class CC_EXPORT LayerTreeHost : public MutatorHostDelegate {
    float min_page_scale_factor() const {
      return pending_commit_state()->min_page_scale_factor;
    }
@@ -264,7 +219,7 @@ diff --git a/cc/trees/layer_tree_host.h b/cc/trees/layer_tree_host.h
 diff --git a/cc/trees/layer_tree_host_impl.cc b/cc/trees/layer_tree_host_impl.cc
 --- a/cc/trees/layer_tree_host_impl.cc
 +++ b/cc/trees/layer_tree_host_impl.cc
-@@ -2473,7 +2473,7 @@ viz::RegionCaptureBounds LayerTreeHostImpl::CollectRegionCaptureBounds() {
+@@ -2594,7 +2594,7 @@ viz::RegionCaptureBounds LayerTreeHostImpl::CollectRegionCaptureBounds() {
    return bounds;
  }
  
@@ -273,7 +228,7 @@ diff --git a/cc/trees/layer_tree_host_impl.cc b/cc/trees/layer_tree_host_impl.cc
      const FrameData& frame) {
    viz::CompositorFrameMetadata metadata;
    if (settings().trees_in_viz_in_viz_process) {
-@@ -2642,7 +2642,7 @@ viz::CompositorFrameMetadata LayerTreeHostImpl::MakeCompositorFrameMetadata(
+@@ -2705,7 +2705,7 @@ viz::CompositorFrameMetadata LayerTreeHostImpl::MakeCompositorFrameMetadata(
    return metadata;
  }
  
@@ -285,7 +240,7 @@ diff --git a/cc/trees/layer_tree_host_impl.cc b/cc/trees/layer_tree_host_impl.cc
 diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
 --- a/cc/trees/layer_tree_impl.cc
 +++ b/cc/trees/layer_tree_impl.cc
-@@ -163,6 +163,7 @@ LayerTreeImpl::LayerTreeImpl(
+@@ -164,6 +164,7 @@ LayerTreeImpl::LayerTreeImpl(
        background_color_(SkColors::kTransparent),
        page_scale_factor_(page_scale_factor),
        min_page_scale_factor_(1.f),
@@ -293,7 +248,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
        max_page_scale_factor_(1.f),
        external_page_scale_factor_(1.f),
        device_scale_factor_(1.f),
-@@ -465,7 +466,7 @@ void LayerTreeImpl::InvalidateRasterInducingScrolls(
+@@ -496,7 +497,7 @@ void LayerTreeImpl::InvalidateRasterInducingScrolls(
    }
  }
  
@@ -302,7 +257,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
    auto* inner_viewport_scroll_node = InnerViewportScrollNode();
    auto* outer_viewport_scroll_node = OuterViewportScrollNode();
    if (!inner_viewport_scroll_node || !outer_viewport_scroll_node) {
-@@ -535,8 +536,11 @@ void LayerTreeImpl::UpdateViewportContainerSizes() {
+@@ -577,8 +578,11 @@ void LayerTreeImpl::UpdateViewportContainerSizes() {
    // Adjust the outer viewport container as well, since adjusting only the
    // inner may cause its bounds to exceed those of the outer, causing scroll
    // clamping.
@@ -316,7 +271,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
      scaled_bounds_delta =
          gfx::ScaleVector2d(bounds_delta, 1.f / min_page_scale_factor());
    }
-@@ -887,6 +891,7 @@ void LayerTreeImpl::PullLayerTreePropertiesFrom(CommitState& commit_state) {
+@@ -931,6 +935,7 @@ void LayerTreeImpl::PullLayerTreePropertiesFrom(CommitState& commit_state) {
  
    PushPageScaleFromMainThread(commit_state.page_scale_factor,
                                commit_state.min_page_scale_factor,
@@ -324,7 +279,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
                                commit_state.max_page_scale_factor,
                                commit_state.page_scale_factor_limits_set);
  
-@@ -1012,6 +1017,7 @@ void LayerTreeImpl::PushPropertiesTo(LayerTreeImpl* target_tree) {
+@@ -1056,6 +1061,7 @@ void LayerTreeImpl::PushPropertiesTo(LayerTreeImpl* target_tree) {
    // Active tree already shares the page_scale_factor object with pending
    // tree so only the limits need to be provided.
    target_tree->PushPageScaleFactorAndLimits(nullptr, min_page_scale_factor(),
@@ -332,7 +287,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
                                              max_page_scale_factor(),
                                              page_scale_factor_limits_set_);
    target_tree->SetExternalPageScaleFactor(external_page_scale_factor_);
-@@ -1451,19 +1457,21 @@ void LayerTreeImpl::SetPageScaleOnActiveTree(float active_page_scale) {
+@@ -1495,19 +1501,21 @@ void LayerTreeImpl::SetPageScaleOnActiveTree(float active_page_scale) {
  
  void LayerTreeImpl::PushPageScaleFromMainThread(float page_scale_factor,
                                                  float min_page_scale_factor,
@@ -356,7 +311,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
                                                   max_page_scale_factor, true);
  
    if (changed_page_scale) {
-@@ -1473,13 +1481,14 @@ void LayerTreeImpl::SetPageScaleFactorAndLimitsForDisplayTree(
+@@ -1517,13 +1525,14 @@ void LayerTreeImpl::SetPageScaleFactorAndLimitsForDisplayTree(
  
  void LayerTreeImpl::PushPageScaleFactorAndLimits(const float* page_scale_factor,
                                                   float min_page_scale_factor,
@@ -372,7 +327,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
  
    if (page_scale_factor) {
      DCHECK(!IsActiveTree() || !host_impl_->pending_tree());
-@@ -1584,6 +1593,7 @@ void LayerTreeImpl::PushBrowserControls(
+@@ -1637,6 +1646,7 @@ void LayerTreeImpl::PushBrowserControls(
  }
  
  bool LayerTreeImpl::SetPageScaleFactorLimits(float min_page_scale_factor,
@@ -380,7 +335,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
                                               float max_page_scale_factor,
                                               bool limits_set) {
    DCHECK_GT(min_page_scale_factor, 0.f);
-@@ -1591,12 +1601,14 @@ bool LayerTreeImpl::SetPageScaleFactorLimits(float min_page_scale_factor,
+@@ -1644,12 +1654,14 @@ bool LayerTreeImpl::SetPageScaleFactorLimits(float min_page_scale_factor,
  
    if (page_scale_factor_limits_set_ == limits_set &&
        min_page_scale_factor == min_page_scale_factor_ &&
@@ -395,7 +350,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
    max_page_scale_factor_ = max_page_scale_factor;
  
    return true;
-@@ -2517,7 +2529,7 @@ ScrollbarSet LayerTreeImpl::ScrollbarsFor(ElementId scroll_element_id) const {
+@@ -2580,7 +2592,7 @@ ScrollbarSet LayerTreeImpl::ScrollbarsFor(ElementId scroll_element_id) const {
    return scrollbars;
  }
  
@@ -404,7 +359,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
      const gfx::PointF& screen_space_point,
      const gfx::Transform& local_space_to_screen_space_transform,
      const gfx::Rect& local_space_rect,
-@@ -3161,7 +3173,7 @@ static gfx::SelectionBound ComputeViewportSelectionBound(
+@@ -3228,7 +3240,7 @@ static gfx::SelectionBound ComputeViewportSelectionBound(
    return viewport_bound;
  }
  
@@ -416,7 +371,7 @@ diff --git a/cc/trees/layer_tree_impl.cc b/cc/trees/layer_tree_impl.cc
 diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
 --- a/cc/trees/layer_tree_impl.h
 +++ b/cc/trees/layer_tree_impl.h
-@@ -384,6 +384,7 @@ class CC_EXPORT LayerTreeImpl {
+@@ -391,6 +391,7 @@ class CC_EXPORT LayerTreeImpl {
    void SetPageScaleOnActiveTree(float active_page_scale);
    void PushPageScaleFromMainThread(float page_scale_factor,
                                     float min_page_scale_factor,
@@ -424,7 +379,7 @@ diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
                                     float max_page_scale_factor,
                                     bool limits_set = true);
    const LayerSelection& selection() const { return selection_; }
-@@ -392,7 +393,7 @@ class CC_EXPORT LayerTreeImpl {
+@@ -399,7 +400,7 @@ class CC_EXPORT LayerTreeImpl {
    }
    float min_page_scale_factor() const { return min_page_scale_factor_; }
    float max_page_scale_factor() const { return max_page_scale_factor_; }
@@ -433,7 +388,7 @@ diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
    float page_scale_delta() const { return page_scale_factor()->Delta(); }
  
    SyncedScale* page_scale_factor();
-@@ -853,6 +854,7 @@ class CC_EXPORT LayerTreeImpl {
+@@ -869,6 +870,7 @@ class CC_EXPORT LayerTreeImpl {
  
    void SetPageScaleFactorAndLimitsForDisplayTree(float page_scale_factor,
                                                   float min_page_scale_factor,
@@ -441,7 +396,7 @@ diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
                                                   float max_page_scale_factor);
  
    LayerTreeHostImpl* host_impl() { return host_impl_; }
-@@ -877,9 +879,11 @@ class CC_EXPORT LayerTreeImpl {
+@@ -893,9 +895,11 @@ class CC_EXPORT LayerTreeImpl {
    float ClampPageScaleFactorToLimits(float page_scale_factor) const;
    void PushPageScaleFactorAndLimits(const float* page_scale_factor,
                                      float min_page_scale_factor,
@@ -453,7 +408,7 @@ diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
                                  float max_page_scale_factor,
                                  bool limits_set);
    void DidUpdatePageScale();
-@@ -923,6 +927,7 @@ class CC_EXPORT LayerTreeImpl {
+@@ -939,6 +943,7 @@ class CC_EXPORT LayerTreeImpl {
    // set.
    bool page_scale_factor_limits_set_ = false;
    float min_page_scale_factor_;
@@ -464,7 +419,7 @@ diff --git a/cc/trees/layer_tree_impl.h b/cc/trees/layer_tree_impl.h
 diff --git a/cc/trees/property_tree.cc b/cc/trees/property_tree.cc
 --- a/cc/trees/property_tree.cc
 +++ b/cc/trees/property_tree.cc
-@@ -1825,7 +1825,7 @@ void ScrollTree::clear() {
+@@ -1921,7 +1921,7 @@ void ScrollTree::clear() {
  #endif
  }
  
@@ -473,7 +428,7 @@ diff --git a/cc/trees/property_tree.cc b/cc/trees/property_tree.cc
    const ScrollNode& scroll_node = Node(scroll_node_id);
    gfx::SizeF scroll_bounds = this->scroll_bounds(scroll_node_id);
  
-@@ -2394,7 +2394,7 @@ gfx::Vector2dF ScrollTree::ScrollBy(const ScrollNode& scroll_node,
+@@ -2490,7 +2490,7 @@ gfx::Vector2dF ScrollTree::ScrollBy(const ScrollNode& scroll_node,
    return old_offset + scroll - new_offset;
  }
  
@@ -482,282 +437,10 @@ diff --git a/cc/trees/property_tree.cc b/cc/trees/property_tree.cc
      gfx::PointF offset,
      const ScrollNode& scroll_node) const {
    offset.SetToMin(MaxScrollOffset(scroll_node.id));
-diff --git a/chrome/android/java/res/xml/developer_preferences.xml b/chrome/android/java/res/xml/developer_preferences.xml
---- a/chrome/android/java/res/xml/developer_preferences.xml
-+++ b/chrome/android/java/res/xml/developer_preferences.xml
-@@ -45,4 +45,8 @@ found in the LICENSE file.
-         android:summary="@string/android_fonts_fingerprinting_mitigation_summary"
-         app:featureName="android-fonts-fingerprinting-mitigation"
-         app:needRestart="true" />
-+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-+        android:key="pixel_perfect_mode"
-+        android:title="@string/android_pixel_perfect_mode_title"
-+        android:summary="@string/android_pixel_perfect_mode_summary" />
- </PreferenceScreen>
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-@@ -29,6 +29,7 @@ import android.os.Bundle;
- import android.os.PersistableBundle;
- import android.os.SystemClock;
- import android.text.format.DateUtils;
-+import android.util.DisplayMetrics;
- import android.util.Pair;
- import android.util.Size;
- import android.util.TypedValue;
-@@ -73,6 +74,7 @@ import org.chromium.base.supplier.SupplierUtils;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.R;
- import org.chromium.chrome.browser.AlwaysIncognitoLinkInterceptor;
-+import org.chromium.chrome.browser.flags.cromite.sPixelPerfect;
- import org.chromium.chrome.browser.ActivityTabProvider;
- import org.chromium.chrome.browser.ActivityUtils;
- import org.chromium.chrome.browser.lifetime.ApplicationLifetime;
-@@ -580,6 +582,25 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
- 
-         // Ensure that mConfig is initialized before tablet mode changes.
-         mConfig = getResources().getConfiguration();
-+        if (sPixelPerfect.getInstance().isEnabled()) {
-+            DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-+            Log.i("","Pixel Perfect Mode Enabled:"
-+                    + " density=" + displayMetrics.density
-+                    + " densityDpi=" + mConfig.densityDpi
-+                    + " xdpi=" + displayMetrics.xdpi
-+                    + " ydpi=" + displayMetrics.ydpi
-+                    + " widthPixels=" + displayMetrics.widthPixels
-+                    + " heightPixels=" + displayMetrics.heightPixels
-+                    + " screenWidthDp=" + mConfig.screenWidthDp
-+                    + " screenHeightDp=" + mConfig.screenHeightDp);
-+            if (displayMetrics.widthPixels < displayMetrics.heightPixels)
-+                mConfig.densityDpi = (int)(mConfig.densityDpi / 412.0 * displayMetrics.widthPixels / displayMetrics.density);
-+            else
-+                mConfig.densityDpi = (int)(mConfig.densityDpi / 412.0 * displayMetrics.heightPixels / displayMetrics.density);
-+            displayMetrics.densityDpi = mConfig.densityDpi;
-+            Log.i("PixelPerfect","Setting new densityDpi to " + mConfig.densityDpi);
-+            getResources().updateConfiguration(mConfig, displayMetrics);
-+        }
- 
-         // WindowAndroid is created in #onCreateInternal, happened before
-         // performPreInflationStartup.
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
-@@ -1262,7 +1262,7 @@ public class CompositorViewHolder extends FrameLayout
-         }
- 
-         if (isAttachedToWindow(view)) {
--            webContents.setSize(webContentsWidth, webContentsHeight);
-+            webContents.setSize(webContentsWidth, webContentsHeight, verticalViewportInsets);
- 
-             // Dispatch the geometrychange JavaScript event to the page.
-             // TODO(bokan): This doesn't belong in updateWebContentsSize. Ideally the content/ layer
-@@ -1284,7 +1284,7 @@ public class CompositorViewHolder extends FrameLayout
-                     MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                     MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-             view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
--            webContents.setSize(webContentsWidth, webContentsHeight);
-+            webContents.setSize(webContentsWidth, webContentsHeight, verticalViewportInsets);
- 
-             requestRender();
-         }
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlay_panel/OverlayPanelContent.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlay_panel/OverlayPanelContent.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlay_panel/OverlayPanelContent.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlay_panel/OverlayPanelContent.java
-@@ -638,7 +638,7 @@ public class OverlayPanelContent {
-         OverlayPanelContentJni.get()
-                 .onPhysicalBackingSizeChanged(
-                         mNativeOverlayPanelContentPtr, webContents, mContentViewWidth, viewHeight);
--        assumeNonNull(mWebContents).setSize(mContentViewWidth, viewHeight);
-+        assumeNonNull(mWebContents).setSize(mContentViewWidth, viewHeight, (mSubtractBarHeight ? mBarHeightPx : 0));
-     }
- 
-     /** Destroy the native component of this class. */
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabBuilder.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabBuilder.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabBuilder.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabBuilder.java
-@@ -357,7 +357,7 @@ public class TabBuilder {
-         int height = bounds.bottom - bounds.top;
-         webContents = tab.getWebContents();
-         assumeNonNull(webContents);
--        webContents.setSize(width, height);
-+        webContents.setSize(width, height, 0);
- 
-         // Detach the tab from the current activity.
-         webContents.setTopLevelNativeWindow(null);
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-@@ -2624,7 +2624,7 @@ class TabImpl implements Tab, TabInternal {
-             View compositorView =
-                     CompositorViewHolderSupplier.getValueOrNullFrom(getWindowAndroid());
-             if (compositorView != null) {
--                webContents.setSize(compositorView.getWidth(), compositorView.getHeight());
-+                webContents.setSize(compositorView.getWidth(), compositorView.getHeight(), 0);
-             }
-             mWebContentsState.destroy();
-             mWebContentsState = null;
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java
-@@ -27,12 +27,14 @@ import org.chromium.components.browser_ui.settings.EmbeddableSettingsPage;
- import org.chromium.components.browser_ui.settings.SettingsUtils;
- import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
- import org.chromium.chrome.browser.util.PlatformUtil;
-+import org.chromium.chrome.browser.flags.CromiteNativeUtils;
- 
- /** Settings fragment containing preferences aimed at Chrome and web developers. */
- @NullMarked
- public class DeveloperSettings extends ChromeBaseSettingsFragment implements EmbeddableSettingsPage {
-     private static final String UI_PREF_BETA_STABLE_HINT = "beta_stable_hint";
-     private static final String TEST_GWP_ASAN_KEY = "test_gwp_asan";
-+    private static final String PIXEL_PERFECT_MODE_KEY = "pixel_perfect_mode";
- 
-     // Non-translated strings:
-     private static final String MSG_DEVELOPER_OPTIONS_TITLE = "Developer options";
-@@ -84,6 +86,14 @@ public class DeveloperSettings extends ChromeBaseSettingsFragment implements Emb
-             // handle the click so the default action isn't triggered.
-             return true;
-         });
-+
-+        Preference mPixelPerfect = findPreference(PIXEL_PERFECT_MODE_KEY);
-+        mPixelPerfect.setOnPreferenceChangeListener((preference, newValue) -> {
-+            CromiteNativeUtils.setFlagEnabled("AndroidPixelPerfect", (boolean)newValue);
-+            CromiteNativeUtils.setFlagEnabled("pixel-perfect-mode", (boolean)newValue);
-+            getRequestRestartDelegateSupplier().get().RequireRestart();
-+            return true;
-+        });
-     }
- 
-     private static boolean shouldRemoveBetaStableHint() {
-diff --git a/chrome/browser/actor/android/java/src/org/chromium/chrome/browser/actor/OffscreenRenderingManager.java b/chrome/browser/actor/android/java/src/org/chromium/chrome/browser/actor/OffscreenRenderingManager.java
---- a/chrome/browser/actor/android/java/src/org/chromium/chrome/browser/actor/OffscreenRenderingManager.java
-+++ b/chrome/browser/actor/android/java/src/org/chromium/chrome/browser/actor/OffscreenRenderingManager.java
-@@ -124,7 +124,7 @@ public class OffscreenRenderingManager {
-         if (webContents == null || webContents.isDestroyed()) return;
-         tab.addObserver(mTabObserver);
- 
--        webContents.setSize(width, height);
-+        webContents.setSize(width, height, 0);
-         OffscreenRenderingManagerJni.get()
-                 .startOffscreenRendering(mNativePtr, webContents, width, height);
-         tab.startOffscreenRendering();
-diff --git a/chrome/browser/android/compositor/tab_content_manager.cc b/chrome/browser/android/compositor/tab_content_manager.cc
---- a/chrome/browser/android/compositor/tab_content_manager.cc
-+++ b/chrome/browser/android/compositor/tab_content_manager.cc
-@@ -34,6 +34,7 @@
- #include "chrome/browser/profiles/profile.h"
- #include "chrome/browser/thumbnail/cc/thumbnail.h"
- #include "components/viz/common/frame_sinks/copy_output_result.h"
-+#include "content/public/common/content_features.h"
- #include "content/public/browser/browser_thread.h"
- #include "content/public/browser/render_frame_host.h"
- #include "content/public/browser/render_view_host.h"
-@@ -135,7 +136,10 @@ class TabContentManager::TabReadbackRequest : public RetryableTask {
-       std::move(result_callback).Run(content::CopyFromSurfaceResult());
-       return;
-     }
--    gfx::Rect source_rect = gfx::Rect(view_size_in_pixels);
-+    float scale = rwhv->GetNativeView()->GetDipScale();
-+    if (!base::FeatureList::IsEnabled(features::kPixelPerfect))
-+      scale = 1;
-+    gfx::Rect source_rect = gfx::Rect(view_size_in_pixels.width() / scale, view_size_in_pixels.height() / scale);
-     gfx::Size thumbnail_size(
-         gfx::ScaleToCeiledSize(view_size_in_pixels, thumbnail_scale_));
-     rwhv->CopyFromSurface(source_rect, thumbnail_size, kTabReadbackTimeout,
-diff --git a/chrome/browser/android/overlay_panel/overlay_panel_content.cc b/chrome/browser/android/overlay_panel/overlay_panel_content.cc
---- a/chrome/browser/android/overlay_panel/overlay_panel_content.cc
-+++ b/chrome/browser/android/overlay_panel/overlay_panel_content.cc
-@@ -52,7 +52,7 @@ void OverlayPanelContent::OnPhysicalBackingSizeChanged(
-     int32_t height) {
-   gfx::Size size(width, height);
-   web_contents->GetNativeView()->OnPhysicalBackingSizeChanged(size);
--  web_contents->GetNativeView()->OnSizeChanged(width, height);
-+  web_contents->GetNativeView()->OnSizeChanged(width, height, width, height);
- }
- 
- void OverlayPanelContent::SetWebContents(
-diff --git a/chrome/browser/context_sharing/tab_bottom_sheet/android/java/src/org/chromium/chrome/browser/tab_bottom_sheet/WebViewResizingHelper.java b/chrome/browser/context_sharing/tab_bottom_sheet/android/java/src/org/chromium/chrome/browser/tab_bottom_sheet/WebViewResizingHelper.java
---- a/chrome/browser/context_sharing/tab_bottom_sheet/android/java/src/org/chromium/chrome/browser/tab_bottom_sheet/WebViewResizingHelper.java
-+++ b/chrome/browser/context_sharing/tab_bottom_sheet/android/java/src/org/chromium/chrome/browser/tab_bottom_sheet/WebViewResizingHelper.java
-@@ -418,7 +418,7 @@ public class WebViewResizingHelper {
-         if (mThinWebView != null) {
-             mThinWebView.resizeWebContents(resizingContainerWidth, resizingContainerHeight);
-         } else {
--            mWebContents.setSize(resizingContainerWidth, resizingContainerHeight);
-+            mWebContents.setSize(resizingContainerWidth, resizingContainerHeight, 0);
-         }
- 
-         return sizeChanged;
-diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java
-new file mode 100644
---- /dev/null
-+++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java
-@@ -0,0 +1,33 @@
-+/*
-+    This file is part of Cromite.
-+
-+    Cromite is free software: you can redistribute it and/or modify
-+    it under the terms of the GNU General Public License as published by
-+    the Free Software Foundation, either version 3 of the License, or
-+    (at your option) any later version.
-+
-+    Cromite is distributed in the hope that it will be useful,
-+    but WITHOUT ANY WARRANTY; without even the implied warranty of
-+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+    GNU General Public License for more details.
-+
-+    You should have received a copy of the GNU General Public License
-+    along with Cromite. If not, see <https://www.gnu.org/licenses/>.
-+*/
-+
-+package org.chromium.chrome.browser.flags.cromite;
-+
-+import org.chromium.components.cached_flags.CachedFlag;
-+import org.chromium.chrome.browser.flags.ChromeFeatureMap;
-+
-+public class sPixelPerfect {
-+    private static final CachedFlag sInstance =
-+        new CachedFlag(ChromeFeatureMap.getInstance(),
-+            "AndroidPixelPerfect", false);
-+
-+    private sPixelPerfect() {}
-+
-+    public static CachedFlag getInstance() {
-+        return sInstance;
-+    }
-+}
-diff --git a/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java b/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
---- a/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
-+++ b/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
-@@ -62,6 +62,10 @@ public abstract class ChromeBaseSettingsFragment extends PreferenceFragmentCompa
-         mRequireRestartDelegateSupplier = delegate;
-     }
- 
-+    protected Supplier<ChromeBaseSettingsFragment.RequireRestartDelegate> getRequestRestartDelegateSupplier() {
-+        return mRequireRestartDelegateSupplier;
-+    }
-+
-     public void onCreatePreferencesCromite(Bundle savedInstanceState, String rootKey) {}
- 
-     @Override
-diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp
-new file mode 100644
---- /dev/null
-+++ b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp
-@@ -0,0 +1,9 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<grit-part>
-+    <message name="IDS_ANDROID_PIXEL_PERFECT_MODE_TITLE" desc="Text for 'Android Pixel Perfect Mode' settings option.">
-+        Pixel Perfect Mode
-+    </message>
-+    <message name="IDS_ANDROID_PIXEL_PERFECT_MODE_SUMMARY" desc="Summary text for 'Android Pixel Perfect Mode' settings option.">
-+        Eliminate conversions between dpi and pixels in Blink
-+    </message>
-+</grit-part>
 diff --git a/components/input/BUILD.gn b/components/input/BUILD.gn
 --- a/components/input/BUILD.gn
 +++ b/components/input/BUILD.gn
-@@ -98,6 +98,8 @@ component("input") {
+@@ -100,6 +100,8 @@ component("input") {
      "//ui/events:gesture_detection",
      "//ui/events/blink",
      "//ui/events/gestures/blink",
@@ -781,7 +464,7 @@ diff --git a/components/input/android_input_helper.cc b/components/input/android
 diff --git a/components/input/child_frame_input_helper.cc b/components/input/child_frame_input_helper.cc
 --- a/components/input/child_frame_input_helper.cc
 +++ b/components/input/child_frame_input_helper.cc
-@@ -153,7 +153,7 @@ bool ChildFrameInputHelper::TransformPointToCoordSpaceForView(
+@@ -154,7 +154,7 @@ bool ChildFrameInputHelper::TransformPointToCoordSpaceForView(
        point, target_view, view_->GetFrameSinkId(), transformed_point);
  }
  
@@ -793,7 +476,7 @@ diff --git a/components/input/child_frame_input_helper.cc b/components/input/chi
 diff --git a/components/input/input_router_impl.cc b/components/input/input_router_impl.cc
 --- a/components/input/input_router_impl.cc
 +++ b/components/input/input_router_impl.cc
-@@ -632,7 +632,7 @@ bool InputRouterImpl::IsAutoscrollInProgress() {
+@@ -640,7 +640,7 @@ bool InputRouterImpl::IsAutoscrollInProgress() {
    return client_->IsAutoscrollInProgress();
  }
  
@@ -812,8 +495,8 @@ diff --git a/components/input/render_widget_host_input_event_router.cc b/compone
 +#include "content/public/common/content_features.h"
  #include "components/input/cursor_manager.h"
  #include "components/input/features.h"
- #include "components/input/touch_emulator.h"
-@@ -599,6 +600,8 @@ RenderWidgetTargetResult RenderWidgetHostInputEventRouter::FindViewAtLocation(
+ #include "components/input/render_widget_host_view_input.h"
+@@ -637,6 +638,8 @@ RenderWidgetTargetResult RenderWidgetHostInputEventRouter::FindViewAtLocation(
      return {root_view, /*should_query_view=*/false, *transformed_point};
    }
    float device_scale_factor = root_view->GetDeviceScaleFactor();
@@ -822,7 +505,7 @@ diff --git a/components/input/render_widget_host_input_event_router.cc b/compone
    DCHECK_GT(device_scale_factor, 0.0f);
    gfx::PointF point_in_pixels =
        gfx::ConvertPointToPixels(point, device_scale_factor);
-@@ -1575,7 +1578,7 @@ bool IsPinchCurrentlyAllowedInTarget(RenderWidgetHostViewInput* target) {
+@@ -1675,7 +1678,7 @@ bool IsPinchCurrentlyAllowedInTarget(RenderWidgetHostViewInput* target) {
  
  }  // namespace
  
@@ -842,7 +525,7 @@ diff --git a/components/input/render_widget_host_view_input.cc b/components/inpu
  #include "components/input/render_widget_host_input_event_router.h"
  #include "ui/gfx/geometry/dip_util.h"
  
-@@ -348,6 +349,8 @@ bool RenderWidgetHostViewInput::TransformPointToTargetCoordSpace(
+@@ -359,6 +360,8 @@ bool RenderWidgetHostViewInput::TransformPointToTargetCoordSpace(
    }
  
    float device_scale_factor = original_view->GetDeviceScaleFactor();
@@ -875,7 +558,7 @@ diff --git a/components/input/render_widget_targeter.cc b/components/input/rende
 diff --git a/components/thin_webview/internal/thin_webview.cc b/components/thin_webview/internal/thin_webview.cc
 --- a/components/thin_webview/internal/thin_webview.cc
 +++ b/components/thin_webview/internal/thin_webview.cc
-@@ -131,7 +131,8 @@ void ThinWebView::ResizeWebContents(const gfx::Size& size) {
+@@ -126,7 +126,8 @@ void ThinWebView::ResizeWebContents(const gfx::Size& size) {
    }
  
    web_contents_->GetNativeView()->OnPhysicalBackingSizeChanged(size);
@@ -924,7 +607,7 @@ diff --git a/components/viz/service/input/render_input_router_support_child_fram
 diff --git a/components/viz/service/layers/layer_context_impl.cc b/components/viz/service/layers/layer_context_impl.cc
 --- a/components/viz/service/layers/layer_context_impl.cc
 +++ b/components/viz/service/layers/layer_context_impl.cc
-@@ -2287,7 +2287,7 @@ base::expected<void, std::string> LayerContextImpl::DoUpdateDisplayTree(
+@@ -2293,7 +2293,7 @@ base::expected<void, std::string> LayerContextImpl::DoUpdateDisplayTree(
      return base::unexpected("Invalid page scale factors");
    }
    layers.SetPageScaleFactorAndLimitsForDisplayTree(
@@ -933,28 +616,6 @@ diff --git a/components/viz/service/layers/layer_context_impl.cc b/components/vi
        update->max_page_scale_factor);
  
    if (update->external_page_scale_factor <= 0 ||
-diff --git a/content/browser/android/selection/selection_popup_controller.cc b/content/browser/android/selection/selection_popup_controller.cc
---- a/content/browser/android/selection/selection_popup_controller.cc
-+++ b/content/browser/android/selection/selection_popup_controller.cc
-@@ -192,7 +192,7 @@ void SelectionPopupController::MoveRangeSelectionExtent(
-   web_contents_impl->MoveRangeSelectionExtent(gfx::ToRoundedPoint(extent));
- }
- 
--void SelectionPopupController::SelectBetweenCoordinates(
-+void SelectionPopupController::SelectBetweenCoordinates( // POI
-     const gfx::PointF& base,
-     const gfx::PointF& extent) {
-   auto* web_contents_impl = static_cast<WebContentsImpl*>(web_contents());
-@@ -340,7 +340,8 @@ bool SelectionPopupController::ShowSelectionMenu(
-         can_select_all, can_edit_richly, should_suggest,
-         static_cast<int>(params.source_type),
-         render_frame_host->GetJavaRenderFrameHost(),
--        menu_model_bridge_->GetJavaObject());
-+        menu_model_bridge_->GetJavaObject(),
-+      base::FeatureList::IsEnabled(features::kPixelPerfect));
-     return true;
- }
- 
 diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/content/browser/renderer_host/cross_process_frame_connector.cc
 --- a/content/browser/renderer_host/cross_process_frame_connector.cc
 +++ b/content/browser/renderer_host/cross_process_frame_connector.cc
@@ -980,7 +641,7 @@ diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/co
        visual_properties.is_pinch_gesture_active,
        visual_properties.visible_viewport_size,
        visual_properties.compositor_viewport,
-@@ -517,7 +521,7 @@ void CrossProcessFrameConnector::SetVisibilityForChildViews(bool visible) {
+@@ -523,7 +527,7 @@ void CrossProcessFrameConnector::SetVisibilityForChildViews(bool visible) {
    current_child_frame_host()->SetVisibilityForChildViews(visible);
  }
  
@@ -989,7 +650,7 @@ diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/co
      const gfx::Size& local_frame_size) {
    has_size_ = true;
    const float dsf = screen_infos_.current().device_scale_factor;
-@@ -526,7 +530,7 @@ void CrossProcessFrameConnector::SetLocalFrameSize(
+@@ -532,7 +536,7 @@ void CrossProcessFrameConnector::SetLocalFrameSize(
        gfx::ScaleToRoundedSize(local_frame_size, 1.f / dsf);
  }
  
@@ -1001,8 +662,8 @@ diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/co
 diff --git a/content/browser/renderer_host/delegated_frame_host.cc b/content/browser/renderer_host/delegated_frame_host.cc
 --- a/content/browser/renderer_host/delegated_frame_host.cc
 +++ b/content/browser/renderer_host/delegated_frame_host.cc
-@@ -192,7 +192,7 @@ void DelegatedFrameHost::CopyFromCompositingSurfaceAsTexture(
-       base::TimeDelta(), std::move(callback));
+@@ -201,7 +201,7 @@ void DelegatedFrameHost::CopyFromCompositingSurfaceAsTexture(
+       /*is_copy_request_secure=*/false, base::TimeDelta(), std::move(callback));
  }
  
 -void DelegatedFrameHost::CopyFromCompositingSurfaceInternal(
@@ -1025,7 +686,7 @@ diff --git a/content/browser/renderer_host/input/touch_selection_controller_clie
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -9984,7 +9984,7 @@ void RenderFrameHostImpl::ShowPopupMenu(
+@@ -10286,7 +10286,7 @@ void RenderFrameHostImpl::ShowPopupMenu(
  #endif
  }
  
@@ -1037,7 +698,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/b
 diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/browser/renderer_host/render_widget_host_impl.cc
 --- a/content/browser/renderer_host/render_widget_host_impl.cc
 +++ b/content/browser/renderer_host/render_widget_host_impl.cc
-@@ -1057,6 +1057,20 @@ blink::VisualProperties RenderWidgetHostImpl::GetVisualProperties() {
+@@ -1106,6 +1106,20 @@ blink::VisualProperties RenderWidgetHostImpl::GetVisualProperties() {
    blink::VisualProperties visual_properties;
    visual_properties.screen_infos = GetScreenInfos();
    auto& current_screen_info = visual_properties.screen_infos.mutable_current();
@@ -1058,7 +719,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/
  
    // If hardware acceleration is disabled then do not report the display as
    // HDR or high bit depth because it is too resource intensive to run on the
-@@ -1172,6 +1186,13 @@ blink::VisualProperties RenderWidgetHostImpl::GetVisualProperties() {
+@@ -1225,6 +1239,13 @@ blink::VisualProperties RenderWidgetHostImpl::GetVisualProperties() {
    visual_properties.compositing_scale_factor =
        properties_from_parent_local_root_.compositing_scale_factor;
  
@@ -1072,7 +733,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/
  #if BUILDFLAG(IS_MAC)
    // Only macOS cursor scaling affects CSS custom cursor images for now.
    visual_properties.cursor_accessibility_scale_factor =
-@@ -1350,8 +1371,10 @@ bool RenderWidgetHostImpl::SynchronizeVisualProperties(
+@@ -1410,8 +1431,10 @@ bool RenderWidgetHostImpl::SynchronizeVisualProperties(
      }
    }
  
@@ -1085,7 +746,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/
  
    // If we do not have a valid viz::LocalSurfaceId then we are a child frame
    // waiting on the id to be propagated from our parent. We cannot create a hash
-@@ -4343,7 +4366,7 @@ void RenderWidgetHostImpl::IntrinsicSizingInfoChanged(
+@@ -4562,7 +4585,7 @@ void RenderWidgetHostImpl::IntrinsicSizingInfoChanged(
  // porting drag-and-drop calls to Mojo, so that RenderWidgetHostImpl bypasses
  // RenderWidget to talk the the WebFrameWidget and needs to perform the scale
  // operation itself.
@@ -1094,83 +755,10 @@ diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/
      const gfx::PointF& window_point) {
    gfx::PointF viewport_point = window_point;
    viewport_point.Scale(GetScaleFactorForView(GetView()));
-diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/content/browser/renderer_host/render_widget_host_view_android.cc
---- a/content/browser/renderer_host/render_widget_host_view_android.cc
-+++ b/content/browser/renderer_host/render_widget_host_view_android.cc
-@@ -93,6 +93,7 @@
- #include "content/public/common/content_client.h"
- #include "content/public/common/content_features.h"
- #include "content/public/common/content_switches.h"
-+#include "content/public/common/content_features.h"
- #include "third_party/blink/public/mojom/input/input_handler.mojom.h"
- #include "third_party/perfetto/include/perfetto/tracing/track.h"
- #include "third_party/skia/include/core/SkBitmap.h"
-@@ -1005,7 +1006,7 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
-                                 ? SK_ColorTRANSPARENT
-                                 : metadata.root_background_color.toSkColor());
- 
--  if (overscroll_controller_) {
-+  if (overscroll_controller_) { // POI
-     overscroll_controller_->OnFrameMetadataUpdated(
-         view_.GetSizeDevicePx().width(), metadata.page_scale_factor,
-         metadata.device_scale_factor, metadata.scrollable_viewport_size,
-@@ -1322,6 +1323,12 @@ gfx::Size RenderWidgetHostViewAndroid::GetRequestedRendererSizeDevicePx() {
-                      default_bounds_dip_.height() * scale_factor);
-   }
- 
-+  if (base::FeatureList::IsEnabled(features::kPixelPerfect)) {
-+    auto size = view_.GetSizeDIPs();
-+    // this is also the viewport width
-+    DCHECK(size.width() == 0 || size.width() == 412 || size.height() == 412);
-+    return size;
-+  }
-   const float scale_factor = GetDeviceScaleFactor() / view_.GetDipScale();
-   return gfx::ScaleToCeiledSize(view_.GetSizeDevicePx(), scale_factor);
- }
-@@ -1347,6 +1354,10 @@ void RenderWidgetHostViewAndroid::SetInsets(const gfx::Insets& insets) {
-   NOTREACHED();
- }
- 
-+gfx::Size RenderWidgetHostViewAndroid::GetCompositorViewportRealPixelSize() {
-+  return view_.GetSizeReal();
-+}
-+
- gfx::Size RenderWidgetHostViewAndroid::GetCompositorViewportPixelSize() {
-   if (!view_.parent()) {
-     if (default_bounds_dip_.IsEmpty()) {
-@@ -1503,7 +1514,7 @@ viz::SurfaceId RenderWidgetHostViewAndroid::GetCurrentSurfaceId() const {
-                                : viz::SurfaceId();
- }
- 
--bool RenderWidgetHostViewAndroid::TransformPointToCoordSpaceForView(
-+bool RenderWidgetHostViewAndroid::TransformPointToCoordSpaceForView( // POI
-     const gfx::PointF& point,
-     RenderWidgetHostViewInput* target_view,
-     gfx::PointF* transformed_point) {
-@@ -1989,7 +2000,7 @@ bool RenderWidgetHostViewAndroid::HasFallbackSurface() const {
-   return delegated_frame_host_->HasFallbackSurface();
- }
- 
--void RenderWidgetHostViewAndroid::CopyFromSurface(
-+void RenderWidgetHostViewAndroid::CopyFromSurface( // POI
-     const gfx::Rect& src_subrect,
-     const gfx::Size& output_size,
-     base::TimeDelta timeout,
-diff --git a/content/browser/renderer_host/render_widget_host_view_android.h b/content/browser/renderer_host/render_widget_host_view_android.h
---- a/content/browser/renderer_host/render_widget_host_view_android.h
-+++ b/content/browser/renderer_host/render_widget_host_view_android.h
-@@ -172,6 +172,7 @@ class CONTENT_EXPORT RenderWidgetHostViewAndroid
-   gfx::Size GetRequestedRendererSizeDevicePx() override;
-   gfx::Size GetVisibleViewportSize() override;
-   gfx::Size GetVisibleViewportSizeDevicePx() override;
-+  gfx::Size GetCompositorViewportRealPixelSize() override;
-   void SetInsets(const gfx::Insets& insets) override;
-   gfx::Size GetCompositorViewportPixelSize() override;
-   bool IsSurfaceAvailableForCopy() override;
 diff --git a/content/browser/renderer_host/render_widget_host_view_base.cc b/content/browser/renderer_host/render_widget_host_view_base.cc
 --- a/content/browser/renderer_host/render_widget_host_view_base.cc
 +++ b/content/browser/renderer_host/render_widget_host_view_base.cc
-@@ -128,6 +128,10 @@ gfx::Size RenderWidgetHostViewBase::GetCompositorViewportPixelSize() {
+@@ -126,6 +126,10 @@ gfx::Size RenderWidgetHostViewBase::GetCompositorViewportPixelSize() {
                                  GetDeviceScaleFactor());
  }
  
@@ -1181,7 +769,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_base.cc b/con
  void RenderWidgetHostViewBase::SelectionBoundsChanged(
      const gfx::Rect& anchor_rect,
      base::i18n::TextDirection anchor_dir,
-@@ -681,7 +685,7 @@ void RenderWidgetHostViewBase::SetShouldUseDefaultDeadlineOnResize(
+@@ -724,7 +728,7 @@ void RenderWidgetHostViewBase::SetShouldUseDefaultDeadlineOnResize(
    NOTIMPLEMENTED() << "Not supported on platform";
  }
  
@@ -1193,7 +781,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_base.cc b/con
 diff --git a/content/browser/renderer_host/render_widget_host_view_base.h b/content/browser/renderer_host/render_widget_host_view_base.h
 --- a/content/browser/renderer_host/render_widget_host_view_base.h
 +++ b/content/browser/renderer_host/render_widget_host_view_base.h
-@@ -296,6 +296,8 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
+@@ -305,6 +305,8 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
    // The size of the view's backing surface in non-DPI-adjusted pixels.
    virtual gfx::Size GetCompositorViewportPixelSize();
  
@@ -1205,7 +793,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_base.h b/cont
 diff --git a/content/browser/renderer_host/render_widget_host_view_child_frame.cc b/content/browser/renderer_host/render_widget_host_view_child_frame.cc
 --- a/content/browser/renderer_host/render_widget_host_view_child_frame.cc
 +++ b/content/browser/renderer_host/render_widget_host_view_child_frame.cc
-@@ -498,6 +498,10 @@ void RenderWidgetHostViewChildFrame::ReportScrollJankStats(
+@@ -502,6 +502,10 @@ void RenderWidgetHostViewChildFrame::ReportScrollJankStats(
  }
  #endif
  
@@ -1219,7 +807,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_child_frame.c
 diff --git a/content/browser/renderer_host/render_widget_host_view_child_frame.h b/content/browser/renderer_host/render_widget_host_view_child_frame.h
 --- a/content/browser/renderer_host/render_widget_host_view_child_frame.h
 +++ b/content/browser/renderer_host/render_widget_host_view_child_frame.h
-@@ -131,6 +131,7 @@ class CONTENT_EXPORT RenderWidgetHostViewChildFrame
+@@ -136,6 +136,7 @@ class CONTENT_EXPORT RenderWidgetHostViewChildFrame
        blink::mojom::StylusWritingFocusResultPtr focus_result) override;
  #endif  // BUILDFLAG(IS_WIN)
    gfx::Size GetCompositorViewportPixelSize() override;
@@ -1230,7 +818,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_child_frame.h
 diff --git a/content/browser/web_contents/web_contents_android.cc b/content/browser/web_contents/web_contents_android.cc
 --- a/content/browser/web_contents/web_contents_android.cc
 +++ b/content/browser/web_contents/web_contents_android.cc
-@@ -830,8 +830,11 @@ WebContentsAndroid::GetFullscreenVideoSize(JNIEnv* env) {
+@@ -832,8 +832,11 @@ WebContentsAndroid::GetFullscreenVideoSize(JNIEnv* env) {
    return Java_WebContentsImpl_createSize(env, size.width(), size.height());
  }
  
@@ -1259,7 +847,7 @@ diff --git a/content/browser/web_contents/web_contents_android.h b/content/brows
 diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.cc
 --- a/content/child/runtime_features.cc
 +++ b/content/child/runtime_features.cc
-@@ -452,6 +452,11 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
+@@ -416,6 +416,11 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
        !command_line.HasSwitch(switches::kFingerprintingCanvasImageDataNoise));
    // CAUTION: Only add custom enabling logic here if it cannot
    // be covered by the other functions.
@@ -1271,64 +859,6 @@ diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.
  
  #if BUILDFLAG(IS_ANDROID)
    if (base::android::android_info::sdk_int() <
-diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
---- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-+++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-@@ -575,7 +575,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
-             boolean shouldSuggest,
-             int sourceType,
-             RenderFrameHost renderFrameHost,
--            MenuModelBridge menuModelBridge) {
-+            MenuModelBridge menuModelBridge,
-+            boolean pixelPerfectEnabled) {
-         ensureView();
-         mShowMenuStartTimeMs = SystemClock.elapsedRealtime();
-         mMenuModelBridge = menuModelBridge;
-@@ -587,6 +588,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
-         mXDip = xDip;
-         mYDip = yDip;
-         mSelectionRect.set(left, top, right, offsetBottom);
-+        if (pixelPerfectEnabled)
-+            mSelectionRect.set(left, mYDip, right, offsetBottom);
-         mEditable = isEditable;
-         mLastSelectedText = selectionText;
-         mLastSelectionOffset = selectionStartOffset;
-diff --git a/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java b/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
---- a/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
-+++ b/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
-@@ -1021,9 +1021,9 @@ public class WebContentsImpl
-     }
- 
-     @Override
--    public void setSize(int width, int height) {
-+    public void setSize(int width, int height, int viewportInsets) {
-         checkNotDestroyed();
--        WebContentsImplJni.get().setSize(mNativeWebContentsAndroid, width, height);
-+        WebContentsImplJni.get().setSize(mNativeWebContentsAndroid, width, height, viewportInsets);
-     }
- 
-     @Override
-@@ -1514,7 +1514,7 @@ public class WebContentsImpl
- 
-         Rect getFullscreenVideoSize(long nativeWebContentsAndroid);
- 
--        void setSize(long nativeWebContentsAndroid, int width, int height);
-+        void setSize(long nativeWebContentsAndroid, int width, int height, int viewportInsets);
- 
-         int getWidth(long nativeWebContentsAndroid);
- 
-diff --git a/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java b/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
---- a/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
-+++ b/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
-@@ -553,7 +553,7 @@ public interface WebContents extends Parcelable {
-      * @param width The width of the view.
-      * @param height The height of the view.
-      */
--    void setSize(int width, int height);
-+    void setSize(int width, int height, int viewport_insets);
- 
-     /**
-      * Gets the view size width of the WebContents.
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
@@ -1342,19 +872,7 @@ diff --git a/content/public/common/content_features.cc b/content/public/common/c
 +
  // All features in alphabetical order.
  
- // Marks navigations as aborted when the NavigationHandle is destroyed mid
-diff --git a/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java b/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
---- a/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
-+++ b/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
-@@ -351,7 +351,7 @@ public class MockWebContents implements WebContents, WebContentsObserver.Observa
-     public void setHasPersistentVideo(boolean value) {}
- 
-     @Override
--    public void setSize(int width, int height) {}
-+    public void setSize(int width, int height, int offset) {}
- 
-     @Override
-     public int getWidth() {
+ // Allows loading Top Chrome Webium.
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Pixel-perfect-mode.inc b/cromite_flags/chrome/browser/about_flags_cc/Pixel-perfect-mode.inc
 new file mode 100644
 --- /dev/null
@@ -1382,7 +900,7 @@ new file mode 100644
 diff --git a/services/viz/public/mojom/compositing/layer_context.mojom b/services/viz/public/mojom/compositing/layer_context.mojom
 --- a/services/viz/public/mojom/compositing/layer_context.mojom
 +++ b/services/viz/public/mojom/compositing/layer_context.mojom
-@@ -86,6 +86,7 @@ struct LayerTreeUpdate {
+@@ -87,6 +87,7 @@ struct LayerTreeUpdate {
    // The page scale factors set by the tree's client. All must be positive,
    // non-zero.
    float page_scale_factor;
@@ -1416,9 +934,9 @@ diff --git a/third_party/blink/common/widget/visual_properties_mojom_traits.cc b
        !data.ReadCompositorViewportPixelRect(
            &out->compositor_viewport_pixel_rect) ||
        !data.ReadBrowserControlsParams(&out->browser_controls_params) ||
-@@ -38,6 +40,7 @@ bool StructTraits<
-   out->scroll_focused_node_into_view = data.scroll_focused_node_into_view();
+@@ -40,6 +42,7 @@ bool StructTraits<
    out->is_fullscreen_granted = data.is_fullscreen_granted();
+   out->fullscreen_grant_count = data.fullscreen_grant_count();
    out->display_mode = data.display_mode();
 +  out->browser_controls_scale_factor = data.browser_controls_scale_factor();
    out->application_context = data.application_context();
@@ -1441,7 +959,7 @@ diff --git a/third_party/blink/public/common/widget/visual_properties.h b/third_
 diff --git a/third_party/blink/public/common/widget/visual_properties_mojom_traits.h b/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
 --- a/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
 +++ b/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
-@@ -50,6 +50,17 @@ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::VisualPropertiesDataView,
+@@ -54,6 +54,17 @@ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::VisualPropertiesDataView,
      return r.visible_viewport_size_device_px;
    }
  
@@ -1462,7 +980,7 @@ diff --git a/third_party/blink/public/common/widget/visual_properties_mojom_trai
 diff --git a/third_party/blink/public/mojom/widget/visual_properties.mojom b/third_party/blink/public/mojom/widget/visual_properties.mojom
 --- a/third_party/blink/public/mojom/widget/visual_properties.mojom
 +++ b/third_party/blink/public/mojom/widget/visual_properties.mojom
-@@ -41,6 +41,10 @@ struct VisualProperties {
+@@ -44,6 +44,10 @@ struct VisualProperties {
    // as with an on-screen keyboard.
    gfx.mojom.Size visible_viewport_size_device_px;
  
@@ -1476,7 +994,7 @@ diff --git a/third_party/blink/public/mojom/widget/visual_properties.mojom b/thi
 diff --git a/third_party/blink/public/web/web_view.h b/third_party/blink/public/web/web_view.h
 --- a/third_party/blink/public/web/web_view.h
 +++ b/third_party/blink/public/web/web_view.h
-@@ -238,6 +238,7 @@ class BLINK_EXPORT WebView {
+@@ -237,6 +237,7 @@ class BLINK_EXPORT WebView {
    // Minimum and Maximum as computed as a combination of default, page defined,
    // UA, etc. constraints.
    virtual float MinimumPageScaleFactor() const = 0;
@@ -1508,7 +1026,7 @@ diff --git a/third_party/blink/renderer/core/css/media_values.cc b/third_party/b
 diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_party/blink/renderer/core/exported/web_view_impl.cc
 --- a/third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.cc
-@@ -1262,8 +1262,19 @@ void WebViewImpl::UpdateICBAndResizeViewport(
+@@ -1280,8 +1280,19 @@ void WebViewImpl::UpdateICBAndResizeViewport(
    if (GetBrowserControls().PermittedState() ==
            cc::BrowserControlsState::kBoth &&
        !GetBrowserControls().ShrinkViewport()) {
@@ -1530,7 +1048,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    }
  
    GetPageScaleConstraintsSet().DidChangeInitialContainingBlockSize(icb_size);
-@@ -1345,7 +1356,8 @@ void WebViewImpl::DidUpdateBrowserControls() {
+@@ -1363,7 +1374,8 @@ void WebViewImpl::DidUpdateBrowserControls() {
      ResizeViewportAnchor::ResizeScope resize_scope(*resize_viewport_anchor_);
  
      visual_viewport.SetBrowserControlsAdjustment(
@@ -1540,7 +1058,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    }
  }
  
-@@ -1410,7 +1422,7 @@ void WebViewImpl::ResizeWithBrowserControls(
+@@ -1428,7 +1440,7 @@ void WebViewImpl::ResizeWithBrowserControls(
      float bottom_controls_height,
      bool browser_controls_shrink_layout) {
    ResizeWithBrowserControls(
@@ -1549,7 +1067,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
        {top_controls_height, GetBrowserControls().TopMinHeight(),
         bottom_controls_height, GetBrowserControls().BottomMinHeight(),
         GetBrowserControls().AnimateHeightChanges(),
-@@ -1420,6 +1432,8 @@ void WebViewImpl::ResizeWithBrowserControls(
+@@ -1438,6 +1450,8 @@ void WebViewImpl::ResizeWithBrowserControls(
  void WebViewImpl::ResizeWithBrowserControls(
      const gfx::Size& main_frame_widget_size,
      const gfx::Size& visible_viewport_size,
@@ -1558,7 +1076,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
      cc::BrowserControlsParams browser_controls_params) {
    if (should_auto_resize_) {
      // When auto-resizing only the viewport size comes from the browser, while
-@@ -1428,6 +1442,11 @@ void WebViewImpl::ResizeWithBrowserControls(
+@@ -1446,6 +1460,11 @@ void WebViewImpl::ResizeWithBrowserControls(
      return;
    }
  
@@ -1570,7 +1088,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    if (size_ == main_frame_widget_size &&
        GetPage()->GetVisualViewport().Size() == visible_viewport_size &&
        GetBrowserControls().Params() == browser_controls_params) {
-@@ -2152,7 +2171,7 @@ void WebViewImpl::DidAttachLocalMainFrame() {
+@@ -2187,7 +2206,7 @@ void WebViewImpl::DidAttachLocalMainFrame() {
          web_preferences_.prefers_reduced_motion);
      MainFrameImpl()->FrameWidgetImpl()->SetPageScaleStateAndLimits(
          viewport.Scale(), viewport.IsPinchGestureActive(),
@@ -1579,7 +1097,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
      // Prevent main frame updates while the main frame is loading until enough
      // progress is made and BeginMainFrames are explicitly asked for.
      scoped_defer_main_frame_update_ =
-@@ -3079,7 +3098,7 @@ void WebViewImpl::RefreshPageScaleFactor() {
+@@ -3115,7 +3134,7 @@ void WebViewImpl::RefreshPageScaleFactor() {
      auto& viewport = GetPage()->GetVisualViewport();
      MainFrameImpl()->FrameWidgetImpl()->SetPageScaleStateAndLimits(
          viewport.Scale(), viewport.IsPinchGestureActive(),
@@ -1588,7 +1106,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    }
  }
  
-@@ -3425,6 +3444,10 @@ float WebViewImpl::MinimumPageScaleFactor() const {
+@@ -3461,6 +3480,10 @@ float WebViewImpl::MinimumPageScaleFactor() const {
    return GetPageScaleConstraintsSet().FinalConstraints().minimum_scale;
  }
  
@@ -1599,7 +1117,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
  float WebViewImpl::MaximumPageScaleFactor() const {
    return GetPageScaleConstraintsSet().FinalConstraints().maximum_scale;
  }
-@@ -3481,7 +3504,7 @@ void WebViewImpl::SendResizeEventForMainFrame() {
+@@ -3518,7 +3541,7 @@ void WebViewImpl::SendResizeEventForMainFrame() {
      auto& viewport = GetPage()->GetVisualViewport();
      MainFrameImpl()->FrameWidgetImpl()->SetPageScaleStateAndLimits(
          viewport.Scale(), viewport.IsPinchGestureActive(),
@@ -1608,7 +1126,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    }
  }
  
-@@ -4066,7 +4089,7 @@ void WebViewImpl::PageScaleFactorChanged() {
+@@ -4137,7 +4160,7 @@ void WebViewImpl::PageScaleFactorChanged() {
    DCHECK(viewport.IsActiveViewport());
    MainFrameImpl()->FrameWidgetImpl()->SetPageScaleStateAndLimits(
        viewport.Scale(), viewport.IsPinchGestureActive(),
@@ -1620,7 +1138,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
 diff --git a/third_party/blink/renderer/core/exported/web_view_impl.h b/third_party/blink/renderer/core/exported/web_view_impl.h
 --- a/third_party/blink/renderer/core/exported/web_view_impl.h
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.h
-@@ -161,6 +161,7 @@ class CORE_EXPORT WebViewImpl final : public WebView,
+@@ -163,6 +163,7 @@ class CORE_EXPORT WebViewImpl final : public WebView,
    void AdvanceFocus(bool reverse) override;
    float PageScaleFactor() const override;
    float MinimumPageScaleFactor() const override;
@@ -1628,7 +1146,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.h b/third_pa
    float MaximumPageScaleFactor() const override;
    void SetDefaultPageScaleLimits(float min_scale, float max_scale) override;
    void SetInitialPageScaleOverride(float) override;
-@@ -282,6 +283,8 @@ class CORE_EXPORT WebViewImpl final : public WebView,
+@@ -284,6 +285,8 @@ class CORE_EXPORT WebViewImpl final : public WebView,
    // includes all browser controls params such as the min heights.
    void ResizeWithBrowserControls(const gfx::Size& main_frame_widget_size,
                                   const gfx::Size& visible_viewport_size,
@@ -1637,7 +1155,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.h b/third_pa
                                   cc::BrowserControlsParams);
  
    // Requests a page-scale animation based on the specified point/rect.
-@@ -826,6 +829,8 @@ class CORE_EXPORT WebViewImpl final : public WebView,
+@@ -837,6 +840,8 @@ class CORE_EXPORT WebViewImpl final : public WebView,
    // The upper bound on the size when auto-resizing.
    gfx::Size max_auto_size_;
  
@@ -1649,7 +1167,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.h b/third_pa
 diff --git a/third_party/blink/renderer/core/frame/local_frame_view.cc b/third_party/blink/renderer/core/frame/local_frame_view.cc
 --- a/third_party/blink/renderer/core/frame/local_frame_view.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame_view.cc
-@@ -1944,8 +1944,11 @@ void LocalFrameView::PerformPostLayoutTasks(bool visual_viewport_size_changed) {
+@@ -2063,8 +2063,11 @@ void LocalFrameView::PerformPostLayoutTasks(bool visual_viewport_size_changed) {
  }
  
  float LocalFrameView::InputEventsScaleFactor() const {
@@ -1665,7 +1183,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_view.cc b/third_p
 diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_party/blink/renderer/core/frame/visual_viewport.cc
 --- a/third_party/blink/renderer/core/frame/visual_viewport.cc
 +++ b/third_party/blink/renderer/core/frame/visual_viewport.cc
-@@ -98,6 +98,7 @@ VisualViewport::VisualViewport(Page& owner)
+@@ -226,6 +226,7 @@ VisualViewport::VisualViewport(Page& owner)
        scale_(1),
        is_pinch_gesture_active_(false),
        browser_controls_adjustment_(0),
@@ -1673,7 +1191,7 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_pa
        needs_paint_property_update_(true),
        overscroll_type_(ComputeOverscrollType()) {
    UniqueObjectId unique_id = NewUniqueObjectId();
-@@ -393,6 +394,33 @@ void VisualViewport::EnqueueResizeEvent() {
+@@ -521,6 +522,33 @@ void VisualViewport::EnqueueResizeEvent() {
      document->EnqueueVisualViewportResizeEvent();
  }
  
@@ -1704,10 +1222,10 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_pa
 +  EnqueueResizeEvent();
 +}
 +
- void VisualViewport::SetSize(const gfx::Size& size) {
+ void VisualViewport::SetSize(const gfx::Size& size,
+                              bool should_suppress_resize_event) {
    if (size_ == size)
-     return;
-@@ -447,7 +475,10 @@ gfx::RectF VisualViewport::VisibleRect(
+@@ -578,7 +606,10 @@ gfx::RectF VisualViewport::VisibleRect(
    if (scrollbar_inclusion == kExcludeScrollbars)
      visible_size = gfx::SizeF(ExcludeScrollbars(size_));
  
@@ -1719,7 +1237,7 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_pa
    visible_size.Scale(1 / scale_);
  
    return gfx::RectF(ScrollPosition(), visible_size);
-@@ -915,10 +946,13 @@ gfx::Point VisualViewport::ClampDocumentOffsetAtScale(const gfx::Point& offset,
+@@ -1049,10 +1080,13 @@ gfx::Point VisualViewport::ClampDocumentOffsetAtScale(const gfx::Point& offset,
    return clamped;
  }
  
@@ -1737,17 +1255,17 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_pa
 diff --git a/third_party/blink/renderer/core/frame/visual_viewport.h b/third_party/blink/renderer/core/frame/visual_viewport.h
 --- a/third_party/blink/renderer/core/frame/visual_viewport.h
 +++ b/third_party/blink/renderer/core/frame/visual_viewport.h
-@@ -123,7 +123,9 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
+@@ -127,7 +127,9 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
    // The size of the Blink viewport area. See size_ for precise
    // definition.
-   void SetSize(const gfx::Size&);
+   void SetSize(const gfx::Size&, bool should_suppress_resize_event = false);
 +  void SetSizeReal(const gfx::Size&);
    gfx::Size Size() const { return size_; }
 +  gfx::Size SizeReal() const { return size_real_; }
  
    // The area of the layout viewport rect visible in the visual viewport,
    // relative to the layout viewport's top-left corner. i.e. As the page scale
-@@ -165,7 +167,7 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
+@@ -172,7 +174,7 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
    // scrollability aspect from LocalFrameView, we use this method to let
    // VisualViewport make the necessary adjustments so that we don't incorrectly
    // clamp scroll offsets coming from the compositor. crbug.com/422328
@@ -1756,7 +1274,7 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.h b/third_par
    float BrowserControlsAdjustment() const;
  
    // Adjust the viewport's offset so that it remains bounded by the outer
-@@ -187,6 +189,7 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
+@@ -194,6 +196,7 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
    gfx::Point RootFrameToViewport(const gfx::Point&) const;
  
    // ScrollableArea implementation
@@ -1764,7 +1282,7 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.h b/third_par
    ChromeClient* GetChromeClient() const override;
    PhysicalRect ScrollIntoView(
        const PhysicalRect&,
-@@ -387,12 +390,14 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
+@@ -396,12 +399,14 @@ class CORE_EXPORT VisualViewport : public GarbageCollected<VisualViewport>,
    // the changed visible content area. The transient URL bar-caused change to
    // the visible content area is tracked in browser_controls_adjustment.
    gfx::Size size_;
@@ -1782,7 +1300,7 @@ diff --git a/third_party/blink/renderer/core/frame/visual_viewport.h b/third_par
 diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 --- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-@@ -2027,6 +2027,9 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
+@@ -2041,6 +2041,9 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
    // All non-top-level Widgets (child local-root frames, GuestViews,
    // etc.) propagate and consume the page scale factor as "external", meaning
    // that it comes from the top level widget's page scale.
@@ -1792,7 +1310,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
    if (!ForTopMostMainFrame()) {
      // The main frame controls the page scale factor, from blink. For other
      // frame widgets, the page scale from pinch zoom and compositing scale is
-@@ -2034,7 +2037,7 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
+@@ -2048,7 +2051,7 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
      // blink doesn't need to know this page scale factor outside the main frame,
      // the compositor does in order to produce its output at the correct scale.
      float combined_scale_factor = visual_properties.page_scale_factor *
@@ -1801,7 +1319,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
      widget_base_->LayerTreeHost()->SetExternalPageScaleFactor(
          combined_scale_factor, visual_properties.is_pinch_gesture_active);
  
-@@ -2047,7 +2050,7 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
+@@ -2061,7 +2064,7 @@ void WebFrameWidgetImpl::UpdateVisualProperties(
      // Ensure the external scale factor in top-level widgets is reset as it may
      // be leftover from when a widget was nested and was promoted to top level.
      widget_base_->LayerTreeHost()->SetExternalPageScaleFactor(
@@ -1810,7 +1328,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
          /*is_external_pinch_gesture_active=*/false);
    }
  
-@@ -2119,6 +2122,18 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
+@@ -2133,6 +2136,18 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
          new_compositor_viewport_pixel_rect,
          device_scale_factor_for_testing_ / non_testing_device_scale_factor_);
    }
@@ -1829,7 +1347,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
  
    if (ForMainFrame()) {
      if (size_ != new_size) {
-@@ -2136,6 +2151,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
+@@ -2150,6 +2165,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
            size_.value(),
            widget_base_->DIPsToCeiledBlinkSpace(
                widget_base_->VisibleViewportSize()),
@@ -1838,7 +1356,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
            visual_properties.browser_controls_params);
        return;
      }
-@@ -2169,6 +2186,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
+@@ -2183,6 +2200,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
  
        View()->ResizeWithBrowserControls(
            size_.value(), widget_base_->VisibleViewportSize(),
@@ -1847,7 +1365,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
            visual_properties.browser_controls_params);
      }
  
-@@ -2554,6 +2573,8 @@ void WebFrameWidgetImpl::SetZoomInternal(double zoom_level,
+@@ -2570,6 +2589,8 @@ void WebFrameWidgetImpl::SetZoomInternal(double zoom_level,
            device_scale_factor *
            static_cast<float>(View()->ZoomLevelToZoomFactor(zoom_level)) *
            static_cast<float>(css_zoom_factor);
@@ -1856,7 +1374,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
        if (zoom_changed) {
          // Set the layout shift exclusion window for the zoom level change.
          if (LocalFrameView* view = document->View()) {
-@@ -3826,6 +3847,7 @@ void WebFrameWidgetImpl::SetRootLayer(scoped_refptr<cc::Layer> layer) {
+@@ -3931,6 +3952,7 @@ void WebFrameWidgetImpl::SetRootLayer(scoped_refptr<cc::Layer> layer) {
      // be needed in setting the raster scale.
      SetPageScaleStateAndLimits(1.f, false /* is_pinch_gesture_active */,
                                 View()->MinimumPageScaleFactor(),
@@ -1864,7 +1382,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
                                 View()->MaximumPageScaleFactor());
    }
  
-@@ -5338,9 +5360,10 @@ void WebFrameWidgetImpl::SetPageScaleStateAndLimits(
+@@ -5455,9 +5477,10 @@ void WebFrameWidgetImpl::SetPageScaleStateAndLimits(
      float page_scale_factor,
      bool is_pinch_gesture_active,
      float minimum,
@@ -1876,7 +1394,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
  
    // Only propagate page scale from the main frame.
    if (ForMainFrame()) {
-@@ -5464,7 +5487,10 @@ void WebFrameWidgetImpl::OrientationChanged() {
+@@ -5581,7 +5604,10 @@ void WebFrameWidgetImpl::OrientationChanged() {
  void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
      const display::ScreenInfos& previous_original_screen_infos) {
    display::ScreenInfo screen_info = widget_base_->GetScreenInfo();
@@ -1888,7 +1406,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
                                              screen_info.text_scale_multiplier);
  
    if (ShouldAutoDetermineCompositingToLCDTextSetting()) {
-@@ -5676,7 +5702,7 @@ void WebFrameWidgetImpl::SetDeviceScaleFactorForTesting(float factor) {
+@@ -5803,7 +5829,7 @@ void WebFrameWidgetImpl::SetDeviceScaleFactorForTesting(float factor) {
  
    if (!device_scale_factor_for_testing_) {
      non_testing_device_scale_factor_ =
@@ -1900,7 +1418,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
 diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h b/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
 --- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
 +++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
-@@ -743,6 +743,7 @@ class CORE_EXPORT WebFrameWidgetImpl
+@@ -747,6 +747,7 @@ class CORE_EXPORT WebFrameWidgetImpl
    void SetPageScaleStateAndLimits(float page_scale_factor,
                                    bool is_pinch_gesture_active,
                                    float minimum,
@@ -1911,7 +1429,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h b/thi
 diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
 --- a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
-@@ -2598,7 +2598,7 @@ void WebLocalFrameImpl::PaintDevToolsOverlays(GraphicsContext& context) {
+@@ -2653,7 +2653,7 @@ void WebLocalFrameImpl::PaintDevToolsOverlays(GraphicsContext& context) {
      dev_tools_agent_->PaintOverlays(context);
  }
  
@@ -1920,7 +1438,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/thi
    TRACE_EVENT0("blink", "WebLocalFrameImpl::createFrameView");
  
    DCHECK(GetFrame());  // If frame() doesn't exist, we probably didn't init
-@@ -3071,7 +3071,7 @@ void WebLocalFrameImpl::ShowContextMenuFromExternal(
+@@ -3126,7 +3126,7 @@ void WebLocalFrameImpl::ShowContextMenuFromExternal(
        std::move(context_menu_client), params);
  }
  
@@ -1932,7 +1450,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/thi
 diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
-@@ -1485,6 +1485,7 @@ CanvasResourceDispatcher* HTMLCanvasElement::GetOrCreateResourceDispatcher() {
+@@ -1623,6 +1623,7 @@ CanvasResourceDispatcher* HTMLCanvasElement::GetOrCreateResourceDispatcher() {
  }
  
  bool HTMLCanvasElement::ShouldAccelerate() const {
@@ -1943,7 +1461,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc 
 diff --git a/third_party/blink/renderer/core/input/event_handler.cc b/third_party/blink/renderer/core/input/event_handler.cc
 --- a/third_party/blink/renderer/core/input/event_handler.cc
 +++ b/third_party/blink/renderer/core/input/event_handler.cc
-@@ -2144,7 +2144,7 @@ GestureEventWithHitTestResults EventHandler::HitTestResultForGestureEvent(
+@@ -2140,7 +2140,7 @@ GestureEventWithHitTestResults EventHandler::HitTestResultForGestureEvent(
                                          hit_test_result);
  }
  
@@ -1955,7 +1473,7 @@ diff --git a/third_party/blink/renderer/core/input/event_handler.cc b/third_part
 diff --git a/third_party/blink/renderer/core/inspector/inspector_emulation_agent.cc b/third_party/blink/renderer/core/inspector/inspector_emulation_agent.cc
 --- a/third_party/blink/renderer/core/inspector/inspector_emulation_agent.cc
 +++ b/third_party/blink/renderer/core/inspector/inspector_emulation_agent.cc
-@@ -1262,7 +1262,8 @@ InspectorEmulationAgent::setSmallViewportHeightDifferenceOverride(
+@@ -1273,7 +1273,8 @@ InspectorEmulationAgent::setSmallViewportHeightDifferenceOverride(
    // Ensure the override is applied immediately without having to wait for
    // `WebFrameWidgetImpl::UpdateVisualProperties()` to be called.
    GetWebViewImpl()->ResizeWithBrowserControls(
@@ -1968,7 +1486,7 @@ diff --git a/third_party/blink/renderer/core/inspector/inspector_emulation_agent
 diff --git a/third_party/blink/renderer/core/page/page.cc b/third_party/blink/renderer/core/page/page.cc
 --- a/third_party/blink/renderer/core/page/page.cc
 +++ b/third_party/blink/renderer/core/page/page.cc
-@@ -1290,6 +1290,10 @@ void Page::CalculateEmulatedScreenSetting(LocalFrame* frame, bool force) {
+@@ -1295,6 +1295,10 @@ void Page::CalculateEmulatedScreenSetting(LocalFrame* frame, bool force) {
      isEnabled = false;
      force = false;
    }
@@ -1994,7 +1512,7 @@ diff --git a/third_party/blink/renderer/core/page/viewport_description.cc b/thir
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -453,16 +453,17 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+@@ -874,16 +874,17 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
      }
    }
  
@@ -2017,7 +1535,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -7450,5 +7450,10 @@
+@@ -8126,5 +8126,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },
@@ -2058,9 +1576,9 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
 +}
 +
  cc::ScrollStateData CreateScrollStateDataForGesture(
-     const WebGestureEvent& event) {
-   cc::ScrollStateData scroll_state_data;
-@@ -66,8 +81,8 @@ cc::ScrollStateData CreateScrollStateDataForGesture(
+     const WebGestureEvent& event,
+     bool prevent_scroll_update_axis_locking = false) {
+@@ -67,8 +82,8 @@ cc::ScrollStateData CreateScrollStateDataForGesture(
    }
    switch (event.GetType()) {
      case WebInputEvent::Type::kGestureScrollBegin:
@@ -2068,10 +1586,10 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
 -      scroll_state_data.position_y = event.PositionInWidget().y();
 +      scroll_state_data.position_x = ScalePoint(event.PositionInWidget()).x();
 +      scroll_state_data.position_y = ScalePoint(event.PositionInWidget()).y();
-       scroll_state_data.delta_x_hint = -event.data.scroll_begin.delta_x_hint;
-       scroll_state_data.delta_y_hint = -event.data.scroll_begin.delta_y_hint;
-       scroll_state_data.is_beginning = true;
-@@ -899,7 +914,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+ 
+       // For GestureScrollBegin, we always honor rails_mode on delta hints.
+       // InputHandler determines the scroller to latch to during
+@@ -934,7 +949,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
        const WebGestureEvent& gesture_event =
            static_cast<const WebGestureEvent&>(event);
        input_handler_->PinchGestureBegin(
@@ -2080,7 +1598,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
            GestureScrollInputType(gesture_event.SourceDevice()));
        gesture_pinch_in_progress_ = true;
        return DID_HANDLE;
-@@ -911,7 +926,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+@@ -946,7 +961,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
        const WebGestureEvent& gesture_event =
            static_cast<const WebGestureEvent&>(event);
        input_handler_->PinchGestureEnd(
@@ -2089,7 +1607,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
        return DID_HANDLE;
      }
  
-@@ -921,7 +936,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+@@ -956,7 +971,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
            static_cast<const WebGestureEvent&>(event);
        input_handler_->PinchGestureUpdate(
            gesture_event.data.pinch_update.scale,
@@ -2098,7 +1616,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
        return DID_HANDLE;
      }
  
-@@ -944,7 +959,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+@@ -979,7 +994,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
          // TODO(crbug.com/40106459): Pass in the modifier instead of a bool
          // once the refactor is done. For details, see
          // crbug.com/1016955.
@@ -2107,7 +1625,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
        }
  
        return DID_NOT_HANDLE;
-@@ -955,7 +970,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+@@ -990,7 +1005,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
            static_cast<const WebMouseEvent&>(event);
        CHECK(input_handler_);
        if (mouse_event.button == WebMouseEvent::Button::kLeft)
@@ -2116,7 +1634,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
        return DID_NOT_HANDLE;
      }
      case WebInputEvent::Type::kMouseMove: {
-@@ -970,7 +985,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
+@@ -1005,7 +1020,7 @@ InputHandlerProxy::RouteToTypeSpecificHandler(
            (mouse_event.button == WebPointerProperties::Button::kNoButton &&
             !(mouse_event.GetModifiers() &
               WebInputEvent::Modifiers::kRelativeMotionEvent));
@@ -2125,7 +1643,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
                          should_cancel_scrollbar_drag);
        return DID_NOT_HANDLE;
      }
-@@ -1009,12 +1024,14 @@ WebInputEventAttribution InputHandlerProxy::PerformEventAttribution(
+@@ -1044,12 +1059,14 @@ WebInputEventAttribution InputHandlerProxy::PerformEventAttribution(
      //                  to check pointer lock state
      gfx::PointF point =
          static_cast<const WebMouseEvent&>(event).PositionInWidget();
@@ -2140,7 +1658,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
      return WebInputEventAttribution(
          WebInputEventAttribution::kTargetedFrame,
          input_handler_->FindFrameElementIdAtPoint(point));
-@@ -1029,6 +1046,7 @@ WebInputEventAttribution InputHandlerProxy::PerformEventAttribution(
+@@ -1064,6 +1081,7 @@ WebInputEventAttribution InputHandlerProxy::PerformEventAttribution(
      // how the renderer host performs touch event dispatch.
      // https://cs.chromium.org/chromium/src/content/browser/renderer_host/render_widget_host_input_event_router.cc?l=808&rcl=10fe9d0a725d4ed7b69266a5936c525f0a5b26d3
      gfx::PointF point = touch_event.touches[0].PositionInWidget();
@@ -2148,7 +1666,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
      const cc::ElementId targeted_element =
          input_handler_->FindFrameElementIdAtPoint(point);
  
-@@ -1129,7 +1147,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleMouseWheel(
+@@ -1164,7 +1182,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleMouseWheel(
      }
    }
  
@@ -2157,7 +1675,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
    // TODO(crbug.com/530589456): When pointer is locked, ideally we should
    // only forward if the locked element or its ancestors have a blocking
    // wheel event listener, rather than any element on the page.
-@@ -1329,7 +1347,7 @@ InputHandlerProxy::HandleGestureScrollUpdate(
+@@ -1365,7 +1383,7 @@ InputHandlerProxy::HandleGestureScrollUpdate(
          scroll_data->set_unused_delta_y(scroll_result.unused_scroll_delta.y());
        });
  
@@ -2166,7 +1684,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
                     gesture_event.SourceDevice());
  
    if (elastic_overscroll_controller_) {
-@@ -1439,8 +1457,8 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HitTestTouchEvent(
+@@ -1475,8 +1493,8 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HitTestTouchEvent(
      }
  
      cc::TouchAction touch_action = cc::TouchAction::kAuto;
@@ -2177,7 +1695,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
      // TODO(crbug.com/355578906): This is just some rough math for now. The main
      // thread counterpart is AdjustPointerEvent. The buffer math on the main and
      // cc thread(s) need to match.
-@@ -1548,7 +1566,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchStart(
+@@ -1584,7 +1602,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchStart(
        touch_event.touches_length == 1) {
      DCHECK(touch_event.touches[0].state == WebTouchPoint::State::kStatePressed);
      cc::InputHandlerPointerResult pointer_result = HandlePointerDown(
@@ -2186,7 +1704,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
      if (pointer_result.type == cc::PointerResultType::kScrollbarScroll) {
        client_->SetAllowedTouchAction(allowed_touch_action);
        return DID_HANDLE;
-@@ -1609,7 +1627,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchMove(
+@@ -1645,7 +1663,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchMove(
                 touch_event.touch_start_or_first_touch_move);
    if (touch_event.touches_length == 1) {
      cc::InputHandlerPointerResult pointer_result = HandlePointerMove(
@@ -2195,7 +1713,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
          false /* should_cancel_scrollbar_drag */);
      if (pointer_result.type == cc::PointerResultType::kScrollbarScroll) {
        return DID_HANDLE;
-@@ -1652,7 +1670,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchEnd(
+@@ -1688,7 +1706,7 @@ InputHandlerProxy::EventDisposition InputHandlerProxy::HandleTouchEnd(
                 touch_event.touches_length);
    if (touch_event.touches_length == 1) {
      cc::InputHandlerPointerResult pointer_result = HandlePointerUp(
@@ -2207,7 +1725,7 @@ diff --git a/third_party/blink/renderer/platform/widget/input/input_handler_prox
 diff --git a/third_party/blink/renderer/platform/widget/widget_base.cc b/third_party/blink/renderer/platform/widget/widget_base.cc
 --- a/third_party/blink/renderer/platform/widget/widget_base.cc
 +++ b/third_party/blink/renderer/platform/widget/widget_base.cc
-@@ -1852,7 +1852,9 @@ void WidgetBase::RequestAnimationAfterDelayTimerFired(TimerBase*) {
+@@ -1909,7 +1909,9 @@ void WidgetBase::RequestAnimationAfterDelayTimerFired(TimerBase*) {
                               /*urgent=*/urgent_for_input);
  }
  
@@ -2218,7 +1736,7 @@ diff --git a/third_party/blink/renderer/platform/widget/widget_base.cc b/third_p
    return client_->GetOriginalScreenInfos().current().device_scale_factor;
  }
  
-@@ -1886,7 +1888,7 @@ void WidgetBase::UpdateSurfaceAndScreenInfo(
+@@ -1954,7 +1956,7 @@ void WidgetBase::UpdateSurfaceAndScreenInfo(
    // Note carefully that the DSF specified in |new_screen_info| is not the
    // DSF used by the compositor during device emulation!
    LayerTreeHost()->SetViewportRectAndScale(compositor_viewport_pixel_rect,
@@ -2227,7 +1745,7 @@ diff --git a/third_party/blink/renderer/platform/widget/widget_base.cc b/third_p
                                             local_surface_id_from_parent_);
    // The VisualDeviceViewportIntersectionRect derives from the LayerTreeView's
    // viewport size, which is set above.
-@@ -2021,56 +2023,56 @@ void WidgetBase::CountDroppedPointerDownForEventTiming(unsigned count) {
+@@ -2089,56 +2091,56 @@ void WidgetBase::CountDroppedPointerDownForEventTiming(unsigned count) {
  gfx::PointF WidgetBase::DIPsToBlinkSpace(const gfx::PointF& point) {
    // TODO(danakj): Should this use non-original scale factor so it changes under
    // emulation?
@@ -2306,250 +1824,6 @@ diff --git a/third_party/blink/renderer/platform/widget/widget_base.h b/third_pa
  
   private:
    static void AssertAreCompatible(const WidgetBase& a, const WidgetBase& b);
-diff --git a/ui/android/delegated_frame_host_android.cc b/ui/android/delegated_frame_host_android.cc
---- a/ui/android/delegated_frame_host_android.cc
-+++ b/ui/android/delegated_frame_host_android.cc
-@@ -162,7 +162,7 @@ const viz::FrameSinkId& DelegatedFrameHostAndroid::GetFrameSinkId() const {
-   return frame_sink_id_;
- }
- 
--void DelegatedFrameHostAndroid::CopyFromCompositingSurface(
-+void DelegatedFrameHostAndroid::CopyFromCompositingSurface( // POI
-     const gfx::Rect& src_subrect,
-     const gfx::Size& output_size,
-     base::TimeDelta timeout,
-diff --git a/ui/android/event_forwarder.cc b/ui/android/event_forwarder.cc
---- a/ui/android/event_forwarder.cc
-+++ b/ui/android/event_forwarder.cc
-@@ -140,7 +140,7 @@ bool EventForwarder::OnTouchEvent(JNIEnv* env,
-       JNI_MotionEvent::Java_MotionEvent_getDownTime(env, motion_event));
-   auto event = ui::MotionEventAndroidFactory::CreateFromJava(
-       env, /*event=*/motion_event,
--      /*pix_to_dip=*/1.f / view_->GetDipScale(),
-+      /*pix_to_dip=*/1.f / view_->GetDipScaleFactor(),
-       /*ticks_x=*/0.f,
-       /*ticks_y=*/0.f,
-       /*tick_multiplier=*/0.f,
-@@ -182,7 +182,7 @@ void EventForwarder::OnMouseEvent(
-       /*tool_type=*/android_tool_type);
-   auto event = ui::MotionEventAndroidFactory::CreateFromJava(
-       env, /*event=*/motion_event,
--      /*pix_to_dip=*/1.f / view_->GetDipScale(),
-+      /*pix_to_dip=*/1.f / view_->GetDipScaleFactor(),
-       /*ticks_x=*/0.f,
-       /*ticks_y=*/0.f,
-       /*tick_multiplier=*/0.f,
-@@ -222,7 +222,7 @@ void EventForwarder::OnDragEvent(JNIEnv* env,
-                                  const JavaRef<jstring>& j_url,
-                                  const JavaRef<jstring>& j_customData,
-                                  const JavaRef<jstring>& j_effectAllowed) {
--  float dip_scale = view_->GetDipScale();
-+  float dip_scale = view_->GetDipScaleFactor();
-   gfx::PointF location(x / dip_scale, y / dip_scale);
-   gfx::PointF root_location(screen_x / dip_scale, screen_y / dip_scale);
-   std::vector<std::u16string> mime_types;
-@@ -238,7 +238,7 @@ bool EventForwarder::OnGestureEvent(JNIEnv* env,
-                                     int32_t type,
-                                     int64_t time_ms,
-                                     float scale) {
--  float dip_scale = view_->GetDipScale();
-+  float dip_scale = view_->GetDipScaleFactor();
-   auto size = view_->GetSizeDIPs();
-   float x = size.width() / 2;
-   float y = size.height() / 2;
-@@ -268,7 +268,7 @@ bool EventForwarder::OnGenericMotionEvent(JNIEnv* env,
-   base::TimeTicks down_time = base::TimeTicks::FromUptimeMillis(down_time_ms);
-   auto event = ui::MotionEventAndroidFactory::CreateFromJava(
-       env, /*event=*/motion_event,
--      /*pix_to_dip=*/1.f / view_->GetDipScale(),
-+      /*pix_to_dip=*/1.f / view_->GetDipScaleFactor(),
-       /*ticks_x=*/0.f,
-       /*ticks_y=*/0.f,
-       /*tick_multiplier=*/0.f,
-@@ -352,7 +352,7 @@ void EventForwarder::DoubleTap(JNIEnv* env,
-                                int64_t time_ms,
-                                int32_t x,
-                                int32_t y) {
--  float dip_scale = view_->GetDipScale();
-+  float dip_scale = view_->GetDipScaleFactor();
-   view_->OnGestureEvent(GestureEventAndroid(
-       GESTURE_EVENT_TYPE_DOUBLE_TAP, gfx::PointF(x / dip_scale, y / dip_scale),
-       gfx::PointF(), time_ms, ui::GestureDeviceType::DEVICE_TOUCHSCREEN, 0, 0,
-@@ -376,7 +376,7 @@ void EventForwarder::StartFling(JNIEnv* env,
- 
-   if (velocity_x == 0 && velocity_y == 0)
-     return;
--  float dip_scale = view_->GetDipScale();
-+  float dip_scale = view_->GetDipScaleFactor();
-   ui::GestureDeviceType source =
-       is_touchpad_event ? ui::GestureDeviceType::DEVICE_TOUCHPAD
-                         : ui::GestureDeviceType::DEVICE_TOUCHSCREEN;
-diff --git a/ui/android/java/src/org/chromium/ui/base/UiAndroidFeatureList.java b/ui/android/java/src/org/chromium/ui/base/UiAndroidFeatureList.java
---- a/ui/android/java/src/org/chromium/ui/base/UiAndroidFeatureList.java
-+++ b/ui/android/java/src/org/chromium/ui/base/UiAndroidFeatureList.java
-@@ -124,6 +124,12 @@ public class UiAndroidFeatureList {
-             newMutableFlagWithSafeDefault(
-                     UiAndroidFeatures.SUPPORT_KEYBOARD, /* defaultValue= */ true);
- 
-+    public static final CachedFlag sPixelPerfect =
-+            newCachedFlag(
-+                    "AndroidPixelPerfect",
-+                    /* defaultValue= */ false,
-+                    /* defaultValueInTests= */ false);
-+
-     public static final List<CachedFlag> sFlagsCachedUiAndroid =
-             List.of(
-                     sAndroidUseDisplayTopology,
-diff --git a/ui/android/java/src/org/chromium/ui/display/PhysicalDisplayAndroid.java b/ui/android/java/src/org/chromium/ui/display/PhysicalDisplayAndroid.java
---- a/ui/android/java/src/org/chromium/ui/display/PhysicalDisplayAndroid.java
-+++ b/ui/android/java/src/org/chromium/ui/display/PhysicalDisplayAndroid.java
-@@ -36,6 +36,7 @@ import org.chromium.base.StrictModeContext;
- import org.chromium.base.ThreadUtils;
- import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
-+import org.chromium.ui.base.UiAndroidFeatureList;
- 
- import java.util.Arrays;
- import java.util.List;
-@@ -402,6 +403,15 @@ import java.util.function.Consumer;
-             float xdpi,
-             float ydpi,
-             Display display) {
-+        if (UiAndroidFeatureList.sPixelPerfect.isEnabled()) {
-+            if (bounds.right < bounds.bottom) {
-+                density = (float)(Math.round(bounds.right / 412.0 * 1000.0) / 1000.0);
-+                bounds = new Rect(bounds.left, bounds.top, 412, bounds.bottom);
-+            } else {
-+                density = (float)(Math.round(bounds.bottom / 412.0 * 1000.0) / 1000.0);
-+                bounds = new Rect(bounds.left, bounds.top, bounds.right, 412);
-+            }
-+        }
-         boolean isWideColorGamut = display.isWideColorGamut();
- 
-         int pixelFormatId = PixelFormat.RGBA_8888;
-diff --git a/ui/android/view_android.cc b/ui/android/view_android.cc
---- a/ui/android/view_android.cc
-+++ b/ui/android/view_android.cc
-@@ -144,6 +144,10 @@ float ViewAndroid::GetDipScale() {
-   return ui::GetScaleFactorForNativeView(this);
- }
- 
-+float ViewAndroid::GetDipScaleFactor() {
-+  return ui::GetScaleFactorForNativeView(this);
-+}
-+
- ScopedJavaLocalRef<jobject> ViewAndroid::GetEventForwarder() {
-   if (!event_forwarder_) {
-     DCHECK(!RootPathHasEventForwarder(parent_))
-@@ -179,7 +183,7 @@ void ViewAndroid::AddChild(ViewAndroid* child) {
-   // spurious events with empty size from being sent down.
-   if (child->match_parent() && !bounds_device_px_.IsEmpty() &&
-       child->GetSizeDevicePx() != bounds_device_px_.size()) {
--    child->OnSizeChangedInternal(bounds_device_px_.size());
-+    child->OnSizeChangedInternal(bounds_device_px_.size(), bounds_real_.size());
-     child->DispatchOnSizeChanged();
-   }
- 
-@@ -550,7 +554,7 @@ void ViewAndroid::OnVerticalScrollDirectionChanged(bool direction_up,
-       env, delegate, direction_up, current_scroll_ratio);
- }
- 
--void ViewAndroid::OnSizeChanged(int width, int height) {
-+void ViewAndroid::OnSizeChanged(int width, int height, int real_width, int real_height) {
-   // Match-parent view must not receive size events.
-   DCHECK(!match_parent());
- 
-@@ -560,13 +564,15 @@ void ViewAndroid::OnSizeChanged(int width, int height) {
-     return;
-   }
- 
--  OnSizeChangedInternal(size_device_px);
-+  gfx::Size bounds(real_width, real_height);
-+  OnSizeChangedInternal(size_device_px, bounds);
- 
-   // Signal resize event after all the views in the tree get the updated size.
-   DispatchOnSizeChanged();
- }
- 
--void ViewAndroid::OnSizeChangedInternal(const gfx::Size& size_device_px) {
-+void ViewAndroid::OnSizeChangedInternal(const gfx::Size& size_device_px, const gfx::Size& size_real) {
-+  bounds_real_.set_size(size_real);
-   if (bounds_device_px_.size() == size_device_px) {
-     return;
-   }
-@@ -574,12 +580,15 @@ void ViewAndroid::OnSizeChangedInternal(const gfx::Size& size_device_px) {
-   bounds_device_px_.set_size(size_device_px);
- 
-   float scale = GetDipScale();
--  bounds_dips_.set_size(gfx::Size(std::ceil(size_device_px.width() / scale),
--                                  std::ceil(size_device_px.height() / scale)));
-+  int w = std::ceil(size_device_px.width() / scale);
-+  int h = std::ceil(size_device_px.height() / scale);
-+  if (w >= 411 && w <= 413) w = 412;
-+  if (h >= 411 && h <= 413) h = 412;
-+  bounds_dips_.set_size(gfx::Size(w, h));
- 
-   for (ViewAndroid* child : children_) {
-     if (child->match_parent())
--      child->OnSizeChangedInternal(size_device_px);
-+      child->OnSizeChangedInternal(size_device_px, size_real);
-   }
- }
- 
-@@ -640,6 +649,10 @@ gfx::Size ViewAndroid::GetSizeDevicePx() const {
-   return bounds_device_px_.size();
- }
- 
-+gfx::Size ViewAndroid::GetSizeReal() const {
-+  return bounds_real_.size();
-+}
-+
- bool ViewAndroid::OnDragEvent(const DragEventAndroid& event) {
-   return HitTest(base::BindRepeating(&ViewAndroid::SendDragEventToHandler),
-                  event, event.location());
-diff --git a/ui/android/view_android.h b/ui/android/view_android.h
---- a/ui/android/view_android.h
-+++ b/ui/android/view_android.h
-@@ -127,6 +127,8 @@ class UI_ANDROID_EXPORT ViewAndroid {
-   // Virtual for testing.
-   virtual float GetDipScale();
- 
-+  float GetDipScaleFactor();
-+
-   cc::slim::Layer* GetLayer() const;
-   void SetLayer(scoped_refptr<cc::slim::Layer> layer);
- 
-@@ -171,10 +173,11 @@ class UI_ANDROID_EXPORT ViewAndroid {
- 
-   gfx::Size GetPhysicalBackingSize() const;
-   gfx::Size GetSizeDIPs() const;
-+  gfx::Size GetSizeReal() const;
-   gfx::Size GetSizeDevicePx() const;
- 
-   // |width| and |height| are in device pixels.
--  void OnSizeChanged(int width, int height);
-+  void OnSizeChanged(int width, int height, int real_width, int real_height);
-   // |deadline_override| if not nullopt will be used as the cc::DeadlinePolicy
-   // timeout for this resize.
-   void OnPhysicalBackingSizeChanged(
-@@ -332,7 +335,7 @@ class UI_ANDROID_EXPORT ViewAndroid {
-   // each leaf of subtree.
-   static bool SubtreeHasEventForwarder(ViewAndroid* view);
- 
--  void OnSizeChangedInternal(const gfx::Size& size_device_px);
-+  void OnSizeChangedInternal(const gfx::Size& size_device_px, const gfx::Size& size_real);
-   void DispatchOnSizeChanged();
- 
-   // Returns the Java delegate for this view. This is used to delegate work
-@@ -354,6 +357,8 @@ class UI_ANDROID_EXPORT ViewAndroid {
-   // Same as above, but before dividing by the device scale factor.
-   gfx::Rect bounds_device_px_;
- 
-+  gfx::Rect bounds_real_;
-+
-   const LayoutType layout_type_;
- 
-   // In physical pixel.
 diff --git a/ui/display/mojom/screen_info.mojom b/ui/display/mojom/screen_info.mojom
 --- a/ui/display/mojom/screen_info.mojom
 +++ b/ui/display/mojom/screen_info.mojom
@@ -2600,7 +1874,7 @@ diff --git a/ui/display/screen_info.h b/ui/display/screen_info.h
 diff --git a/ui/events/blink/blink_event_util.cc b/ui/events/blink/blink_event_util.cc
 --- a/ui/events/blink/blink_event_util.cc
 +++ b/ui/events/blink/blink_event_util.cc
-@@ -165,7 +165,7 @@ WebPointerProperties::Button ToWebPointerButton(int android_button_state) {
+@@ -166,7 +166,7 @@ WebPointerProperties::Button ToWebPointerButton(int android_button_state) {
      return WebPointerProperties::Button::kNoButton;
  }
  
@@ -2609,4 +1883,3 @@ diff --git a/ui/events/blink/blink_event_util.cc b/ui/events/blink/blink_event_u
                                    size_t pointer_index) {
    WebTouchPoint touch;
  
---

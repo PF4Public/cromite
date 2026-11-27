@@ -6,43 +6,11 @@ Disabling some omissions of complete urls
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../ShareSheetBottomSheetContent.java         |  4 +-
- .../EphemeralTabSheetContent.java             |  4 +-
- .../chrome_location_bar_model_delegate.cc     |  2 +-
- .../ui/views/page_info/page_info_main_view.cc | 69 ++++++++++---------
- .../components/bookmarks/BookmarkItem.java    |  1 +
- .../omnibox/browser/titled_url_match_utils.cc |  2 +-
- .../page_info/PageInfoController.java         |  3 +-
- 7 files changed, 42 insertions(+), 43 deletions(-)
+ .../toolbar/chrome_location_bar_model_delegate.cc  |  2 +-
+ .../ui/views/page_info/page_info_main_view.cc      | 69 +++++++++++-----------
+ .../omnibox/browser/titled_url_match_utils.cc      |  2 +-
+ 3 files changed, 38 insertions(+), 35 deletions(-)
 
-diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/share_sheet/ShareSheetBottomSheetContent.java b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/share_sheet/ShareSheetBottomSheetContent.java
---- a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/share_sheet/ShareSheetBottomSheetContent.java
-+++ b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/share_sheet/ShareSheetBottomSheetContent.java
-@@ -276,9 +276,7 @@ class ShareSheetBottomSheetContent implements BottomSheetContent, OnItemClickLis
-             ShareSheetLinkToggleCoordinator shareSheetLinkToggleCoordinator) {
-         // Default preview is to show title + url.
-         String title = mParams.getTitle();
--        String subtitle =
--                UrlFormatter.formatUrlForSecurityDisplay(
--                        mParams.getUrl(), SchemeDisplay.OMIT_HTTP_AND_HTTPS);
-+        String subtitle = mParams.getUrl();
- 
-         if (contentTypes.contains(ContentType.IMAGE)
-                 || contentTypes.contains(ContentType.IMAGE_AND_LINK)) {
-diff --git a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabSheetContent.java b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabSheetContent.java
---- a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabSheetContent.java
-+++ b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabSheetContent.java
-@@ -265,9 +265,7 @@ public class EphemeralTabSheetContent implements BottomSheetContent {
-         if (url == null) {
-             originView.setText("");
-         } else {
--            originView.setText(
--                    UrlFormatter.formatUrlForSecurityDisplay(
--                            url, SchemeDisplay.OMIT_HTTP_AND_HTTPS));
-+            originView.setText(url.getSpec());
-         }
-     }
- 
 diff --git a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
 --- a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
 +++ b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
@@ -56,7 +24,7 @@ diff --git a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc b/c
 diff --git a/chrome/browser/ui/views/page_info/page_info_main_view.cc b/chrome/browser/ui/views/page_info/page_info_main_view.cc
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-@@ -652,39 +652,42 @@ void PageInfoMainView::ChildPreferredSizeChanged(views::View* child) {
+@@ -686,39 +686,42 @@ void PageInfoMainView::ChildPreferredSizeChanged(views::View* child) {
  }
  
  std::unique_ptr<views::View> PageInfoMainView::CreateBubbleHeaderView() {
@@ -132,17 +100,6 @@ diff --git a/chrome/browser/ui/views/page_info/page_info_main_view.cc b/chrome/b
  }
  
  std::unique_ptr<views::View> PageInfoMainView::CreateAboutThisSiteButton(
-diff --git a/components/bookmarks/common/android/java/src/org/chromium/components/bookmarks/BookmarkItem.java b/components/bookmarks/common/android/java/src/org/chromium/components/bookmarks/BookmarkItem.java
---- a/components/bookmarks/common/android/java/src/org/chromium/components/bookmarks/BookmarkItem.java
-+++ b/components/bookmarks/common/android/java/src/org/chromium/components/bookmarks/BookmarkItem.java
-@@ -66,6 +66,7 @@ public class BookmarkItem {
- 
-     /** Returns the string to display for the item's url. */
-     public String getUrlForDisplay() {
-+        if ((true)) return getUrl().getSpec();
-         return UrlFormatter.formatUrlForSecurityDisplay(
-                 getUrl(), SchemeDisplay.OMIT_HTTP_AND_HTTPS);
-     }
 diff --git a/components/omnibox/browser/titled_url_match_utils.cc b/components/omnibox/browser/titled_url_match_utils.cc
 --- a/components/omnibox/browser/titled_url_match_utils.cc
 +++ b/components/omnibox/browser/titled_url_match_utils.cc
@@ -155,17 +112,3 @@ diff --git a/components/omnibox/browser/titled_url_match_utils.cc b/components/o
    // The path can become stale (when the bookmark is moved). So persist the URL
    // instead when creating shortcuts.
    if (show_path)
-diff --git a/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java b/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
---- a/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
-+++ b/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
-@@ -238,8 +238,7 @@ public class PageInfoController
-                 OmniboxUrlEmphasizer.getOriginEndIndex(
-                         displayUrlBuilder.toString(), autocompleteSchemeClassifier);
-         autocompleteSchemeClassifier.destroy();
--        String truncatedUrl =
--                UrlFormatter.formatUrlForDisplayOmitSchemePathAndTrivialSubdomains(mFullUrl);
-+        String truncatedUrl = url;
-         PageInfoContainer.Params containerParams =
-                 new PageInfoContainer.Params(
-                         /* url= */ displayUrlBuilder,
---

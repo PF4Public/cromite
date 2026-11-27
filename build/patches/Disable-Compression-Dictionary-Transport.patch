@@ -4,15 +4,14 @@ Subject: Disable Compression Dictionary Transport
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- chrome/browser/chrome_content_browser_client.cc                | 3 +--
- .../features_cc/Disable-Compression-Dictionary-Transport.inc   | 1 +
+ chrome/browser/chrome_content_browser_client.cc                        | 3 +--
+ .../cpp/features_cc/Disable-Compression-Dictionary-Transport.inc       | 1 +
  2 files changed, 2 insertions(+), 2 deletions(-)
- create mode 100644 cromite_flags/services/network/public/cpp/features_cc/Disable-Compression-Dictionary-Transport.inc
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1638,8 +1638,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+@@ -1669,8 +1669,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
    registry->RegisterBooleanPref(prefs::kSandboxExternalProtocolBlocked, true);
    registry->RegisterBooleanPref(prefs::kSSLErrorOverrideAllowed, true);
    registry->RegisterListPref(prefs::kSSLErrorOverrideAllowedForOrigins);
@@ -28,4 +27,3 @@ new file mode 100644
 +++ b/cromite_flags/services/network/public/cpp/features_cc/Disable-Compression-Dictionary-Transport.inc
 @@ -0,0 +1 @@
 +SET_CROMITE_FEATURE_DISABLED(kCompressionDictionaryTransport);
---

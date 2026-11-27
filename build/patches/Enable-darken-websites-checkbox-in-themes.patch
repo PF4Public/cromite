@@ -6,15 +6,14 @@ Unexpire #darken-websites-checkbox-in-themes-setting
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/browser/flag-metadata.json                           | 6 +++---
- .../Enable-darken-websites-checkbox-in-themes.inc           | 5 +++++
+ chrome/browser/flag-metadata.json                                   | 6 +++---
+ .../features_cc/Enable-darken-websites-checkbox-in-themes.inc       | 5 +++++
  2 files changed, 8 insertions(+), 3 deletions(-)
- create mode 100644 cromite_flags/components/content_settings/core/common/features_cc/Enable-darken-websites-checkbox-in-themes.inc
 
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
-@@ -2437,9 +2437,9 @@
+@@ -2797,9 +2797,9 @@
      "expiry_milestone": 160
    },
    {
@@ -37,4 +36,3 @@ new file mode 100644
 +SET_CROMITE_FEATURE_ENABLED(kDarkenWebsitesCheckboxInThemesSetting);
 +
 +#endif  // BUILDFLAG(IS_ANDROID)
---

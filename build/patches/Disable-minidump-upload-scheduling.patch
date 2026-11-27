@@ -4,14 +4,13 @@ Subject: Disable minidump upload scheduling
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- components/endpoint_fetcher/endpoint_fetcher.cc              | 2 +-
- .../minidump_uploader/MinidumpUploadJobService.java          | 5 ++++-
- 2 files changed, 5 insertions(+), 2 deletions(-)
+ components/endpoint_fetcher/endpoint_fetcher.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoint_fetcher/endpoint_fetcher.cc
 --- a/components/endpoint_fetcher/endpoint_fetcher.cc
 +++ b/components/endpoint_fetcher/endpoint_fetcher.cc
-@@ -385,7 +385,7 @@ void EndpointFetcher::OnResponseFetched(
+@@ -386,7 +386,7 @@ void EndpointFetcher::OnResponseFetched(
      response->response = std::move(response_body).value();
    } else {
      std::string net_error = net::ErrorToString(net_error_code);
@@ -20,19 +19,3 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
      response->response = "There was a response error";
    }
    std::move(endpoint_fetcher_callback).Run(std::move(response));
-diff --git a/components/minidump_uploader/android/java/src/org/chromium/components/minidump_uploader/MinidumpUploadJobService.java b/components/minidump_uploader/android/java/src/org/chromium/components/minidump_uploader/MinidumpUploadJobService.java
---- a/components/minidump_uploader/android/java/src/org/chromium/components/minidump_uploader/MinidumpUploadJobService.java
-+++ b/components/minidump_uploader/android/java/src/org/chromium/components/minidump_uploader/MinidumpUploadJobService.java
-@@ -57,7 +57,10 @@ public abstract class MinidumpUploadJobService extends JobService
-      *     to build an upload job for scheduling.
-      */
-     public static void scheduleUpload(JobInfo.Builder jobInfoBuilder) {
--        Log.i(TAG, "Scheduling upload of all pending minidumps.");
-+        Log.i(TAG, "Scheduling upload of all pending minidumps is disabled.");
-+        if ((true)) {
-+           return;
-+        }
-         JobScheduler scheduler =
-                 (JobScheduler)
-                         ContextUtils.getApplicationContext()
---

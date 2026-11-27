@@ -5,26 +5,12 @@ Subject: Add a flag to disable GamePad API
 Adds restrict-gamepad-access flag (default active) to disable GamePad API.
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- content/child/runtime_features.cc                         | 2 ++
- .../about_flags_cc/Add-a-flag-to-disable-GamePad-API.inc  | 7 +++++++
- device/gamepad/public/cpp/gamepad_features.cc             | 8 ++++++++
- device/gamepad/public/cpp/gamepad_features.h              | 2 ++
- .../blink/renderer/modules/gamepad/navigator_gamepad.cc   | 6 ++++++
- 5 files changed, 25 insertions(+)
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Add-a-flag-to-disable-GamePad-API.inc
+ .../browser/about_flags_cc/Add-a-flag-to-disable-GamePad-API.inc  | 7 +++++++
+ device/gamepad/public/cpp/gamepad_features.cc                     | 8 ++++++++
+ device/gamepad/public/cpp/gamepad_features.h                      | 2 ++
+ third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc   | 6 ++++++
+ 4 files changed, 23 insertions(+)
 
-diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.cc
---- a/content/child/runtime_features.cc
-+++ b/content/child/runtime_features.cc
-@@ -198,6 +198,8 @@ void SetRuntimeFeaturesFromChromiumFeatures() {
-           {wf::EnablePaymentApp, raw_ref(features::kServiceWorkerPaymentApps)},
-           {wf::EnablePeriodicBackgroundSync,
-            raw_ref(features::kPeriodicBackgroundSync)},
-+          {wf::EnableRestrictGamepadAccess,
-+           raw_ref(features::kRestrictGamepadAccess)},
-           {wf::EnableSecurePaymentConfirmation,
-            raw_ref(features::kSecurePaymentConfirmation)},
-           {wf::EnableSecurePaymentConfirmationDebug,
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Add-a-flag-to-disable-GamePad-API.inc b/cromite_flags/chrome/browser/about_flags_cc/Add-a-flag-to-disable-GamePad-API.inc
 new file mode 100644
 --- /dev/null
@@ -40,7 +26,7 @@ new file mode 100644
 diff --git a/device/gamepad/public/cpp/gamepad_features.cc b/device/gamepad/public/cpp/gamepad_features.cc
 --- a/device/gamepad/public/cpp/gamepad_features.cc
 +++ b/device/gamepad/public/cpp/gamepad_features.cc
-@@ -64,4 +64,12 @@ bool IsGamepadMultitouchEnabled() {
+@@ -71,4 +71,12 @@ bool IsGamepadMultitouchEnabled() {
    return false;
  }
  
@@ -62,9 +48,9 @@ diff --git a/device/gamepad/public/cpp/gamepad_features.h b/device/gamepad/publi
      kClaimDuplicateGamepadsProductIdentifier);
 +GAMEPAD_FEATURES_EXPORT BASE_DECLARE_FEATURE(kRestrictGamepadAccess);
  
- #if BUILDFLAG(IS_WIN)
- GAMEPAD_FEATURES_EXPORT BASE_DECLARE_FEATURE(kIgnorePS5GamepadsInWgi);
-@@ -39,6 +40,7 @@ GAMEPAD_FEATURES_EXPORT BASE_DECLARE_FEATURE(
+ #if BUILDFLAG(IS_ANDROID)
+ GAMEPAD_FEATURES_EXPORT BASE_DECLARE_FEATURE(kAndroidUnknownGamepadExtraAxes);
+@@ -43,6 +44,7 @@ GAMEPAD_FEATURES_EXPORT BASE_DECLARE_FEATURE(
  #endif  // BUILDFLAG(IS_WIN)
  
  GAMEPAD_FEATURES_EXPORT bool IsGamepadMultitouchEnabled();
@@ -102,4 +88,3 @@ diff --git a/third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc b/t
    // Ensure that we're blocking re-entrancy.
    DCHECK(processing_events_);
    DCHECK(has_connection_event_listener_);
---

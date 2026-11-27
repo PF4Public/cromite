@@ -4,354 +4,28 @@ Subject: Add menu item to bookmark all tabs
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- chrome/android/java/res/values/ids.xml        |  1 +
- .../chrome/browser/ChromeTabbedActivity.java  | 41 ++++++++++++++++++
- .../TabbedAppMenuPropertiesDelegate.java      | 27 ++++++++++++
- .../bookmarks/android/bookmark_bridge.cc      | 42 +++++++++++++++++++
- .../bookmarks/android/bookmark_bridge.h       |  8 ++++
- .../browser/bookmarks/BookmarkBridge.java     | 41 ++++++++++++++++++
- .../browser/bookmarks/bookmark_html_writer.cc | 14 ++++++-
- .../bookmarks/bookmark_parent_folder.cc       |  1 +
- .../permanent_folder_ordering_tracker.cc      |  2 +
- .../dialogs/DownloadLocationCustomView.java   |  4 +-
- .../strings/android_chrome_strings.grd        |  6 +--
- .../bookmark_ui_operations_helper.cc          |  2 +
- .../bookmark_bar_page_handler.cc              |  2 +
- components/bookmark_bar_strings.grdp          |  6 +++
- .../bookmarks/browser/bookmark_codec.cc       | 14 ++++++-
- components/bookmarks/browser/bookmark_codec.h |  4 ++
- .../browser/bookmark_load_details.cc          | 15 +++++--
- .../bookmarks/browser/bookmark_load_details.h |  2 +
- .../bookmarks/browser/bookmark_model.cc       |  3 +-
- components/bookmarks/browser/bookmark_model.h |  8 ++++
- components/bookmarks/browser/bookmark_node.cc | 13 ++++++
- components/bookmarks/browser/bookmark_node.h  |  4 ++
- .../bookmarks/browser/bookmark_storage.cc     |  2 +
- .../bookmarks/browser/bookmark_uuids.cc       |  3 ++
- components/bookmarks/browser/bookmark_uuids.h |  1 +
- components/bookmarks/browser/model_loader.cc  |  9 +++-
- .../bookmarks/bookmark_event_translator.cc    |  1 +
- .../bookmark_specifics_conversions.cc         |  1 +
- 28 files changed, 263 insertions(+), 14 deletions(-)
+ chrome/browser/bookmarks/bookmark_html_writer.cc          | 14 ++++++++++++--
+ chrome/browser/bookmarks/bookmark_parent_folder.cc        |  1 +
+ .../bookmarks/permanent_folder_ordering_tracker.cc        |  2 ++
+ .../browser/ui/bookmarks/bookmark_ui_operations_helper.cc |  2 ++
+ .../browser/ui/webui_browser/bookmark_bar_page_handler.cc |  2 ++
+ components/bookmark_bar_strings.grdp                      |  6 ++++++
+ components/bookmarks/browser/bookmark_codec.cc            | 14 +++++++++++++-
+ components/bookmarks/browser/bookmark_codec.h             |  4 ++++
+ components/bookmarks/browser/bookmark_load_details.cc     | 15 ++++++++++++---
+ components/bookmarks/browser/bookmark_load_details.h      |  2 ++
+ components/bookmarks/browser/bookmark_model.cc            |  3 ++-
+ components/bookmarks/browser/bookmark_model.h             |  8 ++++++++
+ components/bookmarks/browser/bookmark_node.cc             | 13 +++++++++++++
+ components/bookmarks/browser/bookmark_node.h              |  4 ++++
+ components/bookmarks/browser/bookmark_storage.cc          |  2 ++
+ components/bookmarks/browser/bookmark_uuids.cc            |  3 +++
+ components/bookmarks/browser/bookmark_uuids.h             |  1 +
+ components/bookmarks/browser/model_loader.cc              |  9 +++++++--
+ .../browser_apis/bookmarks/bookmark_event_translator.cc   |  1 +
+ .../sync_bookmarks/bookmark_specifics_conversions.cc      |  1 +
+ 20 files changed, 98 insertions(+), 9 deletions(-)
 
-diff --git a/chrome/android/java/res/values/ids.xml b/chrome/android/java/res/values/ids.xml
---- a/chrome/android/java/res/values/ids.xml
-+++ b/chrome/android/java/res/values/ids.xml
-@@ -180,6 +180,7 @@ found in the LICENSE file.
-     <item type="id" name="auto_dark_web_contents_check_id" />
-     <item type="id" name="auto_dark_web_contents_id" />
-     <item type="id" name="back_menu_id" />
-+    <item type="id" name="bookmark_all_tabs_menu_id" />
-     <item type="id" name="bookmark_bar_parent_menu_id" />
-     <item type="id" name="bookmark_bar_state_always_hide_menu_id" />
-     <item type="id" name="bookmark_bar_state_always_show_menu_id" />
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -112,6 +112,9 @@ import org.chromium.chrome.browser.back_press.MinimizeAppAndCloseTabBackPressHan
- import org.chromium.chrome.browser.bookmarks.BookmarkModel;
- import org.chromium.chrome.browser.bookmarks.BookmarkPane;
- import org.chromium.chrome.browser.bookmarks.BookmarkUtils;
-+import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
-+import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
-+import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.SnackbarController;
- import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
- import org.chromium.chrome.browser.browserservices.intents.WebappConstants;
- import org.chromium.chrome.browser.compositor.CompositorViewHolder;
-@@ -374,6 +377,7 @@ import org.chromium.chrome.browser.util.DefaultBrowserInfo;
- import org.chromium.chrome.browser.xr.scenecore.XrModule;
- import org.chromium.components.bookmarks.BookmarkId;
- import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
-+import org.chromium.components.bookmarks.BookmarkItem;
- import org.chromium.components.browser_ui.share.ShareParams;
- import org.chromium.components.browser_ui.util.BrowserControlsVisibilityDelegate;
- import org.chromium.components.browser_ui.util.ComposedBrowserControlsVisibilityDelegate;
-@@ -4561,6 +4565,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
-             CloseAllTabsDialog.show(
-                     this, getModalDialogManagerSupplier(), tabModelSelector, closeAllTabsRunnable);
-             RecordUserAction.record("MobileMenuCloseAllTabs");
-+        } else if (id == R.id.bookmark_all_tabs_menu_id) {
-+            bookmarkAllTabs();
-         } else if (id == R.id.close_all_incognito_tabs_menu_id) {
-             boolean allowUndo = TabClosureParamsUtils.shouldAllowUndo(triggeringMotion);
- 
-@@ -4807,6 +4813,41 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
-         getTabModalLifetimeHandler().onOmniboxFocusChanged(hasFocus);
-     }
- 
-+    private void bookmarkAllTabs() {
-+        TabModel tabModel = getTabModelSelector().getCurrentModel();
-+        int count = tabModel.getCount();
-+        Log.i(TAG, "bookmarkAllTabs(): %d tabs to bookmark", count);
-+        if (count == 0) {
-+            return;
-+        }
-+
-+        final BookmarkModel bookmarkModel = mBookmarkModelSupplier.get();
-+        bookmarkModel.finishLoadingBookmarkModel(() -> {
-+            for (int i = 0; i < tabModel.getCount(); i++) {
-+                Tab tab = tabModel.getTabAt(i);
-+                if (tab.isNativePage()) {
-+                    continue;
-+                }
-+                bookmarkModel.addToTabsCollection(tab);
-+            }
-+            BookmarkId parent = bookmarkModel.getTabsCollectionFolderId();
-+            BookmarkItem bookmarkItem = bookmarkModel.getBookmarkById(parent);
-+            String folderName = "";
-+            if (bookmarkItem != null) {
-+                folderName = bookmarkItem.getTitle();
-+            }
-+            SnackbarController snackbarController = new SnackbarController() {
-+                @Override
-+                public void onAction(Object actionData) {
-+                }
-+            };
-+            Snackbar snackbar = Snackbar.make(folderName, snackbarController, Snackbar.TYPE_ACTION,
-+                            Snackbar.UMA_BOOKMARK_ADDED)
-+                            .setTemplateText(getString(R.string.bookmark_page_saved_folder));
-+            getSnackbarManager().showSnackbar(snackbar);
-+        });
-+    }
-+
-     private void recordLauncherShortcutAction(boolean isIncognito) {
-         if (isIncognito) {
-             RecordUserAction.record("Android.LauncherShortcut.NewIncognitoTab");
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-@@ -438,6 +438,20 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
-         // Bookmarks
-         modelList.add(mBookmarksItemBuilder.buildBookmarksItem(shouldShowIconBeforeItem));
- 
-+        // Add bookmark all item
-+        modelList.add(
-+                new MVCListAdapter.ListItem(
-+                        AppMenuHandler.AppMenuItemType.STANDARD,
-+                        AppMenuItemUtils.buildModelForStandardMenuItem(
-+                                mContext,
-+                                getAppMenuItemTheme(),
-+                                R.id.bookmark_all_tabs_menu_id,
-+                                R.string.menu_bookmark_all_tabs,
-+                                shouldShowIconBeforeItem
-+                                        ? R.drawable.ic_folder_blue_24dp
-+                                        : 0,
-+                                isMenuIconAtStart())));
-+
-         // Recent Tabs
-         if (mHistoryItemBuilder.shouldShowRecentTabsItem()) {
-             modelList.add(mHistoryItemBuilder.buildRecentTabsItem(shouldShowIconBeforeItem));
-@@ -840,6 +854,19 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
-         modelList.add(mTabGroupItemBuilder.buildNewTabGroupItemWithoutTab());
-         modelList.add(buildCloseAllTabsItem());
-         if (shouldShowSelectTabsItem()) modelList.add(buildSelectTabsItem());
-+        // Add bookmark all item
-+        modelList.add(
-+                new MVCListAdapter.ListItem(
-+                        AppMenuHandler.AppMenuItemType.STANDARD,
-+                        AppMenuItemUtils.buildModelForStandardMenuItem(
-+                                mContext,
-+                                getAppMenuItemTheme(),
-+                                R.id.bookmark_all_tabs_menu_id,
-+                                R.string.menu_bookmark_all_tabs,
-+                                shouldShowIconBeforeItem()
-+                                        ? R.drawable.ic_folder_blue_24dp
-+                                        : 0,
-+                                isMenuIconAtStart())));
-         if (shouldShowQuickDeleteItem()) modelList.add(buildQuickDeleteItem());
-         modelList.add(buildSettingsItem());
-     }
-diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browser/bookmarks/android/bookmark_bridge.cc
---- a/chrome/browser/bookmarks/android/bookmark_bridge.cc
-+++ b/chrome/browser/bookmarks/android/bookmark_bridge.cc
-@@ -333,6 +333,33 @@ bool BookmarkBridge::AreAccountBookmarkFoldersActive(JNIEnv* env) {
-   return bookmark_model_->account_mobile_node() != nullptr;
- }
- 
-+base::android::ScopedJavaLocalRef<jobject>
-+BookmarkBridge::GetBookmarkIdForTabsCollection(
-+    JNIEnv* env,
-+    const JavaRef<jobject>& url) {
-+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
-+
-+  GURL gurl = url::GURLAndroid::ToNativeGURL(env, url);
-+
-+  bookmarks::BookmarkModel* model =
-+      BookmarkModelFactory::GetForBrowserContext(profile_);
-+
-+  std::vector<raw_ptr<const bookmarks::BookmarkNode, VectorExperimental>> nodes =
-+    model->GetNodesByURL(gurl);
-+  std::sort(nodes.begin(), nodes.end(), &bookmarks::MoreRecentlyAdded);
-+
-+  for (const BookmarkNode* node : nodes) {
-+    for (const auto& child : model->tabs_collection_node()->children()) {
-+      if (node->id() == child->id()) {
-+        return JavaBookmarkIdCreateBookmarkId(env, node->id(),
-+                                              GetBookmarkType(node));
-+      }
-+    }
-+  }
-+
-+  return nullptr;
-+}
-+
- base::android::ScopedJavaLocalRef<jobject>
- BookmarkBridge::GetMostRecentlyAddedUserBookmarkIdForUrl(JNIEnv* env,
-                                                          const GURL& url) {
-@@ -443,6 +470,7 @@ void BookmarkBridge::GetAllFoldersWithDepths(
-   // Vector to temporarily contain all child bookmarks at same level for sorting
-   std::vector<const BookmarkNode*> bookmarks = {
-       bookmark_model_->mobile_node(),
-+      bookmark_model_->tabs_collection_node(),
-       bookmark_model_->bookmark_bar_node(),
-       bookmark_model_->other_node(),
-   };
-@@ -553,6 +581,9 @@ std::vector<const BookmarkNode*> BookmarkBridge::GetTopLevelFolderIdsImpl(
-     top_level_folders.push_back(other_node);
-   }
- 
-+  const BookmarkNode* tabs_collection_node = bookmark_model_->tabs_collection_node();
-+  top_level_folders.push_back(tabs_collection_node);
-+
-   const BookmarkNode* reading_list_node =
-       local_or_syncable_reading_list_manager_->GetRoot();
-   if (IsPermanentFolderVisible(
-@@ -1229,6 +1260,17 @@ void BookmarkBridge::GetBookmarksOfType(
-   AddBookmarkNodesToBookmarkIdList(env, j_list, results);
- }
- 
-+ScopedJavaLocalRef<jobject> BookmarkBridge::GetTabsCollectionFolderId(
-+    JNIEnv* env,
-+    const JavaRef<jobject>& obj) {
-+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
-+  const BookmarkNode* tabs_collection_node = bookmark_model_->tabs_collection_node();
-+  ScopedJavaLocalRef<jobject> folder_id_obj =
-+      JavaBookmarkIdCreateBookmarkId(
-+          env, tabs_collection_node->id(), GetBookmarkType(tabs_collection_node));
-+  return folder_id_obj;
-+}
-+
- ScopedJavaLocalRef<jobject> BookmarkBridge::AddFolder(
-     JNIEnv* env,
-     const JavaRef<jobject>& j_parent_id_obj,
-diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
---- a/chrome/browser/bookmarks/android/bookmark_bridge.h
-+++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
-@@ -105,6 +105,10 @@ class BookmarkBridge : public ProfileObserver,
- 
-   bool AreAccountBookmarkFoldersActive(JNIEnv* env);
- 
-+  base::android::ScopedJavaLocalRef<jobject> GetBookmarkIdForTabsCollection(
-+      JNIEnv* env,
-+      const base::android::JavaRef<jobject>& url);
-+
-   base::android::ScopedJavaLocalRef<jobject>
-   GetMostRecentlyAddedUserBookmarkIdForUrl(JNIEnv* env, const GURL& url);
-   const bookmarks::BookmarkNode* GetMostRecentlyAddedUserBookmarkIdForUrlImpl(
-@@ -232,6 +236,10 @@ class BookmarkBridge : public ProfileObserver,
-                           const base::android::JavaRef<jobject>& j_list,
-                           int32_t type);
- 
-+  base::android::ScopedJavaLocalRef<jobject> GetTabsCollectionFolderId(
-+      JNIEnv* env,
-+      const base::android::JavaRef<jobject>& obj);
-+
-   base::android::ScopedJavaLocalRef<jobject> AddFolder(
-       JNIEnv* env,
-       const base::android::JavaRef<jobject>& j_parent_id_obj,
-diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkBridge.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkBridge.java
---- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkBridge.java
-+++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkBridge.java
-@@ -16,6 +16,7 @@ import org.jni_zero.JniType;
- import org.jni_zero.NativeMethods;
- 
- import org.chromium.base.ContextUtils;
-+import org.chromium.base.Log;
- import org.chromium.base.ObserverList;
- import org.chromium.base.ThreadUtils;
- import org.chromium.base.metrics.RecordUserAction;
-@@ -27,6 +28,7 @@ import org.chromium.chrome.browser.partnerbookmarks.PartnerBookmarksShim;
- import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
- import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
- import org.chromium.chrome.browser.profiles.Profile;
-+import org.chromium.chrome.browser.tab.Tab;
- import org.chromium.components.bookmarks.BookmarkId;
- import org.chromium.components.bookmarks.BookmarkItem;
- import org.chromium.components.bookmarks.BookmarkType;
-@@ -48,6 +50,7 @@ import java.util.function.BiConsumer;
- class BookmarkBridge {
-     private static final OneshotSupplierImpl<BookmarkModel.PartnerBookmarkIteratorProvider>
-             sPartnerBookmarkIteratorSupplier = new OneshotSupplierImpl<>();
-+    private static final String TAG = "BookmarkBridge";
- 
-     private final ObserverList<BookmarkModelObserver> mObservers = new ObserverList<>();
-     private final Profile mProfile;
-@@ -387,6 +390,16 @@ class BookmarkBridge {
-         return mMobileFolderId;
-     }
- 
-+    /**
-+     * @return The BookmarkId for the Tabs collecction folder node
-+     */
-+    public BookmarkId getTabsCollectionFolderId() {
-+        ThreadUtils.assertOnUiThread();
-+        assert mIsNativeBookmarkModelLoaded;
-+        return BookmarkBridgeJni.get().getTabsCollectionFolderId(
-+                mNativeBookmarkBridge, BookmarkBridge.this);
-+    }
-+
-     /** Returns Id representing the special "other" folder from bookmark model. */
-     public @Nullable BookmarkId getOtherFolderId() {
-         ThreadUtils.assertOnUiThread();
-@@ -884,6 +897,29 @@ class BookmarkBridge {
-                 .addToReadingList(mNativeBookmarkBridge, parentId, title, url);
-     }
- 
-+    // Used to bookmark all tabs in a specific folder, created if not existing
-+    public BookmarkId addToTabsCollection(Tab tab) {
-+        BookmarkId parent = getTabsCollectionFolderId();
-+        BookmarkId existingId = BookmarkBridgeJni.get().getBookmarkIdForTabsCollection(
-+                mNativeBookmarkBridge, tab.getOriginalUrl());
-+        if (existingId != null && existingId.getId() != BookmarkId.INVALID_ID) {
-+            BookmarkId existingBookmarkId = new BookmarkId(existingId.getId(), BookmarkType.NORMAL);
-+            BookmarkItem existingBookmark = getBookmarkById(existingBookmarkId);
-+            if (parent.equals(existingBookmark.getParentId())) {
-+                // bookmark already exists in the tabs collection folder
-+                return existingBookmarkId;
-+            }
-+        }
-+        BookmarkId bookmarkId =
-+                addBookmark(parent, getChildCount(parent), tab.getTitle(), tab.getUrl());
-+
-+        if (bookmarkId == null) {
-+            Log.e(TAG,
-+                    "Failed to add bookmarks: parentTypeAndId %s", parent);
-+        }
-+        return bookmarkId;
-+     }
-+
-     /**
-      * Helper method to mark an item as read.
-      *
-@@ -1101,6 +1137,9 @@ class BookmarkBridge {
-         BookmarkId getMostRecentlyAddedUserBookmarkIdForUrl(
-                 long nativeBookmarkBridge, @JniType("GURL") GURL url);
- 
-+        BookmarkId getBookmarkIdForTabsCollection(
-+                long nativeBookmarkBridge, GURL url);
-+
-         BookmarkItem getBookmarkById(long nativeBookmarkBridge, long id, int type);
- 
-         void getTopLevelFolderIds(
-@@ -1122,6 +1161,8 @@ class BookmarkBridge {
- 
-         BookmarkId getRootFolderId(long nativeBookmarkBridge);
- 
-+        BookmarkId getTabsCollectionFolderId(long nativeBookmarkBridge, BookmarkBridge caller);
-+
-         BookmarkId getMobileFolderId(long nativeBookmarkBridge);
- 
-         BookmarkId getOtherFolderId(long nativeBookmarkBridge);
 diff --git a/chrome/browser/bookmarks/bookmark_html_writer.cc b/chrome/browser/bookmarks/bookmark_html_writer.cc
 --- a/chrome/browser/bookmarks/bookmark_html_writer.cc
 +++ b/chrome/browser/bookmarks/bookmark_html_writer.cc
@@ -402,7 +76,7 @@ diff --git a/chrome/browser/bookmarks/bookmark_html_writer.cc b/chrome/browser/b
          NOTREACHED();
      }
  
-@@ -559,6 +568,7 @@ void BookmarkFaviconFetcher::ExportBookmarks() {
+@@ -561,6 +570,7 @@ void BookmarkFaviconFetcher::ExportBookmarks() {
    ExtractUrls(model->bookmark_bar_node());
    ExtractUrls(model->other_node());
    ExtractUrls(model->mobile_node());
@@ -440,54 +114,10 @@ diff --git a/chrome/browser/bookmarks/permanent_folder_ordering_tracker.cc b/chr
        NOTREACHED();
  
      case bookmarks::BookmarkNode::BOOKMARK_BAR:
-diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
---- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
-+++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
-@@ -77,7 +77,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
-         mOnClickedCallback = onClickedCallback;
-     }
- 
--    void setTitle(CharSequence title) {
-+    public void setTitle(CharSequence title) {
-         mTitle.setText(title);
-     }
- 
-@@ -85,7 +85,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
-         mSubtitleView.setText(subtitle);
-     }
- 
--    void setFileName(CharSequence fileName) {
-+    public void setFileName(CharSequence fileName) {
-         mFileName.setText(fileName);
-     }
- 
-diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
---- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
-+++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -4689,6 +4689,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
-       <message name="IDS_MENU_SELECT_TABS" desc="Menu item for bulk editing tabs. [CHAR_LIMIT=27]">
-         Select tabs
-       </message>
-+      <message name="IDS_MENU_BOOKMARK_ALL_TABS" desc="Menu item to bookmark all tabs. [CHAR-LIMIT=27]">
-+        Bookmark all tabs
-+      </message>
-       <message name="IDS_MENU_GET_IMAGE_DESCRIPTIONS" desc="Menu item to start getting alt text accessibility image labels/descriptions [CHAR_LIMIT=27]">
-         Get image descriptions
-       </message>
-@@ -4722,9 +4725,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
-       <message name="IDS_MENU_REOPEN_CLOSED_GROUP" desc="Menu item for reopening the last closed tab group.">
-         Reopen closed group
-       </message>
--      <message name="IDS_MENU_BOOKMARK_ALL_TABS" desc="Menu item for bookmarking all tabs.">
--        Bookmark all tabs
--      </message>
-       <message name="IDS_MENU_ABOUT_CHROME" desc="Menu item for opening the 'About Chrome' page in the settings. [CHAR_LIMIT=27]">
-         About Chrome
-       </message>
 diff --git a/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc b/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
 --- a/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
-@@ -143,6 +143,8 @@ ui::mojom::DragOperation BookmarkUIOperationsHelper::DropBookmarks(
+@@ -144,6 +144,8 @@ ui::mojom::DragOperation BookmarkUIOperationsHelper::DropBookmarks(
    if (is_reorder) {
      base::UmaHistogramEnumeration("Bookmarks.ReorderDropTarget", target);
      switch (target_parent()->GetType()) {
@@ -499,7 +129,7 @@ diff --git a/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc b/chro
 diff --git a/chrome/browser/ui/webui_browser/bookmark_bar_page_handler.cc b/chrome/browser/ui/webui_browser/bookmark_bar_page_handler.cc
 --- a/chrome/browser/ui/webui_browser/bookmark_bar_page_handler.cc
 +++ b/chrome/browser/ui/webui_browser/bookmark_bar_page_handler.cc
-@@ -39,6 +39,8 @@ bookmark_bar::mojom::BookmarkType ConvertType(
+@@ -35,6 +35,8 @@ bookmark_bar::mojom::BookmarkType ConvertType(
        return bookmark_bar::mojom::BookmarkType::OTHER_NODE;
      case bookmarks::BookmarkNode::MOBILE:
        return bookmark_bar::mojom::BookmarkType::MOBILE;
@@ -918,4 +548,3 @@ diff --git a/components/sync_bookmarks/bookmark_specifics_conversions.cc b/compo
        DCHECK(node->is_folder());
        return sync_pb::BookmarkSpecifics::FOLDER;
    }
---

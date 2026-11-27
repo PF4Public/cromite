@@ -6,9 +6,8 @@ Disable auto fetch of content when browser is online
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../common/chrome_features_cc/Disable-offline-autofetch.inc  | 5 +++++
+ .../chrome/common/chrome_features_cc/Disable-offline-autofetch.inc   | 5 +++++
  1 file changed, 5 insertions(+)
- create mode 100644 cromite_flags/chrome/common/chrome_features_cc/Disable-offline-autofetch.inc
 
 diff --git a/cromite_flags/chrome/common/chrome_features_cc/Disable-offline-autofetch.inc b/cromite_flags/chrome/common/chrome_features_cc/Disable-offline-autofetch.inc
 new file mode 100644
@@ -20,4 +19,3 @@ new file mode 100644
 +SET_CROMITE_FEATURE_DISABLED(kOfflineAutoFetch);
 +
 +#endif
---

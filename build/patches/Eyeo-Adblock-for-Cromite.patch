@@ -5,187 +5,119 @@ Subject: Eyeo Adblock for Cromite
 Change the normal behaviour of Eyeo Chromium SDK to
 suit Cromite logic.
 ---
- .../android/java/res/xml/main_preferences.xml |   19 +-
- .../adblock_chrome_content_browser_client.cc  |    6 +
- .../adblock_chrome_content_browser_client.h   |    4 +
- chrome/browser/adblock/android/BUILD.gn       |    4 +-
- .../adblock/android/adblock_strings.grd       |   56 +-
- .../java/res/layout/adblock_custom_item.xml   |   14 +-
- .../layout/adblock_filter_lists_list_item.xml |   15 +
- ...ences.xml => eyeo_adblock_preferences.xml} |   42 +-
- .../AdblockAllowedDomainsFragment.java        |    7 +-
- .../AdblockCustomFilterListsFragment.java     |   37 +-
- .../AdblockCustomFiltersFragment.java         |    7 +-
- .../settings/AdblockCustomItemFragment.java   |   28 +-
- .../settings/AdblockFilterListsAdapter.java   |    6 +
- .../settings/AdblockFilterListsFragment.java  |    8 +-
- .../settings/AdblockSettingsFragment.java     |   98 +-
- .../browser/chrome_content_browser_client.cc  |    6 +-
- .../browser/chrome_content_browser_client.h   |    6 +-
- .../adblock_private/adblock_private_api.cc    |   76 +-
- .../api/adblock_private/adblock_private_api.h |   49 +
- .../eyeo_filtering_private_api.cc             |   25 +-
- .../api/settings_private/prefs_util.cc        |   14 +
- ...hrome_browser_main_extra_parts_profiles.cc |    2 -
- chrome/browser/resources/settings/BUILD.gn    |    2 +
- .../settings/adblock_page/adblock_page.html   |  218 +
- .../settings/adblock_page/adblock_page.ts     |  319 +
- .../resources/settings/page_visibility.ts     |    1 +
- chrome/browser/resources/settings/route.ts    |    4 +
- chrome/browser/resources/settings/router.ts   |    1 +
- chrome/browser/resources/settings/settings.ts |    1 +
- .../settings/settings_main/settings_main.html |    7 +
- .../settings/settings_main/settings_main.ts   |    1 +
- .../settings/settings_menu/settings_menu.html |    5 +
- chrome/browser/ui/tab_helpers.cc              |    4 +-
- .../extensions/api/_permission_features.json  |   14 -
- .../common/extensions/api/adblock_private.idl |    8 +
- .../adblock/android/adblock_controller_jni.cc |   85 +-
- .../components/adblock/AdblockController.java |   55 +-
- components/adblock/content/browser/BUILD.gn   |   24 +-
- .../content/browser/adblock_blocking_page.cc  |  183 +
- .../content/browser/adblock_blocking_page.h   |   75 +
- .../browser/adblock_content_browser_client.h  |  241 +-
- .../browser/adblock_internals_page_handler.cc |    9 +-
- .../browser/adblock_url_loader_factory.cc     |   73 +-
- .../adblock_web_ui_controller_factory.cc      |    1 +
- .../browser/adblock_webcontents_observer.cc   |   63 +-
- .../browser/adblock_webcontents_observer.h    |    5 +-
- .../content/browser/element_hider_impl.cc     |   21 +-
- .../content/browser/eyeo_document_info.cc     |   15 +
- .../content/browser/eyeo_document_info.h      |    9 +
- .../adblock_request_throttle_factory.cc       |    2 +-
- .../adblock_telemetry_service_factory.cc      |    7 -
- .../browser/factories/embedding_utils.cc      |    2 -
- .../browser/factories/embedding_utils.h       |    7 +-
- .../factories/subscription_service_factory.cc |   22 +-
- .../factories/subscription_service_factory.h  |    1 +
- .../browser/frame_hierarchy_builder.cc        |    1 +
- .../content/browser/page_view_stats.cc        |   87 +-
- .../browser/resource_classification_runner.h  |    7 +
- .../resource_classification_runner_impl.cc    |   71 +-
- .../resource_classification_runner_impl.h     |    8 +
- components/adblock/core/BUILD.gn              |   41 +-
- components/adblock/core/common/BUILD.gn       |    8 -
- .../adblock/core/common/adblock_constants.cc  |   17 +-
- .../adblock/core/common/adblock_constants.h   |    1 -
- .../adblock/core/common/adblock_prefs.cc      |   66 +-
- .../adblock/core/common/adblock_prefs.h       |    9 +-
- components/adblock/core/common/app_info.cc    |   17 +-
- components/adblock/core/common/app_info.h     |    1 -
- .../configuration/filtering_configuration.h   |    5 +
- .../persistent_filtering_configuration.cc     |   51 +-
- .../persistent_filtering_configuration.h      |    8 +-
- .../core/converter/flatbuffer_converter.cc    |    2 +-
- .../converter/parser/filter_classifier.cc     |    5 +-
- .../adblock/core/converter/parser/metadata.cc |   14 +-
- .../core/converter/parser/test/test_rules.txt |   21 +
- .../core/converter/parser/url_filter.cc       |   20 +-
- .../converter/parser/url_filter_options.cc    |   34 +-
- .../serializer/filter_keyword_extractor.cc    |   13 +-
- .../serializer/flatbuffer_serializer.cc       |  102 +-
- components/adblock/core/features.cc           |    6 +-
- .../core/net/adblock_resource_request_impl.cc |   26 +-
- components/adblock/core/resources/.gitignore  |    2 +-
- components/adblock/core/resources/BUILD.gn    |    5 +-
- .../core/resources/adblock_resources.grd      |    5 +-
- .../core/resources/elemhide_for_selector.jst  |    4 +-
- .../adblock/core/resources/elemhideemu.jst    |    2 +
- .../resources/snippets/dist/dependencies.jst  | 1690 ++++++
- .../dist/isolated-first-all.source.jst        | 5256 +++++++++++++++++
- components/adblock/core/sha256_file.py        |   75 +
- .../adblock/core/sitekey_storage_impl.cc      |   17 +-
- .../core/subscription/conversion_executors.h  |    1 +
- .../filtering_configuration_maintainer.h      |    4 +
- ...filtering_configuration_maintainer_impl.cc |   36 +-
- .../filtering_configuration_maintainer_impl.h |    4 +-
- .../preloaded_subscription_provider_impl.cc   |    4 +-
- ...recommended_subscription_installer_impl.cc |    1 +
- .../adblock/core/subscription/subscription.cc |   20 +
- .../adblock/core/subscription/subscription.h  |    3 +
- .../subscription_collection_impl.cc           |    7 +-
- .../core/subscription/subscription_config.cc  |   88 +-
- .../core/subscription/subscription_config.h   |    6 +-
- .../subscription_downloader_impl.cc           |   19 +-
- .../subscription_persistent_metadata.h        |    1 +
- .../subscription_persistent_metadata_impl.cc  |   11 +-
- .../subscription_persistent_metadata_impl.h   |    1 +
- .../subscription_persistent_storage_impl.cc   |   11 +-
- .../core/subscription/subscription_service.h  |   11 +
- .../subscription/subscription_service_impl.cc |   87 +-
- .../subscription/subscription_service_impl.h  |   10 +
- .../subscription_validator_impl.cc            |    6 +-
- components/adblock/features.gni               |    2 +-
- components/blocked_content/popup_blocker.cc   |    9 +-
- components/blocked_content/popup_blocker.h    |    3 +
- .../browser/bromite_content_settings/ads.inc  |    3 +
- components/error_page_strings.grdp            |   16 +
- .../resources/interstitial_enterprisewarn.css |    7 +
- .../websockets/websocket_connector_impl.cc    |    8 +-
- .../public/browser/content_browser_client.cc  |    4 +-
- .../public/browser/content_browser_client.h   |    6 +-
- content/public/common/isolated_world_ids.h    |    2 +-
- .../about_flags_cc/Stricter-popup-blocker.inc |   14 +
- .../blink/renderer/core/css/style_engine.cc   |    8 +
- .../blink/renderer/core/css/style_engine.h    |    1 +
- .../renderer/core/dom/events/event_target.cc  |    5 +-
- .../renderer/core/exported/web_document.cc    |   13 +-
- .../blink/renderer/core/html/html_element.cc  |    8 +-
- .../definitions/adblock_private.d.ts          |   14 +
- 127 files changed, 9452 insertions(+), 713 deletions(-)
- rename chrome/browser/adblock/android/java/res/xml/{adblock_preferences.xml => eyeo_adblock_preferences.xml} (59%)
- create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.html
- create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.ts
- create mode 100644 components/adblock/content/browser/adblock_blocking_page.cc
- create mode 100644 components/adblock/content/browser/adblock_blocking_page.h
- create mode 100644 components/adblock/core/converter/parser/test/test_rules.txt
- create mode 100644 components/adblock/core/resources/snippets/dist/dependencies.jst
- create mode 100644 components/adblock/core/resources/snippets/dist/isolated-first-all.source.jst
- create mode 100644 components/adblock/core/sha256_file.py
- create mode 100644 components/content_settings/core/browser/bromite_content_settings/ads.inc
- create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Stricter-popup-blocker.inc
+ .../adblock_chrome_content_browser_client.cc       |    6 +
+ .../adblock_chrome_content_browser_client.h        |    4 +
+ chrome/browser/chrome_content_browser_client.cc    |    6 +-
+ chrome/browser/chrome_content_browser_client.h     |    6 +-
+ .../api/adblock_private/adblock_private_api.cc     |   96 +-
+ .../api/adblock_private/adblock_private_api.h      |   49 +
+ .../eyeo_filtering_private_api.cc                  |   57 +-
+ .../extensions/api/settings_private/prefs_util.cc  |   14 +
+ .../chrome_browser_main_extra_parts_profiles.cc    |    2 -
+ chrome/browser/resources/settings/BUILD.gn         |    2 +
+ .../settings/adblock_page/adblock_page.html        |  218 +
+ .../settings/adblock_page/adblock_page.ts          |  318 ++
+ .../browser/resources/settings/page_visibility.ts  |    1 +
+ chrome/browser/resources/settings/route.ts         |    4 +
+ chrome/browser/resources/settings/router.ts        |    1 +
+ chrome/browser/resources/settings/settings.ts      |    1 +
+ .../settings/settings_main/settings_main.html      |    7 +
+ .../settings/settings_main/settings_main.ts        |    1 +
+ .../settings/settings_menu/settings_menu.html      |    5 +
+ .../extensions/api/_permission_features.json       |   14 -
+ chrome/common/extensions/api/adblock_private.idl   |    8 +
+ components/adblock/content/browser/BUILD.gn        |   24 +-
+ .../content/browser/adblock_blocking_page.cc       |  183 +
+ .../content/browser/adblock_blocking_page.h        |   75 +
+ .../browser/adblock_content_browser_client.h       |  241 +-
+ .../browser/adblock_internals_page_handler.cc      |    9 +-
+ .../content/browser/adblock_url_loader_factory.cc  |   73 +-
+ .../browser/adblock_web_ui_controller_factory.cc   |    1 +
+ .../browser/adblock_webcontents_observer.cc        |   93 +-
+ .../content/browser/adblock_webcontents_observer.h |    5 +-
+ .../adblock/content/browser/element_hider_impl.cc  |   21 +-
+ .../adblock/content/browser/eyeo_document_info.cc  |   15 +
+ .../adblock/content/browser/eyeo_document_info.h   |    9 +
+ .../factories/adblock_request_throttle_factory.cc  |    2 +-
+ .../factories/adblock_telemetry_service_factory.cc |    7 -
+ .../content/browser/factories/embedding_utils.cc   |    2 -
+ .../content/browser/factories/embedding_utils.h    |    7 +-
+ .../factories/subscription_service_factory.cc      |   22 +-
+ .../factories/subscription_service_factory.h       |    1 +
+ .../content/browser/frame_hierarchy_builder.cc     |    1 +
+ .../adblock/content/browser/page_view_stats.cc     |   87 +-
+ .../browser/resource_classification_runner.h       |    7 +
+ .../browser/resource_classification_runner_impl.cc |   71 +-
+ .../browser/resource_classification_runner_impl.h  |    8 +
+ components/adblock/core/BUILD.gn                   |   41 +-
+ components/adblock/core/common/BUILD.gn            |    8 -
+ .../adblock/core/common/adblock_constants.cc       |   17 +-
+ components/adblock/core/common/adblock_constants.h |    1 -
+ components/adblock/core/common/adblock_prefs.cc    |   66 +-
+ components/adblock/core/common/adblock_prefs.h     |    9 +-
+ components/adblock/core/common/app_info.cc         |   17 +-
+ components/adblock/core/common/app_info.h          |    1 -
+ .../core/configuration/filtering_configuration.h   |    5 +
+ .../persistent_filtering_configuration.cc          |   51 +-
+ .../persistent_filtering_configuration.h           |    8 +-
+ .../adblock/core/converter/flatbuffer_converter.cc |    2 +-
+ .../core/converter/parser/filter_classifier.cc     |    5 +-
+ .../adblock/core/converter/parser/metadata.cc      |   14 +-
+ .../core/converter/parser/test/test_rules.txt      |   21 +
+ .../adblock/core/converter/parser/url_filter.cc    |   20 +-
+ .../core/converter/parser/url_filter_options.cc    |   34 +-
+ .../serializer/filter_keyword_extractor.cc         |   13 +-
+ .../converter/serializer/flatbuffer_serializer.cc  |  102 +-
+ components/adblock/core/features.cc                |    6 +-
+ .../core/net/adblock_resource_request_impl.cc      |   26 +-
+ components/adblock/core/resources/.gitignore       |    2 +-
+ components/adblock/core/resources/BUILD.gn         |    5 +-
+ .../adblock/core/resources/adblock_resources.grd   |    5 +-
+ .../core/resources/elemhide_for_selector.jst       |    4 +-
+ components/adblock/core/resources/elemhideemu.jst  |    2 +
+ .../core/resources/snippets/dist/dependencies.jst  | 1690 +++++++
+ .../snippets/dist/isolated-first-all.source.jst    | 5256 ++++++++++++++++++++
+ components/adblock/core/sha256_file.py             |   75 +
+ components/adblock/core/sitekey_storage_impl.cc    |   41 +-
+ .../core/subscription/conversion_executors.h       |    1 +
+ .../filtering_configuration_maintainer.h           |    4 +
+ .../filtering_configuration_maintainer_impl.cc     |   36 +-
+ .../filtering_configuration_maintainer_impl.h      |    4 +-
+ .../preloaded_subscription_provider_impl.cc        |    4 +-
+ .../recommended_subscription_installer_impl.cc     |    1 +
+ .../adblock/core/subscription/subscription.cc      |   20 +
+ .../adblock/core/subscription/subscription.h       |    3 +
+ .../subscription/subscription_collection_impl.cc   |    7 +-
+ .../core/subscription/subscription_config.cc       |   88 +-
+ .../core/subscription/subscription_config.h        |    6 +-
+ .../subscription/subscription_downloader_impl.cc   |   19 +-
+ .../subscription_persistent_metadata.h             |    1 +
+ .../subscription_persistent_metadata_impl.cc       |   11 +-
+ .../subscription_persistent_metadata_impl.h        |    1 +
+ .../subscription_persistent_storage_impl.cc        |   11 +-
+ .../core/subscription/subscription_service.h       |   11 +
+ .../core/subscription/subscription_service_impl.cc |   87 +-
+ .../core/subscription/subscription_service_impl.h  |   10 +
+ .../subscription/subscription_validator_impl.cc    |    6 +-
+ components/adblock/features.gni                    |    2 +-
+ components/blocked_content/popup_blocker.cc        |    9 +-
+ components/blocked_content/popup_blocker.h         |    3 +
+ .../core/browser/bromite_content_settings/ads.inc  |    3 +
+ components/error_page_strings.grdp                 |   16 +
+ .../resources/interstitial_enterprisewarn.css      |    7 +
+ .../browser/websockets/websocket_connector_impl.cc |    8 +-
+ content/public/browser/content_browser_client.cc   |    4 +-
+ content/public/browser/content_browser_client.h    |    6 +-
+ content/public/common/isolated_world_ids.h         |    2 +-
+ .../about_flags_cc/Stricter-popup-blocker.inc      |   14 +
+ .../blink/renderer/core/css/style_engine.cc        |    8 +
+ third_party/blink/renderer/core/css/style_engine.h |    1 +
+ .../blink/renderer/core/dom/events/event_target.cc |    5 +-
+ .../blink/renderer/core/exported/web_document.cc   |   13 +-
+ .../blink/renderer/core/html/html_element.cc       |    8 +-
+ tools/typescript/definitions/adblock_private.d.ts  |   14 +
+ 111 files changed, 9114 insertions(+), 671 deletions(-)
 
-diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/java/res/xml/main_preferences.xml
---- a/chrome/android/java/res/xml/main_preferences.xml
-+++ b/chrome/android/java/res/xml/main_preferences.xml
-@@ -1,13 +1,4 @@
- <?xml version="1.0" encoding="utf-8"?>
--<!--
--Copyright 2015 The Chromium Authors
--Use of this source code is governed by a BSD-style license that can be
--found in the LICENSE file.
--
--This source code is a part of eyeo Chromium SDK.
--Use of this source code is governed by the GPLv3 that can be found in the components/adblock/LICENSE file.
---->
--
- <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-     xmlns:app="http://schemas.android.com/apk/res-auto"
-     android:orderingFromXml="false">
-@@ -88,11 +79,6 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
-     <org.chromium.components.browser_ui.settings.ChromeBasePreference
-         android:key="autofill_options"
-         android:order="17" />
--    <Preference
--        android:fragment="org.chromium.chrome.browser.adblock.settings.AdblockSettingsFragment"
--        android:key="adblock"
--        android:order="17"
--        android:title="@string/adblock_settings_title" />
- 
-     <PreferenceCategory
-         android:key="advanced_section"
-@@ -114,6 +100,11 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
-         android:key="adblock"
-         android:order="13"
-         android:title="@string/prefs_adblock"/>
-+    <Preference
-+        android:fragment="org.chromium.chrome.browser.adblock.settings.AdblockSettingsFragment"
-+        android:key="eyeo_adblock"
-+        android:order="13"
-+        android:title="@string/adblock_settings_title" />
-     <Preference
-         android:key="notifications"
-         android:order="22"
 diff --git a/chrome/browser/adblock/adblock_chrome_content_browser_client.cc b/chrome/browser/adblock/adblock_chrome_content_browser_client.cc
 --- a/chrome/browser/adblock/adblock_chrome_content_browser_client.cc
 +++ b/chrome/browser/adblock/adblock_chrome_content_browser_client.cc
@@ -219,676 +151,10 @@ diff --git a/chrome/browser/adblock/adblock_chrome_content_browser_client.h b/ch
  };
  
  #endif  // CHROME_BROWSER_ADBLOCK_ADBLOCK_CHROME_CONTENT_BROWSER_CLIENT_H_
-diff --git a/chrome/browser/adblock/android/BUILD.gn b/chrome/browser/adblock/android/BUILD.gn
---- a/chrome/browser/adblock/android/BUILD.gn
-+++ b/chrome/browser/adblock/android/BUILD.gn
-@@ -31,9 +31,11 @@ android_library("adblock_ui_java") {
-   deps = [
-     ":java_ui_resources",
-     "//base:base_java",
-+    "//base:supplier_java",
-     "//build/android:build_java",
-     "//chrome/browser/preferences:java",
-     "//chrome/browser/profiles/android:java",
-+    "//chrome/browser/settings:java",
-     "//components/adblock/android:adblock_controller_java",
-     "//components/browser_ui/settings/android:java",
-     "//components/prefs/android:java",
-@@ -69,7 +71,7 @@ android_resources("java_ui_resources") {
-     "java/res/layout/adblock_custom_item_settings.xml",
-     "java/res/layout/adblock_filter_lists_list_item.xml",
-     "java/res/xml/adblock_more_options.xml",
--    "java/res/xml/adblock_preferences.xml",
-+    "java/res/xml/eyeo_adblock_preferences.xml",
-   ]
- 
-   deps = [ ":adblock_strings_grd" ]
-diff --git a/chrome/browser/adblock/android/adblock_strings.grd b/chrome/browser/adblock/android/adblock_strings.grd
---- a/chrome/browser/adblock/android/adblock_strings.grd
-+++ b/chrome/browser/adblock/android/adblock_strings.grd
-@@ -15,7 +15,7 @@
-   You should have received a copy of the GNU General Public License
-   along with eyeo Chromium SDK.  If not, see <http://www.gnu.org/licenses/>.
- -->
--<grit current_release="1" latest_public_release="0" output_all_resource_defines="false">
-+<grit current_release="1" latest_public_release="0">
-   <outputs>
-     <output filename="values-af/adblock_strings.xml" lang="af" type="android" />
-     <output filename="values-am/adblock_strings.xml" lang="am" type="android" />
-@@ -186,10 +186,52 @@
-   <release seq="1">
-     <messages fallback_to_english="true">
-       <message name="IDS_ADBLOCK_SETTINGS_TITLE" desc="Title of Adblock settings menu item [CHAR-LIMIT=12]">
--        Ad blocking
-+        Adblock Plus settings
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_ENABLE" desc="">
-+        Enable Adblock Plus
-+      </message>
-+      <message name="IDS_FRAGMENT_ADBLOCK_SETTINGS_START_UPDATE" desc="">
-+        Check for updates now
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_PRIVILEGED_FILTERS_ENABLED" desc="">
-+        Enable anti-circumvention and snippets
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_PRIVILEGED_FILTERS_ENABLED_SUMMARY" desc="">
-+        Snippets are pieces of JavaScript code, injected by the Adblock Plus, that execute within the context of a website and combat advanced ads that circumvent ordinary blocking.
-+The functionality is ONLY allowed for the list
-+https://uazo.github.io/cromite/filters/abp-filters-anti-cv.txt
-+which is activated by this setting.
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_REPO_URL_TEXT" desc="">
-+        Open ABP anti-circumvention filter list repo
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_REPO_URL_SUMMARY" desc="">
-+        Open https://gitlab.com/eyeo/anti-cv/abp-filters-anti-cv in the browser
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_REPO_URL" desc="" translateable="false">
-+        https://gitlab.com/eyeo/anti-cv/abp-filters-anti-cv
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_SNIPPETS_URL_TEXT" desc="">
-+        Open ABP Snippets Overview
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_SNIPPETS_URL_SUMMARY" desc="">
-+        Open https://developers.eyeo.com/snippets/snippets-overview in the browser
-+      </message>
-+      <message name="IDS_ADBLOCK_SETTINGS_OPEN_SNIPPETS_URL" desc="" translateable="false">
-+        https://developers.eyeo.com/snippets/snippets-overview
-+      </message>
-+      <message name="IDS_FRAGMENT_ADBLOCK_SETTINGS_FILTER_LISTS_TITLE_COUNT" desc="Title of MultiSelectListPreference to choose filter lists">
-+        Filter lists (<ph name="COUNT">%s</ph> selected)
-+      </message>
-+      <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTER_LISTS_TITLE_COUNT" desc="Title of the Preference and fragment for adding custom filter lists">
-+        Custom ad filtering settings (<ph name="COUNT">%s</ph> selected)
-+      </message>
-+      <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTERS_TITLE_COUNT" desc="Title of the Preference and fragment for adding custom filters">
-+        Custom Filters (<ph name="COUNT">%s</ph> selected)
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_SETTINGS_ENABLED_SUMMARY" desc="Summary of SwitchPreference to enable/disable Adblock">
--        Allow ad blocking on websites in this app
-+        Block ads on websites
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_SETTINGS_FILTER_LISTS_TITLE" desc="Title of MultiSelectListPreference to choose filter lists">
-         Filter lists
-@@ -222,10 +264,10 @@
-         More blocking options
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTER_LISTS_TITLE" desc="Title of the Preference and fragment for adding custom filter lists">
--        Custom ad filtering settings
-+        Custom ad filtering urls
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTER_LISTS_SUMMARY" desc="Title of the Preference for adding custom filter lists">
--        Add custom filter lists
-+        Add custom filter urls
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_ADD_CUSTOM_FILTER_LIST" desc="Hint shown in a EditView for adding custom filter list URL">
-         https://example.org/myFilterList.txt
-@@ -234,10 +276,10 @@
-         Custom Filters
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTERS_SUMMARY" desc="Title of the Preference for adding custom filters">
--        Add custom filters
-+        Add custom filters commands
-       </message>
-       <message name="IDS_FRAGMENT_ADBLOCK_MORE_OPTIONS_CUSTOM_FILTERS_HINT" desc="Hint shown in a EditView for adding custom filter">
--        Enter filter
-+        Enter filter commands
-       </message>
-     </messages>
-   </release>
-diff --git a/chrome/browser/adblock/android/java/res/layout/adblock_custom_item.xml b/chrome/browser/adblock/android/java/res/layout/adblock_custom_item.xml
---- a/chrome/browser/adblock/android/java/res/layout/adblock_custom_item.xml
-+++ b/chrome/browser/adblock/android/java/res/layout/adblock_custom_item.xml
-@@ -25,14 +25,24 @@
-     tools:ignore="UseCompoundDrawables">
- 
-     <!-- Domain/URL -->
--    <TextView
--        android:id="@+id/fragment_adblock_custom_item_title"
-+   <LinearLayout
-         android:layout_width="0dp"
-         android:layout_weight="1"
-         android:layout_height="wrap_content"
-         android:paddingStart="0dp"
-+        android:orientation="vertical">
-+    <TextView
-+        android:id="@+id/fragment_adblock_custom_item_title"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-         android:textAppearance="?android:attr/textAppearanceMedium"
-         tools:text="http://www.google.com"/>
-+    <TextView
-+        android:id="@+id/fragment_adblock_custom_item_status"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        android:textAppearance="@style/TextAppearance.TextSmall.Secondary" />
-+    </LinearLayout>
- 
-     <!-- Remove button
-          UseCompoundDrawables added to parent element to suppress warning
-diff --git a/chrome/browser/adblock/android/java/res/layout/adblock_filter_lists_list_item.xml b/chrome/browser/adblock/android/java/res/layout/adblock_filter_lists_list_item.xml
---- a/chrome/browser/adblock/android/java/res/layout/adblock_filter_lists_list_item.xml
-+++ b/chrome/browser/adblock/android/java/res/layout/adblock_filter_lists_list_item.xml
-@@ -28,9 +28,24 @@
-         android:layout_height="wrap_content"
-         android:layout_marginEnd="21dp"
-         android:clickable="false" />
-+      <LinearLayout
-+          android:layout_width="match_parent"
-+          android:layout_height="wrap_content"
-+          android:orientation="vertical">
-         <TextView
-             android:id="@+id/name"
-             android:layout_width="wrap_content"
-             android:layout_height="wrap_content"
-             android:textAppearance="@style/TextAppearance.TextLarge.Primary" />
-+        <TextView
-+            android:id="@+id/url"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:textAppearance="@style/TextAppearance.TextSmall.Secondary" />
-+        <TextView
-+            android:id="@+id/status"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:textAppearance="@style/TextAppearance.TextSmall.Secondary" />
-+      </LinearLayout>
- </LinearLayout>
-diff --git a/chrome/browser/adblock/android/java/res/xml/adblock_preferences.xml b/chrome/browser/adblock/android/java/res/xml/eyeo_adblock_preferences.xml
-similarity index 59%
-rename from chrome/browser/adblock/android/java/res/xml/adblock_preferences.xml
-rename to chrome/browser/adblock/android/java/res/xml/eyeo_adblock_preferences.xml
---- a/chrome/browser/adblock/android/java/res/xml/adblock_preferences.xml
-+++ b/chrome/browser/adblock/android/java/res/xml/eyeo_adblock_preferences.xml
-@@ -20,7 +20,7 @@
-     <!-- Adblock: enabled/disabled -->
-     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-         android:key="fragment_adblock_settings_enabled_key"
--        android:title="@string/adblock_settings_title"
-+        android:title="@string/adblock_settings_enable"
-         app:iconSpaceReserved="false"
-         android:summary="@string/fragment_adblock_settings_enabled_summary" />
- 
-@@ -32,6 +32,43 @@
-         app:iconSpaceReserved="false"
-         android:summary="@string/fragment_adblock_settings_filter_lists_summary" />
- 
-+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-+        android:key="fragment_adblock_privileged_filters_enabled_key"
-+        android:title="@string/adblock_settings_privileged_filters_enabled"
-+        app:iconSpaceReserved="false"
-+        android:summary="@string/adblock_settings_privileged_filters_enabled_summary" />
-+
-+    <org.chromium.chrome.browser.about_settings.HyperlinkPreference
-+        android:key="fragment_adblock_settings_open_repo_url"
-+        android:title="@string/adblock_settings_open_repo_url_text"
-+        app:url="@string/adblock_settings_open_repo_url"
-+        android:summary="@string/adblock_settings_open_repo_url_summary" />
-+
-+    <org.chromium.chrome.browser.about_settings.HyperlinkPreference
-+        android:key="fragment_adblock_settings_open_snippets_url"
-+        android:title="@string/adblock_settings_open_snippets_url_text"
-+        app:url="@string/adblock_settings_open_snippets_url"
-+        android:summary="@string/adblock_settings_open_snippets_url_summary" />
-+
-+
-+    <androidx.preference.Preference
-+        android:fragment="org.chromium.chrome.browser.adblock.settings.AdblockCustomFilterListsFragment"
-+        android:key="fragment_adblock_more_options_custom_filter_lists_key"
-+        android:title="@string/fragment_adblock_more_options_custom_filter_lists_title"
-+        app:iconSpaceReserved="false"
-+        android:summary="@string/fragment_adblock_more_options_custom_filter_lists_summary" />
-+
-+    <androidx.preference.Preference
-+        android:fragment="org.chromium.chrome.browser.adblock.settings.AdblockCustomFiltersFragment"
-+        android:key="fragment_adblock_more_options_custom_filter_key"
-+        android:title="@string/fragment_adblock_more_options_custom_filters_title"
-+        app:iconSpaceReserved="false"
-+        android:summary="@string/fragment_adblock_more_options_custom_filters_summary" />
-+
-+   <Preference
-+        android:key="fragment_adblock_settings_start_update"
-+        android:title="@string/fragment_adblock_settings_start_update"/>
-+
-     <!-- Acceptable Ads: enabled/disabled -->
-     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-         android:key="fragment_adblock_settings_aa_enabled_key"
-@@ -44,7 +81,8 @@
-         android:key="fragment_adblock_settings_auto_install_enabled_key"
-         android:title="@string/fragment_adblock_settings_auto_install_enabled_title"
-         app:iconSpaceReserved="false"
--        android:summary="@string/fragment_adblock_settings_auto_install_enabled_summary" />
-+        android:summary="@string/fragment_adblock_settings_auto_install_enabled_summary"
-+        app:isPreferenceVisible="false" />
- 
-     <!-- Allowed domains -->
-     <androidx.preference.Preference
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockAllowedDomainsFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockAllowedDomainsFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockAllowedDomainsFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockAllowedDomainsFragment.java
-@@ -25,7 +25,7 @@ import org.chromium.components.adblock.AdblockController;
- 
- import java.util.List;
- 
--public class AdblockAllowedDomainsFragment extends AdblockCustomItemFragment {
-+public class AdblockAllowedDomainsFragment extends AdblockCustomItemFragment<String> {
-     public AdblockAllowedDomainsFragment() {}
- 
-     @Override
-@@ -34,6 +34,11 @@ public class AdblockAllowedDomainsFragment extends AdblockCustomItemFragment {
-         getActivity().setTitle(R.string.fragment_adblock_settings_allowed_domains_title);
-     }
- 
-+    @Override
-+    protected String getItemText(String item) {
-+        return item;
-+    }
-+
-     @Override
-     protected List<String> getItems() {
-         return AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFilterListsFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFilterListsFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFilterListsFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFilterListsFragment.java
-@@ -26,13 +26,14 @@ import android.widget.Toast;
- import org.chromium.chrome.browser.adblock.R;
- import org.chromium.chrome.browser.profiles.ProfileManager;
- import org.chromium.components.adblock.AdblockController;
-+import org.chromium.components.adblock.AdblockController.Subscription;
- 
- import java.net.MalformedURLException;
- import java.net.URL;
- import java.util.ArrayList;
- import java.util.List;
- 
--public class AdblockCustomFilterListsFragment extends AdblockCustomItemFragment {
-+public class AdblockCustomFilterListsFragment extends AdblockCustomItemFragment<Subscription> {
-     private static final String TAG = AdblockCustomFilterListsFragment.class.getSimpleName();
- 
-     public AdblockCustomFilterListsFragment() {}
-@@ -44,29 +45,19 @@ public class AdblockCustomFilterListsFragment extends AdblockCustomItemFragment
-     }
- 
-     @Override
--    protected List<String> getItems() {
--        final List<AdblockController.Subscription> installed =
--                AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                        .getInstalledSubscriptions();
--        final List<AdblockController.Subscription> recommended =
--                AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                        .getRecommendedSubscriptions();
--        final List<String> customStrings = new ArrayList<String>();
--        for (final AdblockController.Subscription subscription : installed) {
--            if (recommended.contains(subscription)) {
--                continue;
--            }
--            // FIXME(kzlomek): Remove this after DPD-1613
--            if (subscription
--                    .url()
--                    .toString()
--                    .equals("https://easylist-downloads.adblockplus.org/exceptionrules.txt")) {
--                continue;
--            }
--            customStrings.add(subscription.url().toString());
--        }
-+    protected List<Subscription> getItems() {
-+        return AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
-+            .getCustomSubscriptions();
-+    }
-+
-+    @Override
-+    protected String getItemText(Subscription item) {
-+        return item.url().toString();
-+    }
- 
--        return customStrings;
-+    @Override
-+    protected String getItemStatus(Subscription item) {
-+        return item.getDescription();
-     }
- 
-     @Override
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFiltersFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFiltersFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFiltersFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomFiltersFragment.java
-@@ -25,9 +25,14 @@ import org.chromium.components.adblock.AdblockController;
- 
- import java.util.List;
- 
--public class AdblockCustomFiltersFragment extends AdblockCustomItemFragment {
-+public class AdblockCustomFiltersFragment extends AdblockCustomItemFragment<String>  {
-     public AdblockCustomFiltersFragment() {}
- 
-+    @Override
-+    protected String getItemText(String item) {
-+        return item;
-+    }
-+
-     @Override
-     public void onActivityCreated(Bundle savedInstanceState) {
-         super.onActivityCreated(savedInstanceState);
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomItemFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomItemFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomItemFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockCustomItemFragment.java
-@@ -30,10 +30,11 @@ import android.widget.TextView;
- import androidx.preference.PreferenceFragmentCompat;
- 
- import org.chromium.chrome.browser.adblock.R;
-+import org.chromium.components.browser_ui.settings.SettingsFragment;
- 
- import java.util.List;
- 
--public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat {
-+public abstract class AdblockCustomItemFragment<T> extends PreferenceFragmentCompat implements SettingsFragment {
-     private EditText mItem;
-     private ImageView mAddButton;
-     private ListView mListView;
-@@ -41,6 +42,11 @@ public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat
- 
-     public AdblockCustomItemFragment() {}
- 
-+    @Override
-+    public @AnimationType int getAnimationType() {
-+        return AnimationType.PROPERTY;
-+    }
-+
-     @Override
-     public View onCreateView(
-             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-@@ -75,7 +81,7 @@ public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat
- 
-     protected abstract void removeItemImpl(String item);
- 
--    protected abstract List<String> getItems();
-+    protected abstract List<T> getItems();
- 
-     protected abstract String getCustomItemTextViewText();
- 
-@@ -90,10 +96,12 @@ public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat
-     // Holder for listview items
-     private class Holder {
-         TextView mItem;
-+        TextView mStatus;
-         ImageView mRemoveButton;
- 
-         Holder(View rootView) {
-             mItem = rootView.findViewById(R.id.fragment_adblock_custom_item_title);
-+            mStatus = rootView.findViewById(R.id.fragment_adblock_custom_item_status);
-             mRemoveButton = rootView.findViewById(R.id.fragment_adblock_custom_item_remove);
-             mRemoveButton.setContentDescription(
-                     AdblockCustomItemFragment.this.getCustomItemRemoveButtonContentDescription());
-@@ -107,6 +115,7 @@ public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat
-                     String item = (String) v.getTag();
-                     removeItemImpl(item);
-                     mAdapter.notifyDataSetChanged();
-+                    mItem.setText(item);
-                 }
-             };
- 
-@@ -134,16 +143,25 @@ public abstract class AdblockCustomItemFragment extends PreferenceFragmentCompat
-                 convertView.setTag(new Holder(convertView));
-             }
- 
--            String item = (String) getItem(position);
-+            @SuppressWarnings("unchecked")
-+            T item = (T) getItem(position);
-+            @SuppressWarnings("unchecked")
-             Holder holder = (Holder) convertView.getTag();
--            holder.mItem.setText(item.toString());
-+            holder.mItem.setText(getItemText(item));
-+            holder.mStatus.setText(getItemStatus(item));
-             holder.mRemoveButton.setOnClickListener(removeItemClickListener);
--            holder.mRemoveButton.setTag(item.toString());
-+            holder.mRemoveButton.setTag(getItemText(item));
- 
-             return convertView;
-         }
-     }
- 
-+    protected abstract String getItemText(T item);
-+
-+    protected String getItemStatus(T item) {
-+        return null;
-+    }
-+
-     private void initControls() {
-         mAddButton.setOnClickListener(
-                 new View.OnClickListener() {
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsAdapter.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsAdapter.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsAdapter.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsAdapter.java
-@@ -79,10 +79,13 @@ public class AdblockFilterListsAdapter extends BaseAdapter implements OnClickLis
-                 mController.getInstalledSubscriptions();
-         boolean subscribed = false;
-         boolean autoinstalled = false;
-+        TextView status = view.findViewById(R.id.status);
-+        status.setText("");
-         for (final AdblockController.Subscription subscription : subscriptions) {
-             if (subscription.url().equals(item.url())) {
-                 subscribed = true;
-                 autoinstalled = subscription.autoinstalled();
-+                status.setText(subscription.getDescription());
-                 break;
-             }
-         }
-@@ -93,6 +96,9 @@ public class AdblockFilterListsAdapter extends BaseAdapter implements OnClickLis
-         TextView description = view.findViewById(R.id.name);
-         description.setText(item.title());
-         description.setContentDescription(item.title() + "filer list item title text");
-+
-+        TextView url = view.findViewById(R.id.url);
-+        url.setText(item.url().toString());
-         return view;
-     }
- 
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockFilterListsFragment.java
-@@ -26,8 +26,9 @@ import androidx.fragment.app.ListFragment;
- import org.chromium.chrome.browser.adblock.R;
- import org.chromium.chrome.browser.profiles.ProfileManager;
- import org.chromium.components.adblock.AdblockController;
-+import org.chromium.components.browser_ui.settings.SettingsFragment;
- 
--public class AdblockFilterListsFragment extends ListFragment {
-+public class AdblockFilterListsFragment extends ListFragment implements SettingsFragment {
-     private AdblockFilterListsAdapter mFilterListsAdapter;
- 
-     @Override
-@@ -54,4 +55,9 @@ public class AdblockFilterListsFragment extends ListFragment {
-         super.onStart();
-         mFilterListsAdapter.start();
-     }
-+
-+    @Override
-+    public @AnimationType int getAnimationType() {
-+        return AnimationType.PROPERTY;
-+    }
- }
-diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockSettingsFragment.java b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockSettingsFragment.java
---- a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockSettingsFragment.java
-+++ b/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser/adblock/settings/AdblockSettingsFragment.java
-@@ -13,27 +13,47 @@
- package org.chromium.chrome.browser.adblock.settings;
- 
- import android.os.Bundle;
-+import android.widget.Toast;
- 
- import androidx.preference.Preference;
- import androidx.preference.PreferenceFragmentCompat;
- 
-+import org.chromium.base.supplier.MonotonicObservableSupplier;
-+import org.chromium.base.supplier.ObservableSuppliers;
-+import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
-+
- import org.chromium.build.BuildConfig;
- import org.chromium.chrome.browser.adblock.R;
- import org.chromium.chrome.browser.preferences.Pref;
-+import org.chromium.chrome.browser.profiles.Profile;
- import org.chromium.chrome.browser.profiles.ProfileManager;
-+import org.chromium.chrome.browser.settings.ChromeBaseSettingsFragment;
- import org.chromium.components.adblock.AdblockController;
- import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
-+import org.chromium.components.browser_ui.settings.SettingsFragment;
- import org.chromium.components.user_prefs.UserPrefs;
- 
--public class AdblockSettingsFragment extends PreferenceFragmentCompat
--        implements Preference.OnPreferenceChangeListener {
-+public class AdblockSettingsFragment
-+        extends ChromeBaseSettingsFragment implements Preference.OnPreferenceChangeListener {
-     private ChromeSwitchPreference mAdblockEnabled;
-     private ChromeSwitchPreference mAcceptableAdsEnabled;
-     private ChromeSwitchPreference mAutoInstalledEnabled;
-     private Preference mFilterLists;
-     private Preference mAllowedDomains;
-     private Preference mMoreOptions;
--
-+    private Preference mStartUpdate;
-+    private ChromeSwitchPreference mPrivilegedFilters;
-+
-+    private static final String START_UPDATE_KEY =
-+        "fragment_adblock_settings_start_update";
-+    private static final String PRIVILEGED_FILTERS_KEY =
-+        "fragment_adblock_privileged_filters_enabled_key";
-+    private static final String FILTER_LISTS_KEY =
-+        "fragment_adblock_settings_filter_lists_key";
-+    private static final String CUSTOM_FILTER_LISTS_KEY =
-+        "fragment_adblock_more_options_custom_filter_lists_key";
-+    private static final String CUSTOM_FILTER_KEY =
-+        "fragment_adblock_more_options_custom_filter_key";
-     private static final String SETTINGS_ENABLED_KEY = "fragment_adblock_settings_enabled_key";
-     private static final String SETTINGS_FILTER_LISTS_KEY =
-             "fragment_adblock_settings_filter_lists_key";
-@@ -51,10 +71,35 @@ public class AdblockSettingsFragment extends PreferenceFragmentCompat
-     private static final int ON_OFF_TOGGLE_COUNT_TIME_WINDOW_MS = 3000;
-     private long mOnOffTogleTimestamp;
- 
-+    private final SettableMonotonicObservableSupplier<String> mPageTitle =
-+        ObservableSuppliers.createMonotonic();
-+
-+    @Override
-+    public @SettingsFragment.AnimationType int getAnimationType() {
-+        return SettingsFragment.AnimationType.PROPERTY;
-+    }
-+
-+    @Override
-+    public MonotonicObservableSupplier<String> getPageTitle() {
-+        return mPageTitle;
-+    }
-+
-     private void bindPreferences() {
-+        mStartUpdate = findPreference(START_UPDATE_KEY);
-+        mStartUpdate.setOnPreferenceClickListener(preference -> {
-+            AdblockController.getInstance(
-+                ProfileManager.getLastUsedRegularProfile()).startUpdate();
-+            Toast toast = Toast.makeText(getContext(),
-+                "Checking for updates in progress", Toast.LENGTH_LONG);
-+            toast.show();
-+            // handle the click so the default action isn't triggered.
-+            return true;
-+        });
-+        mPrivilegedFilters = (ChromeSwitchPreference) findPreference(PRIVILEGED_FILTERS_KEY);
-         mAdblockEnabled = (ChromeSwitchPreference) findPreference(SETTINGS_ENABLED_KEY);
-         mFilterLists = findPreference(SETTINGS_FILTER_LISTS_KEY);
-         mAcceptableAdsEnabled = (ChromeSwitchPreference) findPreference(SETTINGS_AA_ENABLED_KEY);
-+        mAcceptableAdsEnabled.setVisible(false);
-         mAutoInstalledEnabled =
-                 (ChromeSwitchPreference) findPreference(SETTINGS_AUTO_INSTALL_ENABLED_KEY);
-         mAllowedDomains = findPreference(SETTINGS_ALLOWED_DOMAINS_KEY);
-@@ -62,35 +107,43 @@ public class AdblockSettingsFragment extends PreferenceFragmentCompat
-     }
- 
-     private boolean areMoreOptionsEnabled() {
--        return UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
--                .getBoolean(Pref.ADBLOCK_MORE_OPTIONS_ENABLED);
-+        return false;
-     }
- 
-     private void applyAdblockEnabled(boolean enabledValue) {
--        mFilterLists.setEnabled(enabledValue);
--        mAcceptableAdsEnabled.setEnabled(enabledValue);
-+        mStartUpdate.setEnabled(enabledValue);
-         mAutoInstalledEnabled.setEnabled(enabledValue);
-+        mPrivilegedFilters.setEnabled(enabledValue);
-         mAllowedDomains.setEnabled(enabledValue);
-         mMoreOptions.setEnabled(enabledValue);
-         mMoreOptions.setVisible(areMoreOptionsEnabled());
-     }
- 
-     private void synchronizePreferences() {
--        boolean enabled =
--                AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                        .isEnabled();
-+        AdblockController controller =
-+            AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile());
-+
-+        findPreference(FILTER_LISTS_KEY).setTitle(
-+            getContext().getString(R.string.fragment_adblock_settings_filter_lists_title_count,
-+                controller.getInstalledSubscriptions().size()));
-+        findPreference(CUSTOM_FILTER_LISTS_KEY).setTitle(
-+            getContext().getString(R.string.fragment_adblock_more_options_custom_filter_lists_title_count,
-+                controller.getCustomSubscriptions().size()));
-+        findPreference(CUSTOM_FILTER_KEY).setTitle(
-+            getContext().getString(R.string.fragment_adblock_more_options_custom_filters_title_count,
-+                controller.getCustomFilters().size()));
-+        mPrivilegedFilters.setChecked(controller.isPrivilegedFiltersEnabled());
-+        mPrivilegedFilters.setOnPreferenceChangeListener(this);
-+        boolean enabled = controller.isEnabled();
-         mAdblockEnabled.setChecked(enabled);
-         mAdblockEnabled.setOnPreferenceChangeListener(this);
-         applyAdblockEnabled(enabled);
- 
--        mAcceptableAdsEnabled.setChecked(
--                AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                        .isAcceptableAdsEnabled());
-+        mAcceptableAdsEnabled.setChecked(controller.isAcceptableAdsEnabled());
-         mAcceptableAdsEnabled.setOnPreferenceChangeListener(this);
- 
-         mAutoInstalledEnabled.setChecked(
--                AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                        .isAutoInstallEnabled());
-+                controller.isAutoInstallEnabled());
-         mAutoInstalledEnabled.setOnPreferenceChangeListener(this);
-     }
- 
-@@ -122,7 +175,7 @@ public class AdblockSettingsFragment extends PreferenceFragmentCompat
- 
-     @Override
-     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
--        addPreferencesFromResource(R.xml.adblock_preferences);
-+        addPreferencesFromResource(R.xml.eyeo_adblock_preferences);
-         bindPreferences();
-         synchronizePreferences();
-     }
-@@ -137,19 +190,16 @@ public class AdblockSettingsFragment extends PreferenceFragmentCompat
-     public boolean onPreferenceChange(Preference preference, Object newValue) {
-         if (preference.getKey().equals(SETTINGS_ENABLED_KEY)) {
-             AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                    .setEnabled((Boolean) newValue);
-+                .setEnabled(
-+                    (Boolean) newValue);
- 
-             maybeEnableMoreOptions();
- 
-             applyAdblockEnabled((Boolean) newValue);
--        } else if (preference.getKey().equals(SETTINGS_AA_ENABLED_KEY)) {
--            AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                    .setAcceptableAdsEnabled((Boolean) newValue);
--        } else {
--            assert preference.getKey().equals(SETTINGS_AUTO_INSTALL_ENABLED_KEY);
--
-+        } else if (preference.getKey().equals(PRIVILEGED_FILTERS_KEY)) {
-             AdblockController.getInstance(ProfileManager.getLastUsedRegularProfile())
--                    .setAutoInstallEnabled((Boolean) newValue);
-+                .setPrivilegedFiltersEnabled(
-+                    (Boolean) newValue);
-         }
-         return true;
-     }
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -6766,7 +6766,9 @@ ChromeContentBrowserClient::
+@@ -7088,7 +7088,9 @@ ChromeContentBrowserClient::
  }
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
@@ -899,7 +165,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -6804,9 +6806,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
+@@ -7123,9 +7125,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
  }
  
  void ChromeContentBrowserClient::CreateWebSocket(
@@ -914,7 +180,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/chrome/browser/chrome_content_browser_client.h b/chrome/browser/chrome_content_browser_client.h
 --- a/chrome/browser/chrome_content_browser_client.h
 +++ b/chrome/browser/chrome_content_browser_client.h
-@@ -710,13 +710,17 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -742,13 +742,17 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
        int64_t navigation_id,
        scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
        override;
@@ -994,6 +260,90 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
      result.emplace_back(std::move(js_sub));
    }
    return result;
+@@ -192,12 +179,12 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     if (match_result == adblock::FilterMatchResult::kBlockRule) {
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT, api::adblock_private::OnAdBlocked::kEventName,
+-          api::adblock_private::OnAdBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnAdBlocked::Create(info)));
+     } else {
+       DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT, api::adblock_private::OnAdAllowed::kEventName,
+-          api::adblock_private::OnAdAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnAdAllowed::Create(info)));
+     }
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+@@ -214,7 +201,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+ 
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT, api::adblock_private::OnPageAllowed::kEventName,
+-        api::adblock_private::OnPageAllowed::Create(info));
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnPageAllowed::Create(info)));
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+@@ -234,12 +221,12 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     if (match_result == adblock::FilterMatchResult::kBlockRule) {
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT, api::adblock_private::OnPopupBlocked::kEventName,
+-          api::adblock_private::OnPopupBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnPopupBlocked::Create(info)));
+     } else {
+       DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT, api::adblock_private::OnPopupAllowed::kEventName,
+-          api::adblock_private::OnPopupAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnPopupAllowed::Create(info)));
+     }
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+@@ -250,7 +237,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::adblock_private::OnSubscriptionUpdated::kEventName,
+-        api::adblock_private::OnSubscriptionUpdated::Create(url.spec()));
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnSubscriptionUpdated::Create(url.spec())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -259,7 +246,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::adblock_private::OnEnabledStateChanged::kEventName,
+-        api::adblock_private::OnEnabledStateChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnEnabledStateChanged::Create()));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -267,7 +254,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::adblock_private::OnFilterListsChanged::kEventName,
+-        api::adblock_private::OnFilterListsChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnFilterListsChanged::Create()));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -276,7 +263,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::adblock_private::OnAllowedDomainsChanged::kEventName,
+-        api::adblock_private::OnAllowedDomainsChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnAllowedDomainsChanged::Create()));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -285,7 +272,7 @@ class AdblockPrivateAPI::AdblockAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::adblock_private::OnCustomFiltersChanged::kEventName,
+-        api::adblock_private::OnCustomFiltersChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnCustomFiltersChanged::Create()));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
 @@ -367,6 +354,47 @@ void AdblockPrivateAPI::OnListenerAdded(
  
  namespace api {
@@ -1172,18 +522,116 @@ diff --git a/chrome/browser/extensions/api/eyeo_filtering_private/eyeo_filtering
      result.emplace_back(std::move(js_sub));
    }
    return result;
+@@ -189,13 +174,13 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT,
+           api::eyeo_filtering_private::OnRequestBlocked::kEventName,
+-          api::eyeo_filtering_private::OnRequestBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnRequestBlocked::Create(info)));
+     } else {
+       DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT,
+           api::eyeo_filtering_private::OnRequestAllowed::kEventName,
+-          api::eyeo_filtering_private::OnRequestAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnRequestAllowed::Create(info)));
+     }
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+@@ -213,7 +198,7 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnPageAllowed::kEventName,
+-        api::eyeo_filtering_private::OnPageAllowed::Create(info));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPageAllowed::Create(info)));
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+@@ -234,13 +219,13 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT,
+           api::eyeo_filtering_private::OnPopupBlocked::kEventName,
+-          api::eyeo_filtering_private::OnPopupBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPopupBlocked::Create(info)));
+     } else {
+       DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
+       event = std::make_unique<Event>(
+           events::EYEO_EVENT,
+           api::eyeo_filtering_private::OnPopupAllowed::kEventName,
+-          api::eyeo_filtering_private::OnPopupAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPopupAllowed::Create(info)));
+     }
+ 
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+@@ -251,7 +236,7 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnSubscriptionUpdated::kEventName,
+-        api::eyeo_filtering_private::OnSubscriptionUpdated::Create(url.spec()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnSubscriptionUpdated::Create(url.spec())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -265,8 +250,9 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnEnabledStateChanged::kEventName,
+-        api::eyeo_filtering_private::OnEnabledStateChanged::Create(
+-            config->GetName()));
++        base::MakeRefCounted<EventArgs>(
++            api::eyeo_filtering_private::OnEnabledStateChanged::Create(
++                config->GetName())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -274,8 +260,9 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnFilterListsChanged::kEventName,
+-        api::eyeo_filtering_private::OnFilterListsChanged::Create(
+-            config->GetName()));
++        base::MakeRefCounted<EventArgs>(
++            api::eyeo_filtering_private::OnFilterListsChanged::Create(
++                config->GetName())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -284,8 +271,9 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnAllowedDomainsChanged::kEventName,
+-        api::eyeo_filtering_private::OnAllowedDomainsChanged::Create(
+-            config->GetName()));
++        base::MakeRefCounted<EventArgs>(
++            api::eyeo_filtering_private::OnAllowedDomainsChanged::Create(
++                config->GetName())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
+@@ -294,8 +282,9 @@ class EyeoFilteringPrivateAPI::EyeoFilteringAPIEventRouter
+     std::unique_ptr<Event> event = std::make_unique<Event>(
+         events::EYEO_EVENT,
+         api::eyeo_filtering_private::OnCustomFiltersChanged::kEventName,
+-        api::eyeo_filtering_private::OnCustomFiltersChanged::Create(
+-            config->GetName()));
++        base::MakeRefCounted<EventArgs>(
++            api::eyeo_filtering_private::OnCustomFiltersChanged::Create(
++                config->GetName())));
+     extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
+   }
+ 
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -37,6 +37,7 @@
- #include "chrome/common/chrome_features.h"
+ #include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
  #include "chrome/common/extensions/api/settings_private.h"
  #include "chrome/common/pref_names.h"
 +#include "components/adblock/core/common/adblock_prefs.h"
  #include "components/autofill/core/common/autofill_prefs.h"
  #include "components/bookmarks/common/bookmark_pref_names.h"
  #include "components/browsing_data/core/pref_names.h"
-@@ -220,6 +221,19 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -224,6 +225,19 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    }
    s_allowlist = new PrefsUtil::TypedPrefMap();
  
@@ -1206,7 +654,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -298,7 +298,6 @@
+@@ -304,7 +304,6 @@
  #include "chrome/common/buildflags.h"
  #include "chrome/common/chrome_features.h"
  #include "components/adblock/content/browser/factories/adblock_request_throttle_factory.h"
@@ -1214,7 +662,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
  #include "components/adblock/content/browser/factories/content_security_policy_injector_factory.h"
  #include "components/adblock/content/browser/factories/element_hider_factory.h"
  #include "components/adblock/content/browser/factories/resource_classification_runner_factory.h"
-@@ -1086,7 +1085,6 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1052,7 +1051,6 @@ void ChromeBrowserMainExtraPartsProfiles::
    FederatedIdentityApiPermissionContextFactory::GetInstance();
    FederatedIdentityAutoReauthnPermissionContextFactory::GetInstance();
    FederatedIdentityPermissionContextFactory::GetInstance();
@@ -1226,14 +674,14 @@ diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resourc
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
 @@ -64,6 +64,7 @@ build_webui("build") {
-     "ai_page/inline_cue_menu_page.ts",
-     "ai_page/offer_writing_help_page.ts",
-     "ai_page/skills_page.ts",
+     "privacy_page/security/secure_dns.ts",
+     "privacy_page/security/secure_dns_input.ts",
+     "privacy_page/security/security_keys_bio_enroll_dialog.ts",
 +    "adblock_page/adblock_page.ts",
-     "autofill_page/account_card.ts",
-     "autofill_page/autofill_ai_add_or_edit_dialog.ts",
-     "autofill_page/autofill_ai_entries_list.ts",
-@@ -544,6 +545,7 @@ build_webui("build") {
+     "privacy_page/security/security_keys_credential_management_dialog.ts",
+     "privacy_page/security/security_keys_pin_field.ts",
+     "privacy_page/security/security_keys_reset_dialog.ts",
+@@ -740,6 +741,7 @@ build_webui("build") {
    ts_definitions = [
      "//tools/typescript/definitions/autofill_private.d.ts",
      "//tools/typescript/definitions/chrome_event.d.ts",
@@ -1468,7 +916,7 @@ diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/ch
 new file mode 100644
 --- /dev/null
 +++ b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
-@@ -0,0 +1,319 @@
+@@ -0,0 +1,318 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -1504,7 +952,6 @@ new file mode 100644
 +import {BaseMixin} from '../base_mixin.js';
 +import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
 +import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
-+import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
 +import {CrCheckboxElement} from 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
 +import {getTemplate} from './adblock_page.html.js';
 +import {getToastManager} from 'chrome://resources/cr_elements/cr_toast/cr_toast_manager.js';
@@ -1512,7 +959,7 @@ new file mode 100644
 +import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 +
 +const SettingsAdblockPageElementBase =
-+   I18nMixin(PrefsMixin(BaseMixin((PolymerElement))));
++   I18nMixin(BaseMixin((PolymerElement)));
 +
 +interface Subscription {
 +   url: string;
@@ -1722,7 +1169,7 @@ new file mode 100644
 +      const filter = ((e.target as HTMLElement).id);
 +      chrome.adblockPrivate.removeCustomFilter(filter);
 +      const i = this.customFilters.indexOf(filter);
-+      this.splice('customFilters', i, 1);
++      this.customFilters.splice(i, 1);
 +      this.updateUI();
 +   }
 +
@@ -1737,7 +1184,7 @@ new file mode 100644
 +      const allowedDomain = ((e.target as HTMLElement).id);
 +      chrome.adblockPrivate.removeAllowedDomain(allowedDomain);
 +      const i = this.allowedDomains.indexOf(allowedDomain);
-+      this.splice('allowedDomains', i, 1);
++      this.allowedDomains.splice(i, 1);
 +      this.allowedDomainsCount = this.allowedDomains.length;
 +      this.updateUI();
 +   }
@@ -1755,7 +1202,7 @@ new file mode 100644
 +      const url = ((e.target as HTMLElement).id);
 +      const subscription = this.customSubscriptions.find( x => x.url = url);
 +      chrome.adblockPrivate.uninstallSubscription(subscription!.url);
-+      this.splice('customSubscriptions', this.customSubscriptions.indexOf(subscription!), 1);
++      this.customSubscriptions.splice(this.customSubscriptions.indexOf(subscription!), 1);
 +      this.updateUI();
 +   }
 +
@@ -1802,7 +1249,7 @@ diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/brows
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -259,6 +259,10 @@ function createRoutes(): SettingsRoutes {
+@@ -260,6 +260,10 @@ function createRoutes(): SettingsRoutes {
          '/onStartup', 'onStartup', loadTimeData.getString('onStartup'));
    }
  
@@ -1827,20 +1274,20 @@ diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resour
 diff --git a/chrome/browser/resources/settings/settings.ts b/chrome/browser/resources/settings/settings.ts
 --- a/chrome/browser/resources/settings/settings.ts
 +++ b/chrome/browser/resources/settings/settings.ts
-@@ -77,6 +77,7 @@ export {PasswordCheckReferrer, PasswordManagerImpl, PasswordManagerPage} from '.
- export type {PasswordManagerProxy} from './autofill_page/password_manager_proxy.js';
+@@ -74,6 +74,7 @@ export {SettingsAutofillAiEntriesListElement} from './autofill_page/autofill_ai_
  export {SettingsAutofillPageElement} from './autofill_page/autofill_page.js';
  export {SettingsAutofillPageIndexElement} from './autofill_page/autofill_page_index.js';
+ export {CollapsibleAutofillSettingsCardElement} from './autofill_page/collapsible_autofill_settings_card.js';
 +export {SettingsAdblockPageElement} from './adblock_page/adblock_page.js';
+ export {PasswordManagerImpl, PasswordManagerPage} from './autofill_page/passwords/password_manager_proxy.js';
+ export type {PasswordManagerProxy} from './autofill_page/passwords/password_manager_proxy.js';
  export {BaseMixin} from './base_mixin.js';
- // <if expr="not is_chromeos">
- export {DefaultBrowserBrowserProxyImpl} from './default_browser_page/default_browser_browser_proxy.js';
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html b/chrome/browser/resources/settings/settings_main/settings_main.html
 --- a/chrome/browser/resources/settings/settings_main/settings_main.html
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.html
-@@ -183,6 +183,13 @@
+@@ -124,6 +124,13 @@ ${this.showResetProfileBanner_ ? html`
      </div>
-   </template>
+   ` : ''}
  
 +  <div slot="view" id="adblock">
 +    <template is="dom-if" if="[[renderPlugin_(
@@ -1850,12 +1297,12 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html 
 +  </div>
 +
  <if expr="not is_chromeos">
-   <template is="dom-if" if="[[showPage_(pageVisibility_.system)]]">
+   ${this.showPage_(this.pageVisibility_?.system) ? html`
      <div slot="view" id="system">
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/chrome/browser/resources/settings/settings_main/settings_main.ts
 --- a/chrome/browser/resources/settings/settings_main/settings_main.ts
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.ts
-@@ -20,6 +20,7 @@ import '../performance_page/performance_page_index.js';
+@@ -19,6 +19,7 @@ import '../performance_page/performance_page_index.js';
  import '../privacy_page/privacy_page_index.js';
  import '../reset_page/reset_profile_banner.js';
  import '../search_page/search_page_index.js';
@@ -1866,8 +1313,8 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html b/chrome/browser/resources/settings/settings_menu/settings_menu.html
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.html
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-@@ -148,6 +148,11 @@
-           $i18n{a11yPageTitle}
+@@ -106,6 +106,11 @@
+           <span class="menu-label">$i18n{a11yPageTitle}</span>
            <cr-ripple></cr-ripple>
          </a>
 +        <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" hidden="[[!pageVisibility.adblock]]">
@@ -1877,25 +1324,11 @@ diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html 
 +        </a>
  <if expr="not is_chromeos">
          <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
-             hidden="[[!pageVisibility_.system]]">
-diff --git a/chrome/browser/ui/tab_helpers.cc b/chrome/browser/ui/tab_helpers.cc
---- a/chrome/browser/ui/tab_helpers.cc
-+++ b/chrome/browser/ui/tab_helpers.cc
-@@ -370,7 +370,9 @@ void TabHelpers::AttachTabHelpers(WebContents* web_contents,
-   auto* original_profile = profile->GetOriginalProfile();
-   adblock::EnsureBackgroundServicesStarted(original_profile);
-   adblock::RegisterAdblockWebContentObserver<
--      adblock::AdblockWebContentObserver>(web_contents, original_profile);
-+      adblock::AdblockWebContentObserver>(
-+      web_contents, original_profile,
-+      HostContentSettingsMapFactory::GetForProfile(profile));
- 
-   // AutofillClientProvider initializes ContentAutofillClient for web_contents,
-   // which is gated by enable_browser_autofill.
+             ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
 diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/common/extensions/api/_permission_features.json
 --- a/chrome/common/extensions/api/_permission_features.json
 +++ b/chrome/common/extensions/api/_permission_features.json
-@@ -64,13 +64,6 @@
+@@ -61,13 +61,6 @@
        "5107DE9024C329EEA9C9A72D94C16723790C6422"   // Apps Developer Tool Dev.
      ]
    },
@@ -1909,7 +1342,7 @@ diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/com
    "autofillPrivate": {
      "channel": "trunk",
      "extension_types": ["extension", "platform_app"],
-@@ -578,13 +571,6 @@
+@@ -517,13 +510,6 @@
        ]
      }
    ],
@@ -1948,273 +1381,6 @@ diff --git a/chrome/common/extensions/api/adblock_private.idl b/chrome/common/ex
    // Allows to turn Adblock on or off.
    static void setEnabled(boolean enabled);
    // Returns whether Adblock is on.
-diff --git a/components/adblock/android/adblock_controller_jni.cc b/components/adblock/android/adblock_controller_jni.cc
---- a/components/adblock/android/adblock_controller_jni.cc
-+++ b/components/adblock/android/adblock_controller_jni.cc
-@@ -23,6 +23,8 @@
- #include "base/android/jni_array.h"
- #include "base/android/jni_string.h"
- #include "base/android/jni_weak_ref.h"
-+#include "base/i18n/time_formatting.h"
-+#include "base/strings/utf_string_conversions.h"
- #include "base/logging.h"
- #include "components/adblock/android/jni_headers/AdblockController_jni.h"
- #include "components/adblock/content/browser/factories/subscription_service_factory.h"
-@@ -34,7 +36,7 @@
- using base::android::CheckException;
- using base::android::ConvertUTF8ToJavaString;
- using base::android::GetClass;
--using base::android::JavaParamRef;
-+using base::android::JavaRef;
- using base::android::MethodID;
- using base::android::ScopedJavaLocalRef;
- using base::android::ToJavaArrayOfObjects;
-@@ -48,6 +50,9 @@ ScopedJavaLocalRef<jobject> ToJava(JNIEnv* env,
-                                    const std::string& url,
-                                    const std::string& title,
-                                    const std::string& version,
-+                                   adblock::Subscription::InstallationState state,
-+                                   const std::string& installation_time,
-+                                   long download_success_count, long download_error_count,
-                                    const std::vector<std::string>& languages,
-                                    const bool autoinstalled) {
-   ScopedJavaLocalRef<jobject> url_param =
-@@ -58,24 +63,40 @@ ScopedJavaLocalRef<jobject> ToJava(JNIEnv* env,
-   return Java_Subscription_Constructor(env, url_param,
-                                        ConvertUTF8ToJavaString(env, title),
-                                        ConvertUTF8ToJavaString(env, version),
-+                                       ConvertUTF8ToJavaString(env, adblock::Subscription::SubscriptionInstallationStateToString(state)),
-+                                       ConvertUTF8ToJavaString(env, installation_time),
-+                                       download_success_count ? JNI_TRUE : JNI_FALSE,
-+                                       download_error_count ? JNI_TRUE : JNI_FALSE,
-                                        ToJavaArrayOfStrings(env, languages),
-                                        autoinstalled ? JNI_TRUE : JNI_FALSE);
- }
- 
- std::vector<ScopedJavaLocalRef<jobject>> CSubscriptionsToJObjects(
-     JNIEnv* env,
-+    const base::android::JavaRef<jobject>& jbrowser_context_handle,
-     const std::vector<scoped_refptr<adblock::Subscription>>& subscriptions) {
-+  auto* subscription_service =
-+  adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+      content::BrowserContextFromJavaHandle(jbrowser_context_handle));
-+  raw_ptr<adblock::SubscriptionPersistentMetadata> metadata =
-+    subscription_service->GetMetadata();
-   ScopedJavaLocalRef<jclass> url_class = GetClass(env, "java/net/URL");
-   jmethodID url_constructor = MethodID::Get<MethodID::TYPE_INSTANCE>(
-       env, url_class.obj(), "<init>", "(Ljava/lang/String;)V");
-   std::vector<ScopedJavaLocalRef<jobject>> jobjects;
-   jobjects.reserve(subscriptions.size());
-   for (auto& sub : subscriptions) {
--    jobjects.push_back(ToJava(
-+    if (sub->GetSourceUrl().SchemeIsHTTPOrHTTPS()) {
-+      jobjects.push_back(ToJava(
-         env, url_class, url_constructor, sub->GetSourceUrl().spec(),
--        sub->GetTitle(), sub->GetCurrentVersion(), std::vector<std::string>{},
-+        sub->GetTitle(), sub->GetCurrentVersion(),
-+        sub->GetInstallationState(), base::UTF16ToUTF8(base::TimeFormatFriendlyDateAndTime(sub->GetInstallationTime())),
-+        metadata ? metadata->GetDownloadSuccessCount(sub->GetSourceUrl()) : 0,
-+        metadata ? metadata->GetDownloadErrorCount(sub->GetSourceUrl()) : 0,
-+        std::vector<std::string>{},
-         sub->GetInstallationState() ==
-             adblock::InstalledSubscription::InstallationState::AutoInstalled));
-+    }
-   }
-   return jobjects;
- }
-@@ -94,7 +115,11 @@ std::vector<ScopedJavaLocalRef<jobject>> CSubscriptionsToJObjects(
-       DCHECK(sub.url.is_valid());
-       if (sub.url.is_valid()) {
-         jobjects.push_back(ToJava(env, url_class, url_constructor,
--                                  sub.url.spec(), sub.title, "", sub.languages,
-+                                  sub.url.spec(), sub.title, /*version*/"",
-+                                  adblock::Subscription::InstallationState::Unknown,
-+                                  /*installation_time*/ "",
-+                                  /*download_success_count*/ 0, /*download_error_count*/ 0,
-+                                  sub.languages,
-                                   false));
-       }
-     }
-@@ -104,10 +129,56 @@ std::vector<ScopedJavaLocalRef<jobject>> CSubscriptionsToJObjects(
- 
- }  // namespace
- 
-+static void
-+JNI_AdblockController_StartUpdate(JNIEnv* env,
-+    const base::android::JavaRef<jobject>& jbrowser_context_handle) {
-+  auto* subscription_service =
-+  adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+      content::BrowserContextFromJavaHandle(jbrowser_context_handle));
-+  subscription_service->StartUpdate();
-+}
-+
-+static base::android::ScopedJavaLocalRef<jobjectArray>
-+JNI_AdblockController_GetCustomSubscriptions(JNIEnv* env,
-+      const base::android::JavaRef<jobject>& jbrowser_context_handle) {
-+  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-+  auto* subscription_service =
-+      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          content::BrowserContextFromJavaHandle(jbrowser_context_handle));
-+  if (!subscription_service) {
-+    return ToJavaArrayOfObjects(env,
-+                                std::vector<ScopedJavaLocalRef<jobject>>{});
-+  }
-+
-+  return ToJavaArrayOfObjects(
-+      env, CSubscriptionsToJObjects(
-+         env, jbrowser_context_handle, subscription_service->GetCustomSubscriptions(
-+            subscription_service->GetAdblockFilteringConfiguration())));
-+}
-+
-+static jboolean JNI_AdblockController_IsPrivilegedFiltersEnabled(
-+    JNIEnv* env,
-+    const base::android::JavaRef<jobject>& jbrowser_context_handle) {
-+  auto* subscription_service =
-+      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          content::BrowserContextFromJavaHandle(jbrowser_context_handle));
-+  return subscription_service->IsPrivilegedFiltersEnabled() ? JNI_TRUE : JNI_FALSE;
-+}
-+
-+static void JNI_AdblockController_SetPrivilegedFiltersEnabled(
-+    JNIEnv* env,
-+    const base::android::JavaRef<jobject>& jbrowser_context_handle,
-+    jboolean j_enabled) {
-+  auto* subscription_service =
-+      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          content::BrowserContextFromJavaHandle(jbrowser_context_handle));
-+  subscription_service->SetPrivilegedFiltersEnabled(j_enabled == JNI_TRUE);
-+}
-+
- static base::android::ScopedJavaLocalRef<jobjectArray>
- JNI_AdblockController_GetInstalledSubscriptions(
-     JNIEnv* env,
--    const base::android::JavaParamRef<jobject>& jbrowser_context_handle) {
-+    const base::android::JavaRef<jobject>& jbrowser_context_handle) {
-   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-   auto* subscription_service =
-       adblock::SubscriptionServiceFactory::GetForBrowserContext(
-@@ -119,7 +190,7 @@ JNI_AdblockController_GetInstalledSubscriptions(
- 
-   return ToJavaArrayOfObjects(
-       env, CSubscriptionsToJObjects(
--               env, subscription_service->GetCurrentSubscriptions(
-+               env, jbrowser_context_handle, subscription_service->GetCurrentSubscriptions(
-                         subscription_service->GetFilteringConfiguration(
-                             adblock::kAdblockFilteringConfigurationName))));
- }
-@@ -131,3 +202,5 @@ JNI_AdblockController_GetRecommendedSubscriptions(JNIEnv* env) {
-   auto list = adblock::config::GetKnownSubscriptions();
-   return ToJavaArrayOfObjects(env, CSubscriptionsToJObjects(env, list));
- }
-+
-+DEFINE_JNI(AdblockController)
-diff --git a/components/adblock/android/java/src/org/chromium/components/adblock/AdblockController.java b/components/adblock/android/java/src/org/chromium/components/adblock/AdblockController.java
---- a/components/adblock/android/java/src/org/chromium/components/adblock/AdblockController.java
-+++ b/components/adblock/android/java/src/org/chromium/components/adblock/AdblockController.java
-@@ -53,7 +53,7 @@ public class AdblockController {
-                 FilteringConfiguration.createConfiguration("adblock", mBrowserContextHandle);
-         try {
-             mAcceptableAds =
--                    new URL("https://easylist-downloads.adblockplus.org/exceptionrules.txt");
-+                    new URL("about:blank");
-         } catch (java.net.MalformedURLException e) {
-             mAcceptableAds = null;
-         }
-@@ -84,6 +84,10 @@ public class AdblockController {
-         private String mVersion = "";
-         private String[] mLanguages = {};
-         private boolean mAutoInstalled;
-+        private String mState;
-+        private String mInstallationTime;
-+        private long mDownloadSuccessCount;
-+        private long mDownloadErrorCount;
- 
-         public Subscription(final URL url, final String title, final String version) {
-             this.mUrl = url;
-@@ -96,6 +100,9 @@ public class AdblockController {
-                 final URL url,
-                 final String title,
-                 final String version,
-+                final String state,
-+                final String installation_time,
-+                long download_success_count, long download_error_count,
-                 final String[] languages,
-                 boolean autoinstalled) {
-             this.mUrl = url;
-@@ -103,6 +110,22 @@ public class AdblockController {
-             this.mVersion = version;
-             this.mLanguages = languages;
-             this.mAutoInstalled = autoinstalled;
-+            this.mState = state;
-+            this.mInstallationTime = installation_time;
-+            this.mDownloadSuccessCount = download_success_count;
-+            this.mDownloadErrorCount = download_error_count;
-+        }
-+
-+        public String state() { return mState; }
-+        public String installation_time() { return mInstallationTime; }
-+        public long download_success_count() { return mDownloadSuccessCount; }
-+        public long download_error_count() { return mDownloadErrorCount; }
-+        public String getDescription() {
-+            return state()
-+                    + " Version: " + version()
-+                    + " Last update: " + installation_time()
-+                    + " (total " + download_error_count() + " downloads errors, "
-+                    + download_success_count() + " success)";
-         }
- 
-         public String title() {
-@@ -137,6 +160,7 @@ public class AdblockController {
- 
-     @UiThread
-     public void setAcceptableAdsEnabled(boolean enabled) {
-+        enabled = false;
-         if (enabled) mFilteringConfiguration.addFilterList(mAcceptableAds);
-         else mFilteringConfiguration.removeFilterList(mAcceptableAds);
-     }
-@@ -174,6 +198,29 @@ public class AdblockController {
-         mFilteringConfiguration.removeFilterList(url);
-     }
- 
-+    @UiThread
-+    public void startUpdate() {
-+        AdblockControllerJni.get().startUpdate(mBrowserContextHandle);
-+    }
-+
-+    @UiThread
-+    public List<Subscription> getCustomSubscriptions() {
-+        Object[] raw = AdblockControllerJni.get().getCustomSubscriptions(mBrowserContextHandle);
-+        List<Subscription> result = new ArrayList<>(raw.length);
-+        for (Object item : raw) result.add((Subscription) item);
-+        return result;
-+    }
-+
-+    @UiThread
-+    public void setPrivilegedFiltersEnabled(boolean enabled) {
-+        AdblockControllerJni.get().setPrivilegedFiltersEnabled(mBrowserContextHandle, enabled);
-+    }
-+
-+    @UiThread
-+    public boolean isPrivilegedFiltersEnabled() {
-+        return AdblockControllerJni.get().isPrivilegedFiltersEnabled(mBrowserContextHandle);
-+    }
-+
-     @UiThread
-     public List<Subscription> getInstalledSubscriptions() {
-         Object[] raw = AdblockControllerJni.get().getInstalledSubscriptions(mBrowserContextHandle);
-@@ -276,7 +323,11 @@ public class AdblockController {
-     }
- 
-     @NativeMethods
--    interface Natives {
-+    public interface Natives {
-+        void startUpdate(BrowserContextHandle contextHandle);
-+        boolean isPrivilegedFiltersEnabled(BrowserContextHandle contextHandle);
-+        void setPrivilegedFiltersEnabled(BrowserContextHandle contextHandle, boolean enabled);
-+        Object[] getCustomSubscriptions(BrowserContextHandle contextHandle);
-         Object[] getInstalledSubscriptions(BrowserContextHandle contextHandle);
- 
-         Object[] getRecommendedSubscriptions();
 diff --git a/components/adblock/content/browser/BUILD.gn b/components/adblock/content/browser/BUILD.gn
 --- a/components/adblock/content/browser/BUILD.gn
 +++ b/components/adblock/content/browser/BUILD.gn
@@ -3150,7 +2316,7 @@ diff --git a/components/adblock/content/browser/adblock_web_ui_controller_factor
 diff --git a/components/adblock/content/browser/adblock_webcontents_observer.cc b/components/adblock/content/browser/adblock_webcontents_observer.cc
 --- a/components/adblock/content/browser/adblock_webcontents_observer.cc
 +++ b/components/adblock/content/browser/adblock_webcontents_observer.cc
-@@ -22,10 +22,16 @@
+@@ -22,36 +22,42 @@
  #include "components/adblock/content/browser/request_initiator.h"
  #include "components/adblock/core/common/sitekey.h"
  #include "components/adblock/core/subscription/subscription_service.h"
@@ -3167,6 +2333,44 @@ diff --git a/components/adblock/content/browser/adblock_webcontents_observer.cc 
  namespace {
  const char* WindowOpenDispositionToString(WindowOpenDisposition value) {
    switch (value) {
+-    case WindowOpenDisposition::UNKNOWN:
++    case WindowOpenDisposition::kUnknown:
+       return "UNKNOWN";
+-    case WindowOpenDisposition::CURRENT_TAB:
++    case WindowOpenDisposition::kCurrentTab:
+       return "CURRENT_TAB";
+-    case WindowOpenDisposition::SINGLETON_TAB:
++    case WindowOpenDisposition::kSingletonTab:
+       return "SINGLETON_TAB";
+-    case WindowOpenDisposition::NEW_FOREGROUND_TAB:
++    case WindowOpenDisposition::kNewForegroundTab:
+       return "NEW_FOREGROUND_TAB";
+-    case WindowOpenDisposition::NEW_BACKGROUND_TAB:
++    case WindowOpenDisposition::kNewBackgroundTab:
+       return "NEW_BACKGROUND_TAB";
+-    case WindowOpenDisposition::NEW_POPUP:
++    case WindowOpenDisposition::kNewPopup:
+       return "NEW_POPUP";
+-    case WindowOpenDisposition::NEW_WINDOW:
++    case WindowOpenDisposition::kNewWindow:
+       return "NEW_WINDOW";
+-    case WindowOpenDisposition::SAVE_TO_DISK:
++    case WindowOpenDisposition::kSaveToDisk:
+       return "SAVE_TO_DISK";
+-    case WindowOpenDisposition::OFF_THE_RECORD:
++    case WindowOpenDisposition::kOffTheRecord:
+       return "OFF_THE_RECORD";
+-    case WindowOpenDisposition::IGNORE_ACTION:
++    case WindowOpenDisposition::kIgnoreAction:
+       return "IGNORE_ACTION";
+-    case WindowOpenDisposition::SWITCH_TO_TAB:
++    case WindowOpenDisposition::kSwitchToTab:
+       return "SWITCH_TO_TAB";
+-    case WindowOpenDisposition::NEW_PICTURE_IN_PICTURE:
++    case WindowOpenDisposition::kNewPictureInPicture:
+       return "NEW_PICTURE_IN_PICTURE";
+     default:
+       return "";
 @@ -84,6 +90,16 @@ bool ShouldSkipElementHiding(const GURL& url) {
           !url.IsAboutBlank();
  }
@@ -3203,6 +2407,19 @@ diff --git a/components/adblock/content/browser/adblock_webcontents_observer.cc 
  
  AdblockWebContentObserver::~AdblockWebContentObserver() = default;
  
+@@ -120,9 +138,9 @@ void AdblockWebContentObserver::DidOpenRequestedURL(
+   VLOG(1) << "[eyeo] DidOpenRequestedURL: URL=" << url
+           << ", disposition=" << WindowOpenDispositionToString(disposition)
+           << ", renderer_initiated=" << renderer_initiated;
+-  if (disposition == WindowOpenDisposition::NEW_FOREGROUND_TAB ||
+-      disposition == WindowOpenDisposition::NEW_POPUP) {
+-    // WindowOpenDisposition::NEW_WINDOW is excluded as it is set when user
++  if (disposition == WindowOpenDisposition::kNewForegroundTab ||
++      disposition == WindowOpenDisposition::kNewPopup) {
++    // WindowOpenDisposition::kNewWindow is excluded as it is set when user
+     // opens a link in a new window from context menu.
+     // We use content::WebContentsUserData instead of content::DocumentUserData
+     // because the latter is reset when there is a client side redirection.
 @@ -141,7 +159,8 @@ void AdblockWebContentObserver::DidFinishNavigation(
    VLOG(1) << "[eyeo] Finished navigation: URL=" << url
            << ", has_commited=" << navigation_handle->HasCommitted()
@@ -12107,7 +11324,18 @@ new file mode 100644
 diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adblock/core/sitekey_storage_impl.cc
 --- a/components/adblock/core/sitekey_storage_impl.cc
 +++ b/components/adblock/core/sitekey_storage_impl.cc
-@@ -32,16 +32,6 @@ namespace {
+@@ -23,25 +23,16 @@
+ #include "base/memory/scoped_refptr.h"
+ #include "base/trace_event/trace_event.h"
+ #include "components/adblock/core/common/adblock_constants.h"
++#include "crypto/evp.h"
+ #include "crypto/openssl_util.h"
+-#include "crypto/signature_verifier.h"
+ #include "net/http/http_response_headers.h"
++#include "third_party/boringssl/src/include/openssl/evp.h"
+ 
+ namespace adblock {
+ namespace {
  
  SiteKey GetSitekeyHeader(
      const scoped_refptr<net::HttpResponseHeaders>& headers) {
@@ -12124,7 +11352,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    return {};
  }
  
-@@ -55,6 +45,8 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
+@@ -55,6 +46,8 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
      const GURL& request_url,
      const scoped_refptr<net::HttpResponseHeaders>& headers,
      const std::string& user_agent) {
@@ -12133,7 +11361,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    if (user_agent.empty()) {
      LOG(WARNING) << "[eyeo] No user agent info";
      return;
-@@ -71,6 +63,7 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
+@@ -71,6 +64,7 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
  
  absl::optional<std::pair<GURL, SiteKey>>
  SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
@@ -12141,7 +11369,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    for (const auto& url : urls) {
      auto elem = url_to_sitekey_map_.find(url);
-@@ -84,6 +77,8 @@ SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
+@@ -84,6 +78,8 @@ SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
  void SitekeyStorageImpl::ProcessSiteKey(const GURL& request_url,
                                          const SiteKey& site_key,
                                          const std::string& user_agent) {
@@ -12150,7 +11378,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    DCHECK(!site_key.value().empty());
    auto site_key_pair = FindSiteKeyForAnyUrl({request_url});
-@@ -134,6 +129,8 @@ bool SitekeyStorageImpl::IsSitekeySignatureValid(
+@@ -134,6 +130,8 @@ bool SitekeyStorageImpl::IsSitekeySignatureValid(
      const std::string& public_key_b64,
      const std::string& signature_b64,
      const std::string& data) const {
@@ -12159,6 +11387,36 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    std::string signature;
    if (!base::Base64Decode(signature_b64, &signature,
+@@ -149,16 +147,21 @@ bool SitekeyStorageImpl::IsSitekeySignatureValid(
+     return false;
+   }
+ 
+-  crypto::SignatureVerifier verifier;
+-  if (verifier.VerifyInit(crypto::SignatureVerifier::RSA_PKCS1_SHA1,
+-                          base::as_bytes(base::span(signature)),
+-                          base::as_bytes(base::span(public_key)))) {
+-    verifier.VerifyUpdate(base::as_bytes(base::span(data)));
+-    return verifier.VerifyFinal();
++  bssl::UniquePtr<EVP_PKEY> public_key_pkey =
++      crypto::evp::PublicKeyFromBytes(base::as_bytes(base::span(public_key)));
++  if (!public_key_pkey || EVP_PKEY_id(public_key_pkey.get()) != EVP_PKEY_RSA) {
++    DLOG(WARNING) << "[eyeo] Verifier initialization failed";
++    return false;
+   }
+ 
+-  DLOG(WARNING) << "[eyeo] Verifier initialization failed";
+-  return false;
++  bssl::ScopedEVP_MD_CTX ctx;
++  return EVP_DigestVerifyInit(ctx.get(), nullptr, EVP_sha1(), nullptr,
++                              public_key_pkey.get()) &&
++         EVP_DigestVerify(ctx.get(),
++                          reinterpret_cast<const uint8_t*>(signature.data()),
++                          signature.size(),
++                          reinterpret_cast<const uint8_t*>(data.data()),
++                          data.size());
+ }
+ 
+ }  // namespace adblock
 diff --git a/components/adblock/core/subscription/conversion_executors.h b/components/adblock/core/subscription/conversion_executors.h
 --- a/components/adblock/core/subscription/conversion_executors.h
 +++ b/components/adblock/core/subscription/conversion_executors.h
@@ -13024,8 +12282,8 @@ diff --git a/components/adblock/features.gni b/components/adblock/features.gni
 diff --git a/components/blocked_content/popup_blocker.cc b/components/blocked_content/popup_blocker.cc
 --- a/components/blocked_content/popup_blocker.cc
 +++ b/components/blocked_content/popup_blocker.cc
-@@ -20,6 +20,11 @@
- #include "third_party/blink/public/mojom/frame/frame.mojom-shared.h"
+@@ -21,6 +21,11 @@
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
  
  namespace blocked_content {
 +
@@ -13036,7 +12294,7 @@ diff --git a/components/blocked_content/popup_blocker.cc b/components/blocked_co
  namespace {
  
  content::Page& GetSourcePageForPopup(
-@@ -91,7 +96,9 @@ PopupBlockType ShouldBlockPopup(content::WebContents* web_contents,
+@@ -92,7 +97,9 @@ PopupBlockType ShouldBlockPopup(content::WebContents* web_contents,
            GetSourcePageForPopup(open_url_params, web_contents))) {
      return PopupBlockType::kAbusive;
    }
@@ -13057,7 +12315,7 @@ diff --git a/components/blocked_content/popup_blocker.h b/components/blocked_con
 +#include "base/feature_list.h"
  #include "components/content_settings/core/browser/host_content_settings_map.h"
  #include "third_party/blink/public/mojom/window_features/window_features.mojom-forward.h"
- #include "ui/base/window_open_disposition.h"
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
 @@ -18,6 +19,8 @@ struct OpenURLParams;
  }  // namespace content
  
@@ -13118,9 +12376,9 @@ diff --git a/components/security_interstitials/core/browser/resources/interstiti
 diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
 --- a/content/browser/websockets/websocket_connector_impl.cc
 +++ b/content/browser/websockets/websocket_connector_impl.cc
-@@ -131,10 +131,12 @@ void WebSocketConnectorImpl::Connect(
+@@ -143,10 +143,12 @@ void WebSocketConnectorImpl::Connect(
        options.options, std::move(throttling_profile_id),
-       network_restrictions_id_, target_address_space);
+       network_restrictions_id_, target_address_space, target_network);
  
 -  if (GetContentClient()->browser()->WillInterceptWebSocket(frame)) {
 +  if (GetContentClient()->browser()->WillInterceptWebSocket(frame, process,
@@ -13137,7 +12395,7 @@ diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/br
 diff --git a/content/public/browser/content_browser_client.cc b/content/public/browser/content_browser_client.cc
 --- a/content/public/browser/content_browser_client.cc
 +++ b/content/public/browser/content_browser_client.cc
-@@ -1089,7 +1089,7 @@ void ContentBrowserClient::WillCreateURLLoaderFactory(
+@@ -1134,7 +1134,7 @@ void ContentBrowserClient::WillCreateURLLoaderFactory(
    DCHECK(browser_context);
  }
  
@@ -13146,7 +12404,7 @@ diff --git a/content/public/browser/content_browser_client.cc b/content/public/b
    return false;
  }
  
-@@ -1106,9 +1106,11 @@ ContentBrowserClient::GetWebSocketOptions(RenderFrameHost* frame) {
+@@ -1151,9 +1151,11 @@ ContentBrowserClient::GetWebSocketOptions(RenderFrameHost* frame) {
  }
  
  void ContentBrowserClient::CreateWebSocket(
@@ -13161,7 +12419,7 @@ diff --git a/content/public/browser/content_browser_client.cc b/content/public/b
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -1969,7 +1969,9 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2038,7 +2038,9 @@ class CONTENT_EXPORT ContentBrowserClient {
        bool is_for_network_service);
  
    // Returns true when the embedder wants to intercept a websocket connection.
@@ -13172,7 +12430,7 @@ diff --git a/content/public/browser/content_browser_client.h b/content/public/br
  
    struct CONTENT_EXPORT WebSocketOptions {
      WebSocketOptions();
-@@ -2004,9 +2006,11 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2073,9 +2075,11 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Always called on the UI thread and only when the Network Service is
    // enabled.
    virtual void CreateWebSocket(
@@ -13218,8 +12476,8 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/blink/renderer/core/css/style_engine.cc
 --- a/third_party/blink/renderer/core/css/style_engine.cc
 +++ b/third_party/blink/renderer/core/css/style_engine.cc
-@@ -656,6 +656,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
-   collection->PrepareUpdateActiveStyleSheets(medium);
+@@ -654,6 +654,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
+   collection->PrepareUpdateActiveStyleSheets();
  }
  
 +bool StyleEngine::ActiveUserStyleSheetsContainsKey(const StyleSheetKey& injection_key) {
@@ -13236,7 +12494,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/b
 diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/blink/renderer/core/css/style_engine.h
 --- a/third_party/blink/renderer/core/css/style_engine.h
 +++ b/third_party/blink/renderer/core/css/style_engine.h
-@@ -292,6 +292,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
+@@ -298,6 +298,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
        const ComputedStyle* embedder_style) const;
    void ViewportStyleSettingChanged();
  
@@ -13247,7 +12505,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/bl
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -858,10 +858,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -875,10 +875,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  
@@ -13262,7 +12520,7 @@ diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_
 diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_party/blink/renderer/core/exported/web_document.cc
 --- a/third_party/blink/renderer/core/exported/web_document.cc
 +++ b/third_party/blink/renderer/core/exported/web_document.cc
-@@ -329,6 +329,16 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
+@@ -323,6 +323,16 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
    Document* document = Unwrap<Document>();
    DCHECK(document);
  
@@ -13279,7 +12537,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_pa
    auto* parsed_sheet = MakeGarbageCollected<StyleSheetContents>(
        MakeGarbageCollected<CSSParserContext>(*document));
    parsed_sheet->ParseString(source_code);
-@@ -350,9 +360,6 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
+@@ -344,9 +354,6 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
          {SchedulingPolicy::DisableBackForwardCache()});
    }
  
@@ -13292,7 +12550,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_pa
 diff --git a/third_party/blink/renderer/core/html/html_element.cc b/third_party/blink/renderer/core/html/html_element.cc
 --- a/third_party/blink/renderer/core/html/html_element.cc
 +++ b/third_party/blink/renderer/core/html/html_element.cc
-@@ -3625,13 +3625,7 @@ void HTMLElement::setSpellcheck(bool enable) {
+@@ -3793,13 +3793,7 @@ void HTMLElement::setSpellcheck(bool enable) {
  }
  
  void HTMLElement::click() {
@@ -13333,4 +12591,3 @@ diff --git a/tools/typescript/definitions/adblock_private.d.ts b/tools/typescrip
        export interface SessionStatsEntry {
          url: string;
          count: number;
---

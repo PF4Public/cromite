@@ -4,7 +4,7 @@ Subject: Improve plain text rendering on mobile
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../renderer/core/html/parser/text_document_parser.cc | 11 ++++++++++-
+ .../blink/renderer/core/html/parser/text_document_parser.cc   | 11 ++++++++++-
  1 file changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/third_party/blink/renderer/core/html/parser/text_document_parser.cc b/third_party/blink/renderer/core/html/parser/text_document_parser.cc
@@ -31,4 +31,3 @@ diff --git a/third_party/blink/renderer/core/html/parser/text_document_parser.cc
    AtomicHTMLToken fake_pre(HTMLToken::kStartTag, html_names::HTMLTag::kPre,
                             attributes);
    TreeBuilder()->ConstructTree(&fake_pre);
---

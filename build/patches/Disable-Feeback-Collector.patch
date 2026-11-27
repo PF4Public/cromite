@@ -4,9 +4,8 @@ Subject: Disable Feeback Collector
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- chrome/browser/feedback/BUILD.gn              |  8 +++---
- .../browser/feedback/FeedbackCollector.java   | 28 ++-----------------
- 2 files changed, 7 insertions(+), 29 deletions(-)
+ chrome/browser/feedback/BUILD.gn | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)
 
 diff --git a/chrome/browser/feedback/BUILD.gn b/chrome/browser/feedback/BUILD.gn
 --- a/chrome/browser/feedback/BUILD.gn
@@ -26,49 +25,11 @@ diff --git a/chrome/browser/feedback/BUILD.gn b/chrome/browser/feedback/BUILD.gn
      public_deps += [
        "//components/supervised_user/core/browser",
        "//components/supervised_user/core/browser:fetcher",
-diff --git a/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FeedbackCollector.java b/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FeedbackCollector.java
---- a/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FeedbackCollector.java
-+++ b/chrome/browser/feedback/android/java/src/org/chromium/chrome/browser/feedback/FeedbackCollector.java
-@@ -29,6 +29,7 @@ import org.chromium.components.signin.base.AccountInfo;
- import org.chromium.components.signin.identitymanager.IdentityManager;
- 
- import java.util.HashMap;
-+import java.util.ArrayList;
- import java.util.List;
- import java.util.Map;
- 
-@@ -74,31 +75,8 @@ public abstract class FeedbackCollector<T> implements Runnable {
-             @Nullable ScreenshotSource screenshotTask,
-             T initParams,
-             Profile profile) {
--        // 1. Build all synchronous and asynchronous sources and determine the currently signed in
--        //    account.
--        mSynchronousSources = buildSynchronousFeedbackSources(activity, initParams);
--        mAsynchronousSources = buildAsynchronousFeedbackSources(initParams);
--        IdentityManager identityManager =
--                IdentityServicesProvider.get().getIdentityManager(profile);
--        if (identityManager != null) {
--            @Nullable AccountInfo accountInfo = identityManager.getPrimaryAccountInfo();
--            mAccountInUse = AccountInfo.getAndroidAccountFrom(accountInfo);
--            mAccountEmailInUse = AccountInfo.getEmailFrom(accountInfo);
--        }
--
--        // Validation check in case a source is added to the wrong list.
--        for (FeedbackSource source : mSynchronousSources) {
--            assert !(source instanceof AsyncFeedbackSource);
--        }
--
--        // 2. Set |mScreenshotTask| if not null.
--        if (screenshotTask != null) mScreenshotTask = screenshotTask;
--
--        // 3. Start all asynchronous sources and the screenshot task.
--        for (var source : mAsynchronousSources) {
--            source.start(this);
--        }
--        if (mScreenshotTask != null) mScreenshotTask.capture(this);
-+        mSynchronousSources = new ArrayList<>();
-+        mAsynchronousSources = new ArrayList<>();
- 
-         // 4. Kick off a task to timeout the async sources.
-         ThreadUtils.postOnUiThreadDelayed(this, TIMEOUT_MS);
---
+@@ -124,7 +124,6 @@ source_set("feedback_impl") {
+       "//chrome/browser/devtools",
+       "//chrome/browser/extensions",
+       "//chrome/browser/feedback/report_unsafe_site",
+-      "//chrome/browser/google",
+       "//chrome/browser/metrics",
+       "//chrome/browser/performance_manager/public/user_tuning",
+       "//chrome/browser/profiles:profile_manager",
