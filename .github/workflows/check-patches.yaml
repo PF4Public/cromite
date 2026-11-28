@@ -84,7 +84,10 @@ jobs:
           PERFETTO_REV=$(grep -F "'/external/github.com/google/perfetto.git'" "$DEPS" \
             | grep -oE "[0-9a-f]{40}" | head -n 1 || true)
 
+          CREATED=$(mktemp)
           FILES=$(mktemp)
+
+          # files created by the patches themselves need no base version
           while IFS= read -r p; do
             [ -z "$p" ] && continue
             case "$p" in '#'* | '-'* | '='* | 1*) continue ;; esac
@@ -92,10 +95,21 @@ jobs:
               echo "Patch file listed in $LIST not found: $p"
               exit 1
             fi
-            sed -nE 's/^--- a\/(.*)[[:space:]]*$/\1/p' "$PATCHDIR/$p"
-          done < "$LIST" | grep -v '^/dev/null$' | sort -u > "$FILES"
+            awk '/^--- \/dev\/null$/{c=1; next} /^+++ b\//{if (c) print substr($0,7); c=0; next} /^--- /{c=0}' "$PATCHDIR/$p"
+          done < "$LIST" | sort -u > "$CREATED"
 
-          echo "Base files needed: $(wc -l < "$FILES")"
+          while IFS= read -r p; do
+            [ -z "$p" ] && continue
+            case "$p" in '#'* | '-'* | '='* | 1*) continue ;; esac
+            sed -nE 's/^--- a\/(.*)[[:space:]]*$/\1/p' "$PATCHDIR/$p"
+          done < "$LIST" | grep -v '^/dev/null$' | sort -u | grep -vxF -f "$CREATED" > "$FILES" || true
+
+          if [ ! -s "$FILES" ]; then
+            echo "No base files collected - is the patch list empty?"
+            exit 1
+          fi
+
+          echo "Base files needed: $(wc -l < "$FILES") (excluding $(wc -l < "$CREATED") created by patches)"
 
           check_rev() {
             if [ -z "$2" ] && grep -qE "$3" "$FILES"; then
