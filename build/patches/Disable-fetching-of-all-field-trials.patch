@@ -129,32 +129,11 @@ diff --git a/components/variations/service/variations_field_trial_creator.cc b/c
  // Determines whether the field trial testing config defined in
  // testing/variations/fieldtrial_testing_config.json should be applied. If the
  // "disable_fieldtrial_testing_config" GN flag is set to true, then the testing
-@@ -375,9 +376,6 @@ bool VariationsFieldTrialCreator::SetUpFieldTrials(
-         metrics_state_manager->GetLowEntropySource());
-   }
- 
+@@ -378,4 +378,1 @@ bool VariationsFieldTrialCreator::SetUpFieldTrials(
 -  platform_field_trials->SetUpClientSideFieldTrials(
 -      create_trials_result.applied_seed, entropy_providers, feature_list.get());
 -
    platform_field_trials->RegisterFeatureOverrides(feature_list.get());
- 
-   // Enable the no-op mutable features, for testing.
-@@ -712,6 +710,7 @@ CreateTrialsResult VariationsFieldTrialCreator::CreateTrialsFromSeed(
-     base::FeatureList* feature_list,
-     SafeSeedManager* safe_seed_manager,
-     std::unique_ptr<ClientFilterableState> client_state) {
-+  if ((true)) return CreateTrialsResult{.applied_seed = false};
-   TRACE_EVENT0("startup", "VariationsFieldTrialCreator::CreateTrialsFromSeed");
-   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-   CHECK(!create_trials_from_seed_called_);
-@@ -822,6 +821,7 @@ CreateTrialsResult VariationsFieldTrialCreator::CreateTrialsFromSeed(
- 
- void VariationsFieldTrialCreator::LoadSeedFromJsonFile(
-     const base::FilePath& json_seed_path) {
-+  if ((true)) return;
-   VLOG(1) << "Loading seed from JSON file:" << json_seed_path;
-   JSONFileValueDeserializer file_deserializer(json_seed_path);
-   int error_code;
 diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
 --- a/components/variations/service/variations_service.cc
 +++ b/components/variations/service/variations_service.cc
