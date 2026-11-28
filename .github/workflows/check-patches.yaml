@@ -1,0 +1,200 @@
+name: Check patches application
+permissions:
+  contents: read
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Chromium version to check patches against (default: build/RELEASE)'
+        required: false
+        default: ''
+
+concurrency:
+  group: check-patches-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CROMITE_VERSION_OVERRIDE: ${{ github.event.inputs.version }}
+
+jobs:
+  check-patches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          path: cromite
+          fetch-depth: 1
+
+      - name: Prepare container
+        run: |
+          sudo apt update
+          sudo apt install -y wget unzip tar sed dos2unix patchutils wiggle curl
+
+      - name: Get chromium version
+        run: |
+          export HOME=$GITHUB_WORKSPACE
+          VERSION=${CROMITE_VERSION_OVERRIDE:-$(cat ~/cromite/build/RELEASE)}
+          echo "Chromium version: $VERSION"
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Cache chromium sources
+        uses: actions/cache@v4
+        with:
+          path: chromium-src
+          key: chrsource-${{ env.VERSION }}
+
+      - name: Download chromium ${{ env.VERSION }} sources
+        run: |
+          set -euo pipefail
+          export HOME=$GITHUB_WORKSPACE
+
+          SRC=~/chromium-src
+          LIST=~/cromite/build/cromite_patches_list.txt
+          PATCHDIR=~/cromite/build/patches
+          MARKER=~/chromium-src-${VERSION}.downloaded
+
+          if [ -f "$MARKER" ]; then
+            echo "Using cached chromium sources"
+            exit 0
+          fi
+
+          mkdir -p "$SRC"
+
+          DEPS=$(mktemp)
+          trap 'rm -f "$DEPS"' EXIT
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors \
+            "https://raw.githubusercontent.com/chromium/chromium/${VERSION}/DEPS" -o "$DEPS"
+
+          deps_get() {
+            grep -E "^[[:space:]]*'?${1}'?[[:space:]]*[:=]" "$DEPS" \
+              | head -n 1 | sed -nE "s/.*'([^']+)'.*/\1/p"
+          }
+
+          V8_REV=$(deps_get v8_revision)
+          SKIA_REV=$(deps_get skia_revision)
+          DTF_REV=$(deps_get devtools_frontend_revision)
+          BSSL_REV=$(deps_get boringssl_revision)
+          PERFETTO_REV=$(grep -F "'/external/github.com/google/perfetto.git'" "$DEPS" \
+            | grep -oE "[0-9a-f]{40}" | head -n 1 || true)
+
+          FILES=$(mktemp)
+          while IFS= read -r p; do
+            [ -z "$p" ] && continue
+            case "$p" in '#'* | '-'* | '='* | 1*) continue ;; esac
+            if [ ! -f "$PATCHDIR/$p" ]; then
+              echo "Patch file listed in $LIST not found: $p"
+              exit 1
+            fi
+            sed -nE 's/^--- a\/(.*)[[:space:]]*$/\1/p' "$PATCHDIR/$p"
+          done < "$LIST" | grep -v '^/dev/null$' | sort -u > "$FILES"
+
+          echo "Base files to download: $(wc -l < "$FILES")"
+
+          check_rev() {
+            if [ -z "$2" ] && grep -qE "$3" "$FILES"; then
+              echo "Error: DEPS revision '$1' not found, but patches reference matching files"
+              exit 1
+            fi
+          }
+          check_rev v8_revision "$V8_REV" '^v8/'
+          check_rev skia_revision "$SKIA_REV" '^third_party/skia/'
+          check_rev devtools_frontend_revision "$DTF_REV" '^third_party/devtools-frontend/src/'
+          check_rev boringssl_revision "$BSSL_REV" '^third_party/boringssl/src/'
+          check_rev perfetto_revision "$PERFETTO_REV" '^third_party/perfetto/'
+
+          map_url() {
+            case "$1" in
+              v8/*) echo "https://raw.githubusercontent.com/v8/v8/${V8_REV}/${1#v8/}" ;;
+              third_party/skia/*) echo "https://raw.githubusercontent.com/google/skia/${SKIA_REV}/${1#third_party/skia/}" ;;
+              third_party/devtools-frontend/src/*) echo "https://raw.githubusercontent.com/ChromeDevTools/devtools-frontend/${DTF_REV}/${1#third_party/devtools-frontend/src/}" ;;
+              third_party/boringssl/src/*) echo "https://raw.githubusercontent.com/google/boringssl/${BSSL_REV}/${1#third_party/boringssl/src/}" ;;
+              third_party/perfetto/*) echo "https://raw.githubusercontent.com/google/perfetto/${PERFETTO_REV}/${1#third_party/perfetto/}" ;;
+              *) echo "https://raw.githubusercontent.com/chromium/chromium/${VERSION}/$1" ;;
+            esac
+          }
+
+          FAILURES=$(mktemp)
+          download_one() {
+            f=$1
+            url=$2
+            dest="$SRC/$f"
+            mkdir -p "$(dirname "$dest")"
+            attempt=1
+            while [ $attempt -le 5 ]; do
+              if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors -o "$dest.tmp" "$url"; then
+                mv "$dest.tmp" "$dest"
+                return 0
+              fi
+              rm -f "$dest.tmp"
+              sleep $((attempt * 15))
+              attempt=$((attempt + 1))
+            done
+            echo "FAILED: $f ($url)"
+            return 1
+          }
+
+          count=0
+          while IFS= read -r f; do
+            url=$(map_url "$f")
+            download_one "$f" "$url" >>"$FAILURES" 2>&1 &
+            count=$((count + 1))
+            if [ $((count % 8)) -eq 0 ]; then
+              wait || true
+            fi
+          done < "$FILES"
+          wait || true
+
+          if [ -s "$FAILURES" ]; then
+            echo "Failed to download base files:"
+            cat "$FAILURES"
+            exit 1
+          fi
+
+          touch "$MARKER"
+          echo "Downloaded $(find "$SRC" -type f | wc -l) files"
+
+      - name: Initialize git repository
+        run: |
+          set -e
+          export HOME=$GITHUB_WORKSPACE
+
+          mkdir -p ~/chromium
+          rm -rf ~/chromium/src
+          cp -rT ~/chromium-src ~/chromium/src
+          cd ~/chromium/src
+          git init
+          git config user.email "ci@cromite.local"
+          git config user.name "Cromite CI"
+          git add -f .
+          git commit -m "$VERSION"
+          git tag -a "$VERSION" -m "$VERSION"
+
+          git add -f v8 && git commit -m ":NOEXPORT: v8" || true
+
+      - name: Apply patches
+        run: |
+          export HOME=$GITHUB_WORKSPACE
+          cd ~/chromium/src
+
+          export SILENT=true
+          export SKIPAUTOGENERATED=true
+          bash ~/cromite/tools/apply-all-patch.sh
+
+      - name: Report result
+        if: success()
+        run: |
+          export HOME=$GITHUB_WORKSPACE
+          echo "All patches applied cleanly on top of chromium $VERSION"
+          git -C ~/chromium/src log --oneline | head -n 10
+
+      - name: Show failure log
+        if: failure()
+        run: |
+          export HOME=$GITHUB_WORKSPACE
+          echo "=== tail of build.log ==="
+          tail -n 200 ~/build.log || true
