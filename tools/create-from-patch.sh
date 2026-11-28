@@ -3,7 +3,7 @@
 PATCH=$1
 
 PLEASEWAIT=0
-if [[ $PATCH =~ ^+.* ]]; then
+if [[ $PATCH =~ ^\+.* ]]; then
         PLEASEWAIT=1
         PATCH=${PATCH:1}
 fi
