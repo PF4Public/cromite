@@ -148,7 +148,7 @@ jobs:
             shallow_fetch "https://chromium.googlesource.com/external/github.com/google/perfetto.git" "$PERFETTO_REV" "$FETCH/perfetto"
           fi
 
-          NOTINPRISTINE=0
+          MISSING=0
           while IFS= read -r f; do
             case "$f" in
               v8/*) base="$FETCH/v8/${f#v8/}" ;;
@@ -159,19 +159,18 @@ jobs:
               *) base="$FETCH/chromium/$f" ;;
             esac
             if [ ! -f "$base" ]; then
-              # Not in the pristine tree: the patch set creates this file with an
-              # earlier entry (e.g. components/adblock/**), later entries use it
-              # as pre-image. The apply step validates it; a genuinely missing
-              # pre-image still fails the run there.
-              echo "Not in pristine $VERSION (created by an earlier patch): $f"
-              NOTINPRISTINE=$((NOTINPRISTINE + 1))
+              echo "Missing base file: $f"
+              MISSING=1
               continue
             fi
             mkdir -p "$(dirname "$SRC/$f")"
             cp "$base" "$SRC/$f"
           done < "$FILES"
 
-          echo "Copied pristine base files; $NOTINPRISTINE pre-image files come from earlier patches"
+          if [ "$MISSING" -ne 0 ]; then
+            echo "One or more base files were not found in the fetched trees"
+            exit 1
+          fi
 
           touch "$MARKER"
           echo "Prepared $(find "$SRC" -type f | wc -l) base files"
