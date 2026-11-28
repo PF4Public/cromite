@@ -64,6 +64,8 @@ jobs:
           fi
 
           mkdir -p "$SRC"
+          FETCH=~/src-fetch
+          mkdir -p "$FETCH"
 
           DEPS=$(mktemp)
           trap 'rm -f "$DEPS"' EXIT
@@ -93,7 +95,7 @@ jobs:
             sed -nE 's/^--- a\/(.*)[[:space:]]*$/\1/p' "$PATCHDIR/$p"
           done < "$LIST" | grep -v '^/dev/null$' | sort -u > "$FILES"
 
-          echo "Base files to download: $(wc -l < "$FILES")"
+          echo "Base files needed: $(wc -l < "$FILES")"
 
           check_rev() {
             if [ -z "$2" ] && grep -qE "$3" "$FILES"; then
@@ -107,56 +109,57 @@ jobs:
           check_rev boringssl_revision "$BSSL_REV" '^third_party/boringssl/src/'
           check_rev perfetto_revision "$PERFETTO_REV" '^third_party/perfetto/'
 
-          map_url() {
-            case "$1" in
-              v8/*) echo "https://raw.githubusercontent.com/v8/v8/${V8_REV}/${1#v8/}" ;;
-              third_party/skia/*) echo "https://raw.githubusercontent.com/google/skia/${SKIA_REV}/${1#third_party/skia/}" ;;
-              third_party/devtools-frontend/src/*) echo "https://raw.githubusercontent.com/ChromeDevTools/devtools-frontend/${DTF_REV}/${1#third_party/devtools-frontend/src/}" ;;
-              third_party/boringssl/src/*) echo "https://raw.githubusercontent.com/google/boringssl/${BSSL_REV}/${1#third_party/boringssl/src/}" ;;
-              third_party/perfetto/*) echo "https://raw.githubusercontent.com/google/perfetto/${PERFETTO_REV}/${1#third_party/perfetto/}" ;;
-              *) echo "https://raw.githubusercontent.com/chromium/chromium/${VERSION}/$1" ;;
-            esac
+          shallow_fetch() { # $1=url $2=ref $3=dest
+            rm -rf "$3"
+            git init -q -b base "$3"
+            git -c gc.auto=0 -C "$3" fetch -q --depth 1 "$1" "+${2}:refs/tmp/base"
+            git -C "$3" checkout -q --detach refs/tmp/base
           }
 
-          FAILURES=$(mktemp)
-          download_one() {
-            f=$1
-            url=$2
-            dest="$SRC/$f"
-            mkdir -p "$(dirname "$dest")"
-            attempt=1
-            while [ $attempt -le 5 ]; do
-              if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors -o "$dest.tmp" "$url"; then
-                mv "$dest.tmp" "$dest"
-                return 0
-              fi
-              rm -f "$dest.tmp"
-              sleep $((attempt * 15))
-              attempt=$((attempt + 1))
-            done
-            echo "FAILED: $f ($url)"
-            return 1
-          }
+          shallow_fetch "https://chromium.googlesource.com/chromium/src.git" "refs/tags/${VERSION}" "$FETCH/chromium"
 
-          count=0
+          if grep -qE '^v8/' "$FILES"; then
+            shallow_fetch "https://chromium.googlesource.com/v8/v8.git" "$V8_REV" "$FETCH/v8"
+          fi
+          if grep -qE '^third_party/skia/' "$FILES"; then
+            shallow_fetch "https://skia.googlesource.com/skia.git" "$SKIA_REV" "$FETCH/skia"
+          fi
+          if grep -qE '^third_party/devtools-frontend/src/' "$FILES"; then
+            shallow_fetch "https://chromium.googlesource.com/devtools/devtools-frontend" "$DTF_REV" "$FETCH/dtf"
+          fi
+          if grep -qE '^third_party/boringssl/src/' "$FILES"; then
+            shallow_fetch "https://boringssl.googlesource.com/boringssl.git" "$BSSL_REV" "$FETCH/bssl"
+          fi
+          if grep -qE '^third_party/perfetto/' "$FILES"; then
+            shallow_fetch "https://chromium.googlesource.com/external/github.com/google/perfetto.git" "$PERFETTO_REV" "$FETCH/perfetto"
+          fi
+
+          MISSING=0
           while IFS= read -r f; do
-            url=$(map_url "$f")
-            download_one "$f" "$url" >>"$FAILURES" 2>&1 &
-            count=$((count + 1))
-            if [ $((count % 8)) -eq 0 ]; then
-              wait || true
+            case "$f" in
+              v8/*) base="$FETCH/v8/${f#v8/}" ;;
+              third_party/skia/*) base="$FETCH/skia/${f#third_party/skia/}" ;;
+              third_party/devtools-frontend/src/*) base="$FETCH/dtf/${f#third_party/devtools-frontend/src/}" ;;
+              third_party/boringssl/src/*) base="$FETCH/bssl/${f#third_party/boringssl/src/}" ;;
+              third_party/perfetto/*) base="$FETCH/perfetto/${f#third_party/perfetto/}" ;;
+              *) base="$FETCH/chromium/$f" ;;
+            esac
+            if [ ! -f "$base" ]; then
+              echo "Missing base file: $f"
+              MISSING=1
+              continue
             fi
+            mkdir -p "$(dirname "$SRC/$f")"
+            cp "$base" "$SRC/$f"
           done < "$FILES"
-          wait || true
 
-          if [ -s "$FAILURES" ]; then
-            echo "Failed to download base files:"
-            cat "$FAILURES"
+          if [ "$MISSING" -ne 0 ]; then
+            echo "One or more base files were not found in the fetched trees"
             exit 1
           fi
 
           touch "$MARKER"
-          echo "Downloaded $(find "$SRC" -type f | wc -l) files"
+          echo "Prepared $(find "$SRC" -type f | wc -l) base files"
 
       - name: Initialize git repository
         run: |
