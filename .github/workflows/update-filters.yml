@@ -1,8 +1,8 @@
 name: Update Filters
 
 on:
-  schedule:
-    - cron: "0 3 */2 * *"   # every 2 days at 03:00 UTC
+  # schedule:
+  #   - cron: "0 3 */2 * *"   # every 2 days at 03:00 UTC
   workflow_dispatch:
 
 permissions:
