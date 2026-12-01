@@ -688,7 +688,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 +          @click="${this.onManageOtherGoogleDataRowClick_}"
 +          role-description="$i18n{subpageArrowRoleDescription}">
 +      </cr-link-row>
-+    ` : ''
++    ` : ''}
    </div>
    <div slot="button-container" class="row-aligned">
  <if expr="not is_chromeos">
@@ -825,7 +825,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
              .value;
    }
  
-+  private shouldShowSubLabel_(value: string) {
++  protected shouldShowSubLabel_(value: string) {
 +    return this.clearBrowsingDialogAtClose ? '' : value;
 +  }
 +
