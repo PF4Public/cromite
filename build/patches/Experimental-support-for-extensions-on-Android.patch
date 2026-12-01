@@ -1927,17 +1927,17 @@ diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/
 -        AutocompleteProvider::TYPE_HISTORY_URL |
 -        AutocompleteProvider::TYPE_BOOKMARK |
 -        AutocompleteProvider::TYPE_BUILTIN;
-+        AutocompleteProvider::kKeyword |
-+        AutocompleteProvider::kSearch |
-+        AutocompleteProvider::kHistoryUrl |
-+        AutocompleteProvider::kBookmark |
-+        AutocompleteProvider::kBuiltin;
++        static_cast<int>(AutocompleteProvider::Type::kKeyword) |
++        static_cast<int>(AutocompleteProvider::Type::kSearch) |
++        static_cast<int>(AutocompleteProvider::Type::kHistoryUrl) |
++        static_cast<int>(AutocompleteProvider::Type::kBookmark) |
++        static_cast<int>(AutocompleteProvider::Type::kBuiltin);
      if (!flag_value.contains("bookmarks"))
 -      config_.provider_types &= ~AutocompleteProvider::TYPE_BOOKMARK;
-+      config_.provider_types &= ~AutocompleteProvider::kBookmark;
++      config_.provider_types &= ~static_cast<int>(AutocompleteProvider::Type::kBookmark);
      if (!flag_value.contains("chrome"))
 -      config_.provider_types &= ~AutocompleteProvider::TYPE_BUILTIN;
-+      config_.provider_types &= ~AutocompleteProvider::kBuiltin;
++      config_.provider_types &= ~static_cast<int>(AutocompleteProvider::Type::kBuiltin);
    }
    config_.provider_types &= ~OmniboxFieldTrial::GetDisabledProviderTypes();
  
@@ -1946,7 +1946,7 @@ diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/
  
    // If zero prefix suggest is disabled for the Lens contextual searchbox, only
 -    if ((true)) return provider->type() == AutocompleteProvider::TYPE_OPEN_TAB;
-+    if ((true)) return provider->type() == AutocompleteProvider::kOpenTab;
++    if ((true)) return provider->type() == AutocompleteProvider::Type::kOpenTab;
    // run the typed search provider. Else, will use the IsLensSearchbox check
    // below.
    if (input_.current_page_classification() == OEP::CONTEXTUAL_SEARCHBOX &&

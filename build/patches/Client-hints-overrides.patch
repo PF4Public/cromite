@@ -220,10 +220,11 @@ diff --git a/third_party/blink/renderer/core/frame/navigator_ua.idl b/third_part
 diff --git a/third_party/blink/renderer/core/frame/navigator_ua_data.cc b/third_party/blink/renderer/core/frame/navigator_ua_data.cc
 --- a/third_party/blink/renderer/core/frame/navigator_ua_data.cc
 +++ b/third_party/blink/renderer/core/frame/navigator_ua_data.cc
-@@ -8,7 +8,9 @@
+@@ -8,7 +8,10 @@
  
  #include "base/compiler_specific.h"
  #include "base/numerics/safe_conversions.h"
++#include "base/strings/number_string_conversions.h"
 +#include "base/strings/strcat.h"
  #include "base/task/single_thread_task_runner.h"
 +#include "base/version.h"
