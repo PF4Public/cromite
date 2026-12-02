@@ -156,10 +156,11 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        // The label of the confirmation toast that is displayed after deletion
        // from 'Delete Browsing data' is completed.
        dbdDeletionConfirmationToastLabel_: {type: String},
-@@ -86,7 +102,19 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -86,7 +102,20 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      };
    }
  
++  declare private referersPolicyOptions_: object[];
 +  protected accessor historyExpireDaysThresholdOptions_:
 +      DropdownMenuOptionList = [
 +        {value: 0, name: loadTimeData.getString('noHistory')},
@@ -176,7 +177,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    protected accessor showPrivacyGuideDialog_: boolean = false;
    protected accessor dbdDeletionConfirmationToastLabel_: string = '';
    private accessor showUniversalOptOutSettings_: boolean =
-@@ -109,8 +137,11 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -109,8 +137,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
      this.showClearBrowsingDataDialog_ =
          Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA;
@@ -184,7 +185,6 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +        Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA_AT_CLOSE;
      this.showPrivacyGuideDialog_ =
          Router.getInstance().getCurrentRoute() === routes.PRIVACY_GUIDE &&
-+  declare private referersPolicyOptions_: object[];
          this.isPrivacyGuideAvailable;
    }
  
@@ -357,3 +357,76 @@ diff --git a/third_party/blink/public/common/renderer_preferences/renderer_prefe
    bool allow_cross_origin_auth_prompt{false};
    bool enable_do_not_track{false};
    bool enable_encrypted_media{true};
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts b/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
+@@ -229,7 +229,7 @@
+   }
+ 
+   private isRouteHostedWithinPrivacyView_(route: Route): boolean {
+-    const nestedRoutes = [routes.CLEAR_BROWSER_DATA];
++    const nestedRoutes = [routes.CLEAR_BROWSER_DATA, routes.CLEAR_BROWSER_DATA_AT_CLOSE];
+     if (loadTimeData.getBoolean('showPrivacyGuide')) {
+       nestedRoutes.push(routes.PRIVACY_GUIDE);
+     }
+
+diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
+--- a/chrome/browser/resources/settings/route.ts
++++ b/chrome/browser/resources/settings/route.ts
+@@ -17,6 +17,8 @@
+   assert(r.PRIVACY);
+   r.CLEAR_BROWSER_DATA = r.PRIVACY.createChild('/clearBrowserData');
+   r.CLEAR_BROWSER_DATA.isNavigableDialog = true;
++  r.CLEAR_BROWSER_DATA_AT_CLOSE = r.PRIVACY.createChild('/clearBrowserDataAtClose');
++  r.CLEAR_BROWSER_DATA_AT_CLOSE.isNavigableDialog = true;
+ 
+   const visibility = pageVisibility || {};
+ 
+
+diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
+--- a/chrome/browser/resources/settings/router.ts
++++ b/chrome/browser/resources/settings/router.ts
+@@ -26,6 +26,7 @@
+   BASIC: Route;
+   CAPTIONS: Route;
+   CLEAR_BROWSER_DATA: Route;
++  CLEAR_BROWSER_DATA_AT_CLOSE: Route;
+   COMPARE: Route;
+   CONTACT_INFO: Route;
+   COOKIES: Route;
+
+diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
+--- a/chrome/app/settings_strings.grdp
++++ b/chrome/app/settings_strings.grdp
+@@ -189,7 +189,15 @@
+       <message name="IDS_SETTINGS_OVERSCROLL_HISTORY_NAVIGATION_TITLE" desc="Title for the overscroll history navigation setting, which allows you to navigate back and forward by swiping left or right with a touch device.">
+         Swipe between pages
+       </message>
+     </if>
++   <if expr="is_win or is_linux">
++     <message name="IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE" desc="The title of the clear browsing data at close options dialog.">
++       Clear browsing data when closing Cromite
++     </message>
++     <message name="IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE_DESCRIPTION" desc="Description for the clear browsing data at close row in Privacy options. 'History' refers to browsing history. 'Cookies' refers to the technical meaning of a cookie, i.e. data saved by a website on the user's computer, as in when a website saves your preferences.">
++       Choose what to automatically delete when you close Cromite
++     </message>
++   </if>
+     <if expr="is_win or is_linux">
+       <message name="IDS_SETTINGS_OVERSCROLL_HISTORY_NAVIGATION_SUBTITLE" desc="Subtitle for the overscroll history navigation setting, which allows you to navigate back and forward by swiping left or right with a touch device.">
+         Navigate back and forward with a swipe gesture
+
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -2694,6 +2694,10 @@
+       {"clearedData", IDS_SETTINGS_CLEARED_DATA},
+       {"clearBrowsingData", IDS_SETTINGS_CLEAR_BROWSING_DATA},
+       {"clearBrowsingDataDescription", IDS_SETTINGS_CLEAR_DATA_DESCRIPTION},
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++      {"clearBrowsingDataAtClose", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE},
++      {"clearBrowsingDataAtCloseDescription", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE_DESCRIPTION},
++#endif
+       {"titleAndCount", IDS_SETTINGS_TITLE_AND_COUNT},
+       {"safeBrowsingEnableExtendedReportingDesc",
+        IDS_SETTINGS_SAFEBROWSING_ENABLE_REPORTING_DESC},
+

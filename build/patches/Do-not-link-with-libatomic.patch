@@ -707,7 +707,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
-@@ -92,6 +92,16 @@ const ALL_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
+@@ -92,6 +92,15 @@ const ALL_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
  ];
  
  /** The list of Browsing Data types that should be expanded by default. */
@@ -718,22 +718,12 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 +  BrowsingDataType.DOWNLOADS,
 +  BrowsingDataType.FORM_DATA,
 +  BrowsingDataType.SITE_SETTINGS,
-+  BrowsingDataType.PASSWORDS,
 +  BrowsingDataType.HOSTED_APPS_DATA,
 +];
  const DEFAULT_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
    BrowsingDataType.HISTORY,
    BrowsingDataType.SITE_DATA,
-@@ -120,6 +130,8 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
-       return loadTimeData.getString('clearDownloadHistory');
-     case BrowsingDataType.HOSTED_APPS_DATA:
-       return loadTimeData.getString('clearHostedAppData');
-+    case BrowsingDataType.PASSWORDS:
-+      return loadTimeData.getString('clearPasswords');
-     case BrowsingDataType.SKILLS:
-       return loadTimeData.getString('clearSkills');
-     default:
-@@ -127,7 +139,30 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
+@@ -127,7 +136,30 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
    }
  }
  
@@ -756,8 +746,8 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 +        return 'browser.clear_data.download_history_at_start';
 +      case BrowsingDataType.HOSTED_APPS_DATA:
 +        return 'browser.clear_data.hosted_apps_data_at_start';
-+      case BrowsingDataType.PASSWORDS:
-+        return 'browser.clear_data.passwords_at_start';
++      case BrowsingDataType.SKILLS:
++        return 'browser.clear_data.skills_at_start';
 +      default:
 +        assertNotReachedCase(datatypes);
 +    }
@@ -765,16 +755,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    switch (datatypes) {
      case BrowsingDataType.HISTORY:
        return 'browser.clear_data.browsing_history';
-@@ -143,6 +178,8 @@ export function getDataTypePrefName(datatypes: BrowsingDataType) {
-       return 'browser.clear_data.download_history';
-     case BrowsingDataType.HOSTED_APPS_DATA:
-       return 'browser.clear_data.hosted_apps_data';
-+    case BrowsingDataType.PASSWORDS:
-+      return 'browser.clear_data.passwords';
-     case BrowsingDataType.SKILLS:
-       return 'browser.clear_data.skills';
-     default:
-@@ -169,6 +206,11 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -169,6 +201,11 @@ export class SettingsClearBrowsingDataDialogElement extends
  
    static override get properties() {
      return {
@@ -786,7 +767,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        dataTypesExpanded_: {type: Boolean},
        deletingDataAlertString_: {type: String},
        isDeletionInProgress_: {type: Boolean},
-@@ -182,6 +224,7 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -182,6 +219,7 @@ export class SettingsClearBrowsingDataDialogElement extends
      };
    }
  
@@ -794,7 +775,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    protected accessor dataTypesExpanded_: boolean = false;
    protected accessor deletingDataAlertString_: string = '';
    protected accessor isDeletionInProgress_: boolean = false;
-@@ -276,7 +319,10 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -276,7 +314,10 @@ export class SettingsClearBrowsingDataDialogElement extends
      const expandedOptionsList: BrowsingDataTypeOption[] = [];
      const moreOptionsList: BrowsingDataTypeOption[] = [];
  
@@ -806,7 +787,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        // The Skills data type is only available when the Skills feature is
        // enabled for this profile.
        if (datatype === BrowsingDataType.SKILLS &&
-@@ -286,7 +332,7 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -286,7 +327,7 @@ export class SettingsClearBrowsingDataDialogElement extends
  
        const datatypeOption: BrowsingDataTypeOption = {
          label: getDataTypeLabel(datatype),
@@ -815,7 +796,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        };
  
        if (this.shouldDataTypeBeExpanded_(datatype)) {
-@@ -344,10 +390,15 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -344,10 +385,15 @@ export class SettingsClearBrowsingDataDialogElement extends
    private shouldDataTypeBeExpanded_(datatype: BrowsingDataType) {
      return DEFAULT_BROWSING_DATATYPES_LIST.includes(datatype) ||
          PrefService.getInstance()
@@ -832,6 +813,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    protected computeDeleteButtonLabel_() {
      return canDeleteAccountData(this.syncStatus_) ?
          loadTimeData.getString('clearData') :
+
 diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
