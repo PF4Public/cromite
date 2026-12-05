@@ -256,3 +256,4 @@ eyeo-133.0.6943.49-extension_api.patch
 Eyeo-Adblock-for-Cromite.patch
 Experimental-support-for-extensions-on-Android.patch
 Enable-extension-in-incognito.patch
+Remove-158-callers-of-stripped-components.patch
