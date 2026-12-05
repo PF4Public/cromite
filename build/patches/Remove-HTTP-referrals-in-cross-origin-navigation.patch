@@ -123,7 +123,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -10,6 +10,8 @@
+@@ -10,9 +10,12 @@
  import 'chrome://resources/cr_elements/icons.html.js';
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
  import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
@@ -132,6 +132,10 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
  import '../icons.html.js';
  import '../privacy_icons.html.js';
  import '../settings_page/settings_section.js';
+ import './privacy_guide/privacy_guide_dialog.js';
+
++import {PrefService} from '/shared/settings/prefs2/pref_service.js';
+ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
 @@ -73,9 +75,23 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
    static override get properties() {
@@ -207,8 +211,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    }
 +  private onReferersPolicyChanged_(): void {
 +    const policy =
-+        this.getPref('referrers_policy').value;
-+    this.setPrefValue('enable_referrers', policy != 0);
++        PrefService.getInstance().getPref<number>('referrers_policy').value;
++    PrefService.getInstance().setPrefValue('enable_referrers', policy != 0);
 +  }
 +
  
