@@ -1,0 +1,91 @@
+From: PF4Public <PF4Public@users.noreply.github.com>
+Date: Sun, 06 Dec 2026 01:21:21 +0100
+Subject: Disable the chromedriver BiDi mapper
+
+158's chromedriver unconditionally pulls the chromium-bidi BiDi-CDP
+mapper bundle: the minify_bidimapper/embed_bidimapper_in_cpp targets
+wired into automation_client_lib and the mapper startup in
+session_commands.cc. The ebuild's bundled-library purge deletes
+third_party/chromium-bidi (not in the keeplibs whitelist), so the
+chromedriver target fails on the missing rollup.py input. Port the
+chromedriver hunks of ungoogled-chromium's
+fix-building-with-prunned-binaries.patch: drop the mapper targets from
+the build graph, route the Linux chromedriver through the non-Linux
+executable branch, and remove the mapper startup code.
+
+License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
+---
+
+diff --git a/chrome/test/chromedriver/BUILD.gn b/chrome/test/chromedriver/BUILD.gn
+--- a/chrome/test/chromedriver/BUILD.gn
++++ b/chrome/test/chromedriver/BUILD.gn
+@@ -269,11 +269,9 @@ source_set("automation_client_lib") {
+   # Also compile the generated files.
+   sources += get_target_outputs(":embed_js_in_cpp")
+   sources += get_target_outputs(":embed_mobile_devices_in_cpp")
+-  sources += get_target_outputs(":embed_bidimapper_in_cpp")
+   sources += get_target_outputs(":embed_user_data_dir_in_cpp")
+ 
+   deps = [
+-    ":embed_bidimapper_in_cpp",
+     ":embed_js_in_cpp",
+     ":embed_mobile_devices_in_cpp",
+     ":embed_user_data_dir_in_cpp",
+@@ -417,7 +415,7 @@ source_set("lib") {
+   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
+ }
+ 
+-if (is_linux) {
++if (false) {
+   # Linux
+   executable("chromedriver_server.unstripped") {
+     testonly = true
+diff --git a/chrome/test/chromedriver/session_commands.cc b/chrome/test/chromedriver/session_commands.cc
+--- a/chrome/test/chromedriver/session_commands.cc
++++ b/chrome/test/chromedriver/session_commands.cc
+@@ -27,7 +27,6 @@
+ #include "base/types/expected.h"
+ #include "base/values.h"
+ #include "chrome/test/chromedriver/basic_types.h"
+-#include "chrome/test/chromedriver/bidimapper/bidimapper.h"
+ #include "chrome/test/chromedriver/capabilities.h"
+ #include "chrome/test/chromedriver/chrome/bidi_tracker.h"
+ #include "chrome/test/chromedriver/chrome/browser_info.h"
+@@ -408,7 +407,6 @@ Status InitSessionHelper(const InitSessionParams& bound_params,
+       return status;
+     }
+ 
+-    base::CommandLine* cmd_line = base::CommandLine::ForCurrentProcess();
+     // Create a hidden target for running  BiDi-CDP mapper in it.
+     status = session->chrome->NewHiddenTarget(
+         session->window, session->w3c_compliant,
+@@ -437,29 +435,6 @@ Status InitSessionHelper(const InitSessionParams& bound_params,
+       return status;
+     }
+ 
+-    // Start the mapper.
+-    base::FilePath bidi_mapper_path =
+-        cmd_line->GetSwitchValuePath("bidi-mapper-path");
+-
+-    std::string mapper_script = kMapperScript;
+-
+-    if (!bidi_mapper_path.empty()) {
+-      VLOG(0) << "Custom BiDi mapper path specified: " << bidi_mapper_path;
+-
+-      if (!base::ReadFileToString(bidi_mapper_path, &mapper_script)) {
+-        return Status(StatusCode::kUnknownError,
+-                      "Failed to read the specified BiDi mapper path: " +
+-                          bidi_mapper_path.AsUTF8Unsafe());
+-      }
+-    }
+-
+-    bool enable_unsafe_extension_debugging =
+-        capabilities.switches.HasSwitch("enable-unsafe-extension-debugging");
+-    status = bidi_mapper_web_view->StartBidiServer(
+-        mapper_script, enable_unsafe_extension_debugging);
+-    if (status.IsError()) {
+-      return status;
+-    }
+ 
+     // Execute session.new for the newly-created mapper instance.
+     base::DictValue bidi_cmd;
