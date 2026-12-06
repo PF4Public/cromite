@@ -246,12 +246,13 @@ diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
 diff --git a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc b/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
 --- a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
 +++ b/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
-@@ -13,6 +13,8 @@
+@@ -13,7 +13,9 @@
  #include "base/check_op.h"
  #include "base/containers/flat_map.h"
  #include "base/logging.h"
 +#include "base/feature_list.h"
 +#include "ui/base/ui_base_features.h"
+ #include "base/memory/raw_ptr_exclusion.h"
  #include "ui/events/keycodes/dom/dom_code.h"
  #include "ui/events/keycodes/dom/dom_key.h"
  #include "ui/events/keycodes/dom/dom_keyboard_layout_map_base.h"

@@ -30,8 +30,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -320,6 +320,11 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-   (*s_allowlist)[::prefs::kExpireDaysThreshold] =
+@@ -482,5 +482,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kNumber;
  
 +  (*s_allowlist)[::prefs::kEnableReferrers] =
@@ -39,9 +38,9 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 +  (*s_allowlist)[::prefs::kReferrersPolicy] =
 +      settings_api::PrefType::kNumber;
 +
-   // Appearance settings.
-   (*s_allowlist)[::prefs::kCtrlTabMru] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)[::prefs::kCurrentThemeID] = settings_api::PrefType::kString;
+   // Third-party cookie settings page
+   (*s_allowlist)[::prefs::kCookieControlsMode] =
+       settings_api::PrefType::kNumber;
 diff --git a/chrome/browser/net/system_network_context_manager.cc b/chrome/browser/net/system_network_context_manager.cc
 --- a/chrome/browser/net/system_network_context_manager.cc
 +++ b/chrome/browser/net/system_network_context_manager.cc
@@ -74,52 +73,46 @@ diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/render
    prefs->enable_do_not_track =
        pref_service->GetBoolean(prefs::kEnableDoNotTrack);
    // TODO(crbug.com/40745270): Clean up kGlobalPrivacyControlForce &
-diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
---- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -5,6 +5,13 @@
-           @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
-       </settings-clear-browsing-data-dialog>
-     ` : ''}
-+    ${this.showClearBrowsingAtCloseDataDialog_ ? html`
-+      <settings-clear-browsing-data-dialog
-+          clear-browsing-dialog-at-close
-+          @close="${this.onCbdDialogClose_}"
-+          @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
-+      </settings-clear-browsing-data-dialog>
-+    ` : ''}
-     ${this.showPrivacyGuideDialog_ ? html`
-       <settings-privacy-guide-dialog id="privacyGuideDialog"
-           @close="${this.onPrivacyGuideDialogClose_}">
-@@ -15,6 +22,11 @@
-         label="$i18n{clearBrowsingData}"
-         sub-label="$i18n{clearBrowsingDataDescription}"
-         @click="${this.onClearBrowsingDataClick_}"></cr-link-row>
-+    <cr-link-row id="clearBrowsingDataAtClose"
-+        start-icon="cr:delete"
-+        label="$i18n{clearBrowsingDataAtClose}"
-+        sub-label="$i18n{clearBrowsingDataAtCloseDescription}"
-+        @click="${this.onClearBrowsingDataAtCloseClick_}"></cr-link-row>
-     ${this.isPrivacyGuideAvailable ? html`
-       <cr-link-row id="privacyGuideLinkRow" class="hr"
-           start-icon="privacy20:signpost"
-@@ -51,6 +63,16 @@
-           menu-options="[[historyExpireDaysThresholdOptions_]]">
-       </settings-dropdown-menu>
-     </div>
-+    <div class="cr-row">
-+      <div class="flex cr-padded-text" aria-hidden="true">
-+        $i18n{referersPolicyTitle}
-+      </div>
-+      <settings-dropdown-menu id="referersPolicy" label="$i18n{referersPolicyTitle}"
-+          pref="{{prefs.referrers_policy}}"
-+          menu-options="[[referersPolicyOptions_]]"
-+          on-settings-control-change="onReferersPolicyChanged_">
-+      </settings-dropdown-menu>
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -12,6 +12,13 @@
+   ${this.showClearBrowsingDataDialog_ ? html`
+     <settings-clear-browsing-data-dialog @close="${this.onCbdDialogClose_}"
+         @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
+     </settings-clear-browsing-data-dialog>
+   ` : ''}
++  ${this.showClearBrowsingAtCloseDataDialog_ ? html`
++    <settings-clear-browsing-data-dialog
++        clear-browsing-dialog-at-close
++        @close="${this.onCbdDialogClose_}"
++        @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
++    </settings-clear-browsing-data-dialog>
++  ` : ''}
+   ${this.showPrivacyGuideDialog_ ? html`
+@@ -22,6 +29,22 @@
+   <cr-link-row id="clearBrowsingData" start-icon="cr:delete"
+       label="$i18n{clearBrowsingData}"
+       sub-label="$i18n{clearBrowsingDataDescription}"
+       @click="${this.onClearBrowsingDataClick_}">
+   </cr-link-row>
++  <cr-link-row id="clearBrowsingDataAtClose"
++      start-icon="cr:delete"
++      label="$i18n{clearBrowsingDataAtClose}"
++      sub-label="$i18n{clearBrowsingDataAtCloseDescription}"
++      @click="${this.onClearBrowsingDataAtCloseClick_}">
++  </cr-link-row>
++  <div class="cr-row">
++    <div class="flex cr-padded-text" aria-hidden="true">
++      $i18n{referersPolicyTitle}
 +    </div>
-     <cr-toast id="deleteBrowsingDataToast" duration="5000">
-       <div>${this.dbdDeletionConfirmationToastLabel_}</div>
-     </cr-toast>
++    <settings-dropdown-menu id="referersPolicy" label="$i18n{referersPolicyTitle}"
++        pref="{{prefs.referrers_policy}}"
++        menu-options="[[referersPolicyOptions_]]"
++        on-settings-control-change="onReferersPolicyChanged_">
++    </settings-dropdown-menu>
++  </div>
+   ${this.isPrivacyGuideAvailable ? html`
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
@@ -133,8 +126,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
  import '../privacy_icons.html.js';
  import '../settings_page/settings_section.js';
  import './privacy_guide/privacy_guide_dialog.js';
-
 +import {PrefService} from '/shared/settings/prefs2/pref_service.js';
+ 
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
 @@ -73,9 +75,13 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
@@ -239,17 +232,17 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2733,6 +2733,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
-       {"dayHistory", IDS_SETTINGS_DAY_HISTORY_DESCRIPTION},
-       {"daysHistory", IDS_SETTINGS_DAYS_HISTORY_DESCRIPTION},
-       {"foreverHistory", IDS_SETTINGS_FOREVER_HISTORY_DESCRIPTION},
-+      {"referersPolicyTitle", IDS_REFERERS_POLICY_TITLE},
-+      {"standardRefererPolicy", IDS_STANDARD_REFERER_POLICY_TITLE},
-+      {"noCrossOriginTopFramePolicy", IDS_NO_CROSS_ORIGIN_TOP_FRAME_POLICY_TITLE},
-+      {"disableRefererPolicy", IDS_DISABLE_REFERER_POLICY_TITLE},
- #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
-       {"safeBrowsingStandardDescProxy",
-        IDS_SETTINGS_SAFEBROWSING_STANDARD_DESC_PROXY},
+@@ -2716,6 +2716,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+       {"contentSettings", IDS_SETTINGS_CONTENT_SETTINGS},
+       {"siteSettings", IDS_SETTINGS_SITE_SETTINGS},
+       {"siteSettingsDescription", IDS_SETTINGS_SITE_SETTINGS_DESCRIPTION},
++       {"referersPolicyTitle", IDS_REFERERS_POLICY_TITLE},
++       {"standardRefererPolicy", IDS_STANDARD_REFERER_POLICY_TITLE},
++       {"noCrossOriginTopFramePolicy", IDS_NO_CROSS_ORIGIN_TOP_FRAME_POLICY_TITLE},
++       {"disableRefererPolicy", IDS_DISABLE_REFERER_POLICY_TITLE},
+       {"clearData", IDS_SETTINGS_CLEAR_DATA},
+       {"deleteDataFromDevice", IDS_SETTINGS_DELETE_DATA_FROM_DEVICE},
+       {"clearingData", IDS_SETTINGS_CLEARING_DATA},
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h

@@ -53,7 +53,7 @@ diff --git a/ui/views/widget/widget.h b/ui/views/widget/widget.h
   protected:
    // Creates the RootView to be used within this Widget. Subclasses may override
    // to create custom RootViews that do specialized event processing.
-@@ -1605,13 +1618,6 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,
+@@ -1599,14 +1599,7 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,
    void set_widget_closed() { widget_closed_ = true; }
  
   private:
@@ -65,6 +65,7 @@ diff --git a/ui/views/widget/widget.h b/ui/views/widget/widget.h
 -  };
 -
    class PaintAsActiveLockImpl;
+   class ParentThemeObserver;
    class ScopedCallStackLock;
  
 @@ -1623,11 +1629,6 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,

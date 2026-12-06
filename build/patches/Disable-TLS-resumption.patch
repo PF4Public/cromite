@@ -126,14 +126,12 @@ diff --git a/net/quic/quic_session_pool.cc b/net/quic/quic_session_pool.cc
  QuicSessionRequest::QuicSessionRequest(QuicSessionPool* pool) : pool_(pool) {}
  
  QuicSessionRequest::~QuicSessionRequest() {
-@@ -2955,8 +2987,7 @@ QuicSessionPool::CreateCryptoConfigHandle(QuicCryptoClientConfigKey key) {
-               cert_verifier_, transport_security_state_, sct_auditing_delegate_,
-               std::move(hostnames_to_allow_unknown_roots),
+@@ -3041,6 +3041,5 @@
                key.network_anonymization_key),
 -          std::make_unique<quic::QuicClientSessionCache>(
 -              kDefaultQuicSessionCacheSize),
 +          std::make_unique<BromiteSessionCache>(),
-           kDefaultQuicSessionCacheSize, this);
+           this);
  
    quic::QuicCryptoClientConfig* crypto_config = crypto_config_owner->config();
 diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket_impl.cc

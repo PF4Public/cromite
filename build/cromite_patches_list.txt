@@ -257,4 +257,4 @@ Eyeo-Adblock-for-Cromite.patch
 Experimental-support-for-extensions-on-Android.patch
 Enable-extension-in-incognito.patch
 Remove-158-callers-of-stripped-components.patch
-build/patches/Disable-chromedriver-bidi-mapper.patch
+Disable-chromedriver-bidi-mapper.patch

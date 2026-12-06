@@ -231,7 +231,9 @@ diff --git a/components/content_settings/core/common/content_settings.h b/compon
 diff --git a/components/content_settings/core/common/content_settings.mojom b/components/content_settings/core/common/content_settings.mojom
 --- a/components/content_settings/core/common/content_settings.mojom
 +++ b/components/content_settings/core/common/content_settings.mojom
-@@ -93,4 +93,5 @@ struct ContentSettingPatternSource {
+@@ -91,6 +91,7 @@ struct ContentSettingPatternSource {
+ // This mirrors the C++ type in content_settings.h.
+ // TODO(crbug.com/40282541): This should be removed.
  struct RendererContentSettingRules {
    array<ContentSettingRuleSource> settings_rules;
    array<ContentSettingPatternSource> mixed_content_rules;
@@ -240,7 +242,7 @@ diff --git a/components/content_settings/core/common/content_settings.mojom b/co
 diff --git a/components/content_settings/core/common/content_settings_mojom_traits.cc b/components/content_settings/core/common/content_settings_mojom_traits.cc
 --- a/components/content_settings/core/common/content_settings_mojom_traits.cc
 +++ b/components/content_settings/core/common/content_settings_mojom_traits.cc
-@@ -128,7 +128,8 @@ bool StructTraits<content_settings::mojom::RendererContentSettingRulesDataView,
+@@ -128,5 +128,6 @@
      Read(content_settings::mojom::RendererContentSettingRulesDataView data,
           RendererContentSettingRules* out) {
    return data.ReadSettingsRules(&out->settings_rules) &&
@@ -248,8 +250,6 @@ diff --git a/components/content_settings/core/common/content_settings_mojom_trai
 +         data.ReadMixedContentRules(&out->mixed_content_rules) &&
 +         data.ReadTimezoneOverrideValue(&out->timezone_override_value);
  }
- 
- }  // namespace mojo
 diff --git a/components/content_settings/core/common/content_settings_mojom_traits.h b/components/content_settings/core/common/content_settings_mojom_traits.h
 --- a/components/content_settings/core/common/content_settings_mojom_traits.h
 +++ b/components/content_settings/core/common/content_settings_mojom_traits.h
@@ -291,7 +291,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  #include "base/strings/string_number_conversions.h"
  #include "components/content_settings/core/common/content_settings.h"
  #include "components/content_settings/core/common/content_settings.mojom.h"
-@@ -163,6 +165,7 @@ void ContentSettingsAgentImpl::DidCommitProvisionalLoad(
+@@ -165,6 +165,7 @@ void ContentSettingsAgentImpl::DidCommitProvisionalLoad(
    // correctly detect that a piece of content flipped from "not blocked" to
    // "blocked".
    ClearBlockedContentSettings(); // do not remove
@@ -299,8 +299,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  
    blink::WebLocalFrame* frame = render_frame()->GetWebFrame();
    if (frame->Parent())
-@@ -523,4 +526,79 @@ void ContentSettingsAgentImpl::ClearBlockedContentSettings() {
-   cached_script_permissions_.clear();
+@@ -490,3 +490,78 @@ void ContentSettingsAgentImpl::ClearBlockedContentSettings() {
  }
  
 +bool ContentSettingsAgentImpl::UpdateOverrides() {

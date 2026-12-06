@@ -64,60 +64,6 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
      this.#jsSourceMapsEnabledSetting.removeChangeListener(this.jsSourceMapsStateChanged, this);
      // Drop all scripts and their source maps, so they don't outlive the target in case something
      // still holds on to this model (e.g. a console message with "Preserve log" enabled).
-diff --git a/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts b/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
---- a/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
-+++ b/third_party/devtools-frontend/src/front_end/generated/InspectorBackendCommands.ts
-@@ -1553,6 +1553,10 @@ inspectorBackend.registerCommand("Debugger.resume", [{"name": "terminateOnResume
- inspectorBackend.registerCommand("Debugger.searchInContent", [{"name": "scriptId", "type": "string", "optional": false, "description": "Id of the script to search in.", "typeRef": "Runtime.ScriptId"}, {"name": "query", "type": "string", "optional": false, "description": "String to search for.", "typeRef": null}, {"name": "caseSensitive", "type": "boolean", "optional": true, "description": "If true, search is case sensitive.", "typeRef": null}, {"name": "isRegex", "type": "boolean", "optional": true, "description": "If true, treats string parameter as regex.", "typeRef": null}], ["result"], "Searches for given string in script content.");
- inspectorBackend.registerCommand("Debugger.setAsyncCallStackDepth", [{"name": "maxDepth", "type": "number", "optional": false, "description": "Maximum depth of async call stacks. Setting to `0` will effectively disable collecting async call stacks (default).", "typeRef": null}], [], "Enables or disables async call stacks tracking.");
- inspectorBackend.registerCommand("Debugger.setBlackboxExecutionContexts", [{"name": "uniqueIds", "type": "array", "optional": false, "description": "Array of execution context unique ids for the debugger to ignore.", "typeRef": "string"}], [], "Replace previous blackbox execution contexts with passed ones. Forces backend to skip stepping/pausing in scripts in these execution contexts. VM will try to leave blackboxed script by performing 'step in' several times, finally resorting to 'step out' if unsuccessful.");
-+inspectorBackend.registerCommand("Debugger.setDebuggerStatementEnabled", [
-+    {"name": "value", "type": "boolean", "optional": false,
-+    "description": "",
-+    "typeRef": null}], [], "");
- inspectorBackend.registerCommand("Debugger.setBlackboxPatterns", [{"name": "patterns", "type": "array", "optional": false, "description": "Array of regexps that will be used to check script url for blackbox state.", "typeRef": "string"}, {"name": "skipAnonymous", "type": "boolean", "optional": true, "description": "If true, also ignore scripts with no source url.", "typeRef": null}], [], "Replace previous blackbox patterns with passed ones. Forces backend to skip stepping/pausing in scripts with url matching one of the patterns. VM will try to leave blackboxed script by performing 'step in' several times, finally resorting to 'step out' if unsuccessful.");
- inspectorBackend.registerCommand("Debugger.setBlackboxedRanges", [{"name": "scriptId", "type": "string", "optional": false, "description": "Id of the script.", "typeRef": "Runtime.ScriptId"}, {"name": "positions", "type": "array", "optional": false, "description": "", "typeRef": "Debugger.ScriptPosition"}], [], "Makes backend skip steps in the script in blackboxed ranges. VM will try leave blacklisted scripts by performing 'step in' several times, finally resorting to 'step out' if unsuccessful. Positions array contains positions where blackbox state is changed. First interval isn't blackboxed. Array should be sorted.");
- inspectorBackend.registerCommand("Debugger.setBreakpoint", [{"name": "location", "type": "object", "optional": false, "description": "Location to set breakpoint in.", "typeRef": "Debugger.Location"}, {"name": "condition", "type": "string", "optional": true, "description": "Expression to use as a breakpoint condition. When specified, debugger will only stop on the breakpoint if this expression evaluates to true.", "typeRef": null}], ["breakpointId", "actualLocation"], "Sets JavaScript breakpoint at a given location.");
-diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts b/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
---- a/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
-+++ b/third_party/devtools-frontend/src/front_end/generated/protocol-mapping.d.ts
-@@ -5580,6 +5580,10 @@ export namespace ProtocolMapping {
-       paramsType: [Protocol.Debugger.SetBlackboxExecutionContextsRequest];
-       returnType: void;
-     };
-+    'Debugger.setDebuggerStatementEnabled': {
-+      paramsType: [Protocol.Debugger.setDebuggerStatementEnabledRequest];
-+      returnType: void;
-+    };
-     /**
-      * Replace previous blackbox patterns with passed ones. Forces backend to skip stepping/pausing in
-      * scripts with url matching one of the patterns. VM will try to leave blackboxed script by
-diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts b/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
---- a/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
-+++ b/third_party/devtools-frontend/src/front_end/generated/protocol-proxy-api.d.ts
-@@ -5041,6 +5041,8 @@ declare namespace ProtocolProxyApi {
-      */
-     invoke_setBlackboxExecutionContexts(params: Protocol.Debugger.SetBlackboxExecutionContextsRequest): Promise<Protocol.ProtocolResponseWithError>;
- 
-+    invoke_setDebuggerStatementEnabled(params: Protocol.Debugger.SetDebuggerStatementEnabledRequest): Promise<Protocol.ProtocolResponseWithError>;
-+
-     /**
-      * Replace previous blackbox patterns with passed ones. Forces backend to skip stepping/pausing in
-      * scripts with url matching one of the patterns. VM will try to leave blackboxed script by
-diff --git a/third_party/devtools-frontend/src/front_end/generated/protocol.ts b/third_party/devtools-frontend/src/front_end/generated/protocol.ts
---- a/third_party/devtools-frontend/src/front_end/generated/protocol.ts
-+++ b/third_party/devtools-frontend/src/front_end/generated/protocol.ts
-@@ -21190,6 +21190,10 @@ export namespace Debugger {
-     uniqueIds: string[];
-   }
- 
-+  export interface SetDebuggerStatementEnabledRequest {
-+    enabled: boolean;
-+  }
-+
-   export interface SetBlackboxPatternsRequest {
-     /**
-      * Array of regexps that will be used to check script url for blackbox state.
 diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 --- a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 +++ b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
@@ -149,36 +95,6 @@ diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-
  SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.pauseOnExceptionEnabledSettingDescriptor, {
    category: Common.Settings.SettingCategory.DEBUGGER,
    options: [
-diff --git a/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json b/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
---- a/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
-+++ b/third_party/devtools-frontend/src/third_party/blink/public/devtools_protocol/browser_protocol.json
-@@ -31829,8 +31829,17 @@
-                             "$ref": "WasmDisassemblyChunk"
-                         }
-                     ]
--                },
--                {
-+                },{
-+                    "name": "setDebuggerStatementEnabled",
-+                    "description": "Enables or disables debugger javascript statement.",
-+                    "parameters": [
-+                        {
-+                            "name": "enabled",
-+                            "description": "Enables or disables debugger javascript statement",
-+                            "type": "boolean"
-+                        }
-+                    ]
-+                },{
-                     "name": "nextWasmDisassemblyChunk",
-                     "description": "Disassemble the next chunk of lines for the module corresponding to the\nstream. If disassembly is complete, this API will invalidate the streamId\nand return an empty chunk. Any subsequent calls for the now invalid stream\nwill return errors.",
-                     "experimental": true,
-@@ -35034,4 +35043,4 @@
-             ]
-         }
-     ]
--}
-\ No newline at end of file
-+}
 diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
 --- a/v8/include/js_protocol.pdl
 +++ b/v8/include/js_protocol.pdl

@@ -545,11 +545,12 @@ diff --git a/chrome/browser/resources/webstore_app/manifest.json b/chrome/browse
 diff --git a/chrome/browser/ui/webui/extensions/extensions_ui.cc b/chrome/browser/ui/webui/extensions/extensions_ui.cc
 --- a/chrome/browser/ui/webui/extensions/extensions_ui.cc
 +++ b/chrome/browser/ui/webui/extensions/extensions_ui.cc
-@@ -18,6 +18,7 @@
+@@ -18,7 +18,8 @@
  #include "base/values.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
 +#include "chrome/browser/extensions/api/developer_private/developer_private_api.h"
+ #include "chrome/browser/enterprise/isolated_mode/isolated_mode_settings_service_factory.h"
  #include "chrome/browser/extensions/permissions_url_constants.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/ui_features.h"
@@ -660,22 +661,25 @@ new file mode 100644
 diff --git a/extensions/browser/api/management/management_api.cc b/extensions/browser/api/management/management_api.cc
 --- a/extensions/browser/api/management/management_api.cc
 +++ b/extensions/browser/api/management/management_api.cc
-@@ -28,6 +28,9 @@
+@@ -28,8 +28,11 @@
  #include "components/supervised_user/core/common/buildflags.h"
  #include "components/supervised_user/core/common/features.h"
  #include "content/public/browser/browser_context.h"
 +#include "content/public/browser/render_frame_host.h"
 +#include "content/public/browser/web_contents.h"
 +#include "content/public/common/url_constants.h"
+ #include "content/public/common/url_constants.h"
  #include "extensions/browser/api/extensions_api_client.h"
  #include "extensions/browser/api/management/management_api_constants.h"
+ #include "extensions/browser/blocklist_extension_prefs.h"
  #include "extensions/browser/disable_reason.h"
-@@ -47,6 +50,7 @@
+@@ -49,7 +49,8 @@
  #include "extensions/common/error_utils.h"
  #include "extensions/common/event_args.h"
  #include "extensions/common/extension.h"
 +#include "extensions/common/extension_features.h"
  #include "extensions/common/extension_id.h"
+ #include "extensions/common/extension_set.h"
  #include "extensions/common/extension_urls.h"
  #include "extensions/common/icons/extension_icon_set.h"
 @@ -110,6 +114,29 @@ std::vector<std::string> CreateWarningsList(const Extension* extension) {
@@ -1148,7 +1152,7 @@ diff --git a/extensions/browser/webstore_installer.cc b/extensions/browser/webst
 diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -285,4 +285,12 @@ BASE_FEATURE(kUseSha256ForExtensionHashes, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -295,7 +295,15 @@ BASE_FEATURE(kUseSha256ForExtensionHashes, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kRestrictGeneratedPathsInWebAccessibleResources,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -1160,6 +1164,9 @@ diff --git a/extensions/common/extension_features.cc b/extensions/common/extensi
 +                "EnableExtensionToChromeStore",
 +                base::FEATURE_DISABLED_BY_DEFAULT);
 +
+ BASE_FEATURE(kRestrictMessagingReceiverFramesToExtensionProcesses,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+ 
  }  // namespace extensions_features
 diff --git a/extensions/common/extension_features.h b/extensions/common/extension_features.h
 --- a/extensions/common/extension_features.h

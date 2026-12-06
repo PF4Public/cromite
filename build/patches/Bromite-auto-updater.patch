@@ -37,13 +37,14 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1477,6 +1477,7 @@ source_set("core") {
+@@ -1476,7 +1476,8 @@ source_set("core") {
        "commerce/android/price_tracking_utils_android.cc",
        "commerce/android/shopping_service_factory_android.cc",
        "composeplate/android/composeplate_utils.cc",
 +      "endpoint_fetcher/endpoint_fetcher_android.cc",
        "icon_loader_android.cc",
        "incognito/android/incognito_utils_android.cc",
+       "incognito/android/incognito_utils_android.h",
        "memory_details_android.cc",
 @@ -1495,6 +1496,7 @@ source_set("core") {
        "//chrome/browser/commerce",
@@ -408,8 +409,7 @@ diff --git a/chrome/browser/ui/lens/lens_overlay_query_controller.cc b/chrome/br
 diff --git a/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc b/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
 --- a/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
 +++ b/components/browser_actuator/internal/transport/upstream_message_client/upstream_message_client.cc
-@@ -98,7 +98,8 @@ ActuatorUpstreamMessage UpstreamMessageClient::SendUpstreamMessage(
-       .SetConsentLevel(signin::ConsentLevel::kSignin);
+@@ -133,6 +133,7 @@ ActuatorUpstreamMessage UpstreamMessageClient::SendUpstreamMessage(
  
    auto fetcher = std::make_unique<endpoint_fetcher::EndpointFetcher>(
 -      url_loader_factory_, identity_manager_, params_builder.Build());
@@ -562,11 +562,14 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
  EndpointFetcher::~EndpointFetcher() = default;
  
  void EndpointFetcher::Fetch(EndpointFetcherCallback endpoint_fetcher_callback) {
-@@ -212,13 +248,10 @@ void EndpointFetcher::PerformHttpRequest(
+@@ -212,16 +212,13 @@ void EndpointFetcher::PerformHttpRequest(
    auto resource_request = std::make_unique<network::ResourceRequest>();
    resource_request->method = GetHttpMethodString(request_params_.http_method());
    resource_request->url = request_params_.url();
 -  resource_request->credentials_mode = GetCredentialsMode();
+   if (request_params_.redirect_mode.has_value()) {
+     resource_request->redirect_mode = *request_params_.redirect_mode;
+   }
 -
 -  if (GetSetSiteForCookies()) {
 -    resource_request->site_for_cookies =
@@ -787,7 +790,7 @@ diff --git a/components/manta/base_provider.cc b/components/manta/base_provider.
 @@ -158,7 +158,7 @@ std::unique_ptr<EndpointFetcher> BaseProvider::CreateEndpointFetcherForDemoMode(
            .SetTimeout(timeout)
            .SetPostData(post_data)
-           .SetChannel(version_info::Channel::STABLE)
+           .SetChannel(provider_params_.chrome_channel)
 -          .Build());
 +          .Build(), annotation_tag);
  }

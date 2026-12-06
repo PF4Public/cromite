@@ -197,8 +197,8 @@ diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resourc
  import {Route, Router} from './router.js';
 +import {setupContentSettingsRoutes} from './site_settings/site_settings_util.js'
  
- /**
-  * Add all of the child routes that originate from the privacy route,
+ // LINT.IfChange(AiSettingsSection)
+ export enum AiSettingsSection {
 @@ -132,6 +133,7 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
      r.SITE_SETTINGS_LOOPBACK_NETWORK =
          r.SITE_SETTINGS.createChild('loopbackNetwork');
@@ -207,9 +207,9 @@ diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resourc
  }
  
  /**
-diff --git a/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html b/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html
---- a/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html
-+++ b/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html
+diff --git a/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html.ts b/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html.ts
+--- a/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html.ts
++++ b/chrome/browser/resources/settings/site_settings/settings_category_default_radio_group.html.ts
 @@ -49,5 +49,17 @@ import {ContentSetting} from './constants.js';
          ?hidden="${!this.blockOptionLabel}"
          no-collapse>
@@ -1126,8 +1126,9 @@ diff --git a/chrome/browser/ui/webui/settings/site_settings_helper.cc b/chrome/b
  #include "components/content_settings/core/common/content_settings.h"
  #include "components/content_settings/core/common/content_settings_pattern.h"
  #include "components/content_settings/core/common/content_settings_types.h"
-@@ -264,13 +266,13 @@ constexpr auto kContentSettingsTypeGroupNames = std::to_array<
+@@ -256,14 +256,14 @@ constexpr auto kContentSettingsTypeGroupNames = std::to_array<
      {ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA, nullptr},
+     {ContentSettingsType::WEBAUTHN_AMBIENT_SIGNIN_DATA, nullptr},
  });
  
 -static_assert(

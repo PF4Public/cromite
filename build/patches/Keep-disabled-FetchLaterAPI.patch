@@ -97,16 +97,15 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_party/blink/renderer/core/fetch/fetch_manager.cc
 --- a/third_party/blink/renderer/core/fetch/fetch_manager.cc
 +++ b/third_party/blink/renderer/core/fetch/fetch_manager.cc
-@@ -279,6 +279,7 @@ class ResponseResolver final : public GarbageCollected<ResponseResolver> {
+@@ -276,6 +276,7 @@ class ResponseResolver final : public GarbageCollected<ResponseResolver> {
    // Rejects the promise with the supplied object.
    void Reject(v8::Local<v8::Value> error);
    void Reject(DOMException*);
 +  void Detach();
  
-   // Rejects the promise with the TypeError exception created at construction
-   // time. Also optionally passes `devtools_request_id`, `issue_id`, and
-@@ -334,6 +335,12 @@ void ResponseResolver::Reject(DOMException* dom_exception) {
-   Clear();
+   // Replaces the pre-created TypeError with one carrying `error_message`
+   // without executing script. Does nothing if the execution context has already
+@@ -349,5 +349,11 @@ void ResponseResolver::Reject(DOMException* dom_exception) {
  }
  
 +void ResponseResolver::Detach() {

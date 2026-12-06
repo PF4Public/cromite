@@ -328,19 +328,3 @@ diff --git a/net/ssl/ssl_config.h b/net/ssl/ssl_config.h
    // An additional boolean to partition the session cache by.
    //
    // TODO(https://crbug.com/775438, https://crbug.com/951205): This should
-diff --git a/third_party/boringssl/src/ssl/s3_both.cc b/third_party/boringssl/src/ssl/s3_both.cc
---- a/third_party/boringssl/src/ssl/s3_both.cc
-+++ b/third_party/boringssl/src/ssl/s3_both.cc
-@@ -98,8 +98,11 @@ bool tls_add_message(SSLImpl *ssl, Array<uint8_t> msg) {
-   // implementations.
-   //
-   // TODO(crbug.com/374991962): See if we can do this uniformly.
-+  bool is_max_send_fragment_changed =
-+          ssl->max_send_fragment != SSL3_RT_MAX_PLAIN_LENGTH;
-   Span<const uint8_t> rest = msg;
--  if (!SSL_is_quic(ssl) && ssl->s3->aead_write_ctx->is_null_cipher()) {
-+  if (is_max_send_fragment_changed ||
-+       (!SSL_is_quic(ssl) && ssl->s3->aead_write_ctx->is_null_cipher())) {
-     while (!rest.empty()) {
-       Span<const uint8_t> chunk =
-           rest.first(std::min(size_t{ssl->max_send_fragment}, rest.size()));

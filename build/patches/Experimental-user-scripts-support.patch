@@ -386,8 +386,9 @@ diff --git a/chrome/renderer/chrome_render_thread_observer.cc b/chrome/renderer/
 diff --git a/components/components_strings.grd b/components/components_strings.grd
 --- a/components/components_strings.grd
 +++ b/components/components_strings.grd
-@@ -342,6 +342,7 @@
+@@ -341,7 +341,8 @@
        <part file="version_ui_strings.grdp" />
+       <part file="web_distiller_strings.grdp" />
        <part file="webapps_strings.grdp" /><part file="cromite_components_strings_grd/placeholder.txt"/>
        <part file="wallet_strings.grdp" />
 +      <part file="user_scripts/strings/userscripts_strings.grdp" />

@@ -277,14 +277,13 @@ diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/
      if (!context.regex_predictions.empty()) {
        context.regex_predictions[i].ApplyTo(form_structure.fields());
      }
-@@ -1159,6 +1167,7 @@
+@@ -1148,5 +1148,6 @@
    }
  }
  
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
  void AutofillManager::SubscribeToMlModelChanges(
      FieldClassificationModelHandler& handler) {
-   switch (handler.optimization_target()) {
 @@ -1182,5 +1191,6 @@
        NOTREACHED();
    }
@@ -296,9 +295,12 @@ diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/
 diff --git a/components/autofill/core/browser/foundations/autofill_manager.h b/components/autofill/core/browser/foundations/autofill_manager.h
 --- a/components/autofill/core/browser/foundations/autofill_manager.h
 +++ b/components/autofill/core/browser/foundations/autofill_manager.h
-@@ -495,7 +495,9 @@
-   // After subscribing, FieldClassificationModelHandler::OnModelUpdated() will
-   // trigger ReparseKnownForms(). There may be a handler for Autofill and/or
+@@ -485,10 +485,12 @@
+ 
+   AutofillDriver& driver() { return *driver_; }
+ 
+   // After subscribing, `FieldClassificationModelHandler::OnModelUpdated()` will
+   // trigger form extraction. There may be a handler for Autofill and/or
    // Password Manager.
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
    void SubscribeToMlModelChanges(FieldClassificationModelHandler& handler);

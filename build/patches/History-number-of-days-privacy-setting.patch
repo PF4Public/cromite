@@ -35,12 +35,12 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -48,6 +48,7 @@
  #include "components/contextual_tasks/public/prefs.h"
- #include "components/dom_distiller/core/pref_names.h"
  #include "components/drive/drive_pref_names.h"
 +#include "components/history/core/common/pref_names.h"
  #include "components/embedder_support/pref_names.h"
  #include "components/language/core/browser/pref_names.h"
  #include "components/live_caption/pref_names.h"
+ #include "components/media_router/common/pref_names.h"
 @@ -316,6 +317,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[::prefs::kSplitViewDragAndDropEnabled] =
        settings_api::PrefType::kBoolean;
@@ -74,25 +74,26 @@ diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/p
    registry->RegisterBooleanPref(prefs::kAllowDeletingBrowserHistory, true);
    registry->RegisterBooleanPref(policy::policy_prefs::kForceGoogleSafeSearch,
                                  false);
-diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
---- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -42,6 +42,15 @@
-         sub-label="$i18n{siteSettingsSublabel}"
-         @click="${this.onSiteSettingsLinkRowClick_}"
-         role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
-+    <div class="cr-row">
-+      <div class="flex cr-padded-text" aria-hidden="true">
-+        $i18n{expireHistory}
-+      </div>
-+      <settings-dropdown-menu id="expireDaysThreshold" label="$i18n{expireHistory}"
-+          pref="{{prefs.history.expire_days_threshold}}"
-+          menu-options="[[historyExpireDaysThresholdOptions_]]">
-+      </settings-dropdown-menu>
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -49,7 +49,16 @@
+       sub-label="$i18n{siteSettingsSublabel}"
+       @click="${this.onSiteSettingsLinkRowClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
++  <div class="cr-row">
++    <div class="flex cr-padded-text" aria-hidden="true">
++      $i18n{expireHistory}
 +    </div>
-     <cr-toast id="deleteBrowsingDataToast" duration="5000">
-       <div>${this.dbdDeletionConfirmationToastLabel_}</div>
-     </cr-toast>
++    <settings-dropdown-menu id="expireDaysThreshold" label="$i18n{expireHistory}"
++        pref="{{prefs.history.expire_days_threshold}}"
++        menu-options="[[historyExpireDaysThresholdOptions_]]">
++    </settings-dropdown-menu>
++  </div>
+   <cr-toast id="deleteBrowsingDataToast" duration="5000">
+     <div>${this.dbdDeletionConfirmationToastLabel_}</div>
+   </cr-toast>
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
@@ -164,7 +165,7 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
  
    // Remove all readers, just in case this was method was called before.
    readers_.clear();
-@@ -407,6 +407,11 @@ void ExpireHistoryBackend::StartExpiringOldStuff(
+@@ -419,6 +419,11 @@ void ExpireHistoryBackend::StartExpiringOldStuff(
    ScheduleExpire();
  }
  
@@ -174,9 +175,9 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
 +}
 +
  void ExpireHistoryBackend::DeleteFaviconsIfPossible(DeleteEffects* effects) {
-   if (!favicon_db_)
+   if (!favicon_db_) {
      return;
-@@ -655,6 +660,12 @@ void ExpireHistoryBackend::DoExpireIteration() {
+@@ -675,9 +675,15 @@ void ExpireHistoryBackend::DoExpireIteration() {
      return;
    }
  
@@ -187,8 +188,11 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
 +    return;
 +
    const ExpiringVisitsReader* reader = work_queue_.front();
-   bool more_to_expire = ExpireSomeOldHistory(
-       GetCurrentExpirationTime(), reader, kNumExpirePerIteration);
+   bool more_to_expire = ExpireSomeOldHistory(GetCurrentExpirationTime(), reader,
+                                              kNumExpirePerIteration);
+ 
+   work_queue_.pop();
+   if (more_to_expire) {
 diff --git a/components/history/core/browser/expire_history_backend.h b/components/history/core/browser/expire_history_backend.h
 --- a/components/history/core/browser/expire_history_backend.h
 +++ b/components/history/core/browser/expire_history_backend.h
@@ -372,18 +376,6 @@ diff --git a/components/history/core/common/pref_names.h b/components/history/co
  extern const char kAllowDeletingBrowserHistory[];
  
  }  // namespace prefs
-diff --git a/components/history_embeddings/core/sql_database.cc b/components/history_embeddings/core/sql_database.cc
---- a/components/history_embeddings/core/sql_database.cc
-+++ b/components/history_embeddings/core/sql_database.cc
-@@ -180,7 +180,7 @@ sql::InitStatus SqlDatabase::InitInternal(const base::FilePath& storage_dir,
-   // Chrome is running, but it's possible to miss events or start Chrome after
-   // some down time, so this prevents long term accidental retention edge cases.
-   DeleteExpiredData(/*expiration_time=*/base::Time::Now() -
--                    base::Days(history::HistoryBackend::kExpireDaysThreshold));
-+                    base::Days(/*kExpireDaysThreshold*/ 90));
- 
-   // It's possible to get here without `embedder_metadata_` if forcing for
-   // data deletion. In that case, don't check or change meta table.
 diff --git a/components/omnibox/browser/shortcuts_backend.cc b/components/omnibox/browser/shortcuts_backend.cc
 --- a/components/omnibox/browser/shortcuts_backend.cc
 +++ b/components/omnibox/browser/shortcuts_backend.cc

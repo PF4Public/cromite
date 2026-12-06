@@ -133,8 +133,7 @@ diff --git a/chrome/browser/actor/BUILD.gn b/chrome/browser/actor/BUILD.gn
 diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
-@@ -372,7 +372,7 @@ source_set("unit_tests") {
-     ":test_support",
+@@ -352,6 +352,6 @@ source_set("unit_tests") {
      "//base",
      "//base/test:test_support",
 -    "//chrome/browser/ai",
@@ -281,17 +280,6 @@ diff --git a/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_
  }
  
  ExperimentalAiDataGetApcSnapshotFunction::
-diff --git a/chrome/browser/history_embeddings/history_embeddings_utils.cc b/chrome/browser/history_embeddings/history_embeddings_utils.cc
---- a/chrome/browser/history_embeddings/history_embeddings_utils.cc
-+++ b/chrome/browser/history_embeddings/history_embeddings_utils.cc
-@@ -51,6 +51,7 @@ bool IsCountryAndLocale(const std::string& country, const std::string& locale) {
- 
- // These are the kill switches for the launched history embeddings features.
- BASE_FEATURE(kLaunchedHistoryEmbeddings, base::FEATURE_DISABLED_BY_DEFAULT);
-+SET_CROMITE_FEATURE_DISABLED(kLaunchedHistoryEmbeddings);
- 
- bool IsHistoryEmbeddingsEnabledForProfile(Profile* profile) {
-   if (!IsHistoryEmbeddingsFeatureEnabled()) {
 diff --git a/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc b/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
 --- a/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
 +++ b/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
@@ -357,12 +345,21 @@ diff --git a/chrome/browser/optimization_guide/optimization_guide_keyed_service.
    }
  
   private:
-@@ -395,13 +384,6 @@ void OptimizationGuideKeyedService::InitializeModelExecution(Profile* profile) {
-         "HistorySearch");
+@@ -367,22 +367,6 @@
+     }
    }
  
 -  model_execution_manager_ = std::make_unique<ModelExecutionManager>(
--      url_loader_factory, IdentityManagerFactory::GetForProfile(profile),
+-      url_loader_factory,
+-      base::BindRepeating(
+-          [](base::WeakPtr<Profile> profile)
+-              -> network::mojom::NetworkContext* {
+-            return profile ? profile->GetDefaultStoragePartition()
+-                                 ->GetNetworkContext()
+-                           : nullptr;
+-          },
+-          profile->GetWeakPtr()),
+-      IdentityManagerFactory::GetForProfile(profile),
 -      std::make_unique<ModelExecutionDelegate>(browser_context_),
 -      optimization_guide_logger_.get(),
 -      model_quality_logs_uploader_service_
@@ -406,7 +403,7 @@ diff --git a/chrome/browser/optimization_guide/optimization_guide_keyed_service.
  }
  
  std::unique_ptr<optimization_guide::RemoteModelExecutionSession>
-@@ -676,84 +652,33 @@ bool OptimizationGuideKeyedService::
+@@ -666,83 +666,32 @@ bool OptimizationGuideKeyedService::
    if (!model_execution_features_controller_) {
      return false;
    }
@@ -494,7 +491,6 @@ diff --git a/chrome/browser/optimization_guide/optimization_guide_keyed_service.
 -  model_execution_features_controller_->RemoveObserver(observer);
  }
  
- void OptimizationGuideKeyedService::
 diff --git a/chrome/browser/permissions/one_time_permissions_tracker.cc b/chrome/browser/permissions/one_time_permissions_tracker.cc
 --- a/chrome/browser/permissions/one_time_permissions_tracker.cc
 +++ b/chrome/browser/permissions/one_time_permissions_tracker.cc
@@ -1154,20 +1150,6 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.h b/chrome/browser
    void HandleReloadPolicies(const base::ListValue& args);
    void HandleSetLocalTestPolicies(const base::ListValue& args);
    void HandleRevertLocalTestPolicies(const base::ListValue& args);
-diff --git a/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc b/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
---- a/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
-+++ b/chrome/renderer/accessibility/read_anything/read_anything_app_controller.cc
-@@ -2738,8 +2738,10 @@ std::u16string ReadAnythingAppController::GetCurrentTextContent() {
- }
- 
- void ReadAnythingAppController::PreprocessTextForSpeech() {
-+#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
-   read_aloud_model_.PreprocessTextForSpeech(IsPdf(), model_.IsDocs(),
-                                             model_.GetCurrentlyVisibleNodes());
-+#endif
- }
- 
- void ReadAnythingAppController::MovePositionToNextGranularity() {
 diff --git a/components/autofill/core/browser/BUILD.gn b/components/autofill/core/browser/BUILD.gn
 --- a/components/autofill/core/browser/BUILD.gn
 +++ b/components/autofill/core/browser/BUILD.gn
@@ -1353,15 +1335,16 @@ diff --git a/components/embedder_support/content_settings_utils.cc b/components/
 diff --git a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
 --- a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
 +++ b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
-@@ -40,6 +40,7 @@ PageCategoryClassifierBridgeImpl::GetUsageMode() const {
+@@ -38,7 +38,8 @@
  
  void PageCategoryClassifierBridgeImpl::OnPageEmbeddingsAvailable(
-     content::Page& page) {
+     content::Page& page,
+     const std::vector<PassageEmbedding>& embeddings) {
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
-   std::vector<PassageEmbedding> embeddings =
-       page_embeddings_service_->GetEmbeddings(page);
- 
-@@ -57,6 +58,7 @@ void PageCategoryClassifierBridgeImpl::OnPageEmbeddingsAvailable(
+   std::optional<passage_embeddings::Embedding> title_url_embedding;
+   std::vector<passage_embeddings::Embedding> passage_embeddings;
+   for (const PassageEmbedding& embedding : embeddings) {
+@@ -52,6 +53,7 @@
        page.GetMainDocument().GetLastCommittedURL(),
        page.GetMainDocument().GetPageUkmSourceId(),
        std::move(title_url_embedding), std::move(passage_embeddings));
@@ -1369,17 +1352,6 @@ diff --git a/components/page_content_annotations/content/page_category_classifie
  }
  
  }  // namespace page_content_annotations
-diff --git a/components/page_content_annotations/content/page_category_classifier_bridge_impl.h b/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
---- a/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
-+++ b/components/page_content_annotations/content/page_category_classifier_bridge_impl.h
-@@ -7,6 +7,7 @@
- 
- #include "base/memory/raw_ref.h"
- #include "base/scoped_observation.h"
-+#include "components/optimization_guide/machine_learning_tflite_buildflags.h"
- #include "components/page_content_annotations/content/page_embeddings_service.h"
- #include "components/page_content_annotations/core/page_category_classifier_bridge.h"
- 
 diff --git a/components/password_manager/core/browser/hsts_query.cc b/components/password_manager/core/browser/hsts_query.cc
 --- a/components/password_manager/core/browser/hsts_query.cc
 +++ b/components/password_manager/core/browser/hsts_query.cc
@@ -2638,9 +2610,9 @@ diff --git a/third_party/blink/renderer/core/workers/threaded_worklet_messaging_
          /*parent_devtools_token=*/
          client_provided_global_scope_creation_params->devtools_token,
          /*worker_settings=*/nullptr,
-@@ -139,6 +141,7 @@ void ThreadedWorkletMessagingProxy::Initialize(
-           window->GetSecurityOrigin(), window->IsSecureContext(),
-           window->GetHttpsState(), worker_clients,
+@@ -142,6 +142,7 @@
+           window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+           window->IsSecureContext(), window->GetHttpsState(), worker_clients,
            frame_client->CreateWorkerContentSettingsClient(),
 +          window->AddressSpace(),
            OriginTrialContext::GetInheritedTrialFeatures(window).get(),
@@ -2954,8 +2926,9 @@ diff --git a/third_party/blink/renderer/modules/worklet/worklet_thread_test_comm
  #include "third_party/blink/public/mojom/script/script_type.mojom-blink.h"
  #include "third_party/blink/renderer/core/dom/document.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
-@@ -37,7 +38,7 @@ CreateAnimationAndPaintWorkletThread(
+@@ -37,8 +37,8 @@ CreateAnimationAndPaintWorkletThread(
            Vector<network::mojom::blink::ContentSecurityPolicyPtr>(),
+           /*outside_settings_reporter=*/mojo::NullRemote(),
            window->GetReferrerPolicy(), window->GetSecurityOrigin(),
            window->IsSecureContext(), window->GetHttpsState(), clients,
 -          nullptr /* content_settings_client */,

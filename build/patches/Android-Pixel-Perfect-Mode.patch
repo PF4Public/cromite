@@ -847,8 +847,7 @@ diff --git a/content/browser/web_contents/web_contents_android.h b/content/brows
 diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.cc
 --- a/content/child/runtime_features.cc
 +++ b/content/child/runtime_features.cc
-@@ -416,6 +416,11 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
-       !command_line.HasSwitch(switches::kFingerprintingCanvasImageDataNoise));
+@@ -413,5 +413,10 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
    // CAUTION: Only add custom enabling logic here if it cannot
    // be covered by the other functions.
 +  if (base::FeatureList::IsEnabled(features::kPixelPerfect)) {
@@ -1048,13 +1047,15 @@ diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_p
    }
  
    GetPageScaleConstraintsSet().DidChangeInitialContainingBlockSize(icb_size);
-@@ -1363,7 +1374,8 @@ void WebViewImpl::DidUpdateBrowserControls() {
+@@ -1412,8 +1412,9 @@ void WebViewImpl::DidUpdateBrowserControls() {
      ResizeViewportAnchor::ResizeScope resize_scope(*resize_viewport_anchor_);
  
      visual_viewport.SetBrowserControlsAdjustment(
--        GetBrowserControls().UnreportedSizeAdjustment());
-+        GetBrowserControls().UnreportedSizeAdjustment(),
-+        BrowserControlScaleFactor());
+-        GetBrowserControls().UnreportedSizeAdjustment() +
+-        GetBrowserControls().UnreportedBottomSizeAdjustment());
++         GetBrowserControls().UnreportedSizeAdjustment() +
++         GetBrowserControls().UnreportedBottomSizeAdjustment(),
++         BrowserControlScaleFactor());
    }
  }
  
@@ -1347,24 +1348,13 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
  
    if (ForMainFrame()) {
      if (size_ != new_size) {
-@@ -2150,6 +2165,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
-           size_.value(),
-           widget_base_->DIPsToCeiledBlinkSpace(
-               widget_base_->VisibleViewportSize()),
-+          visual_properties.compositor_viewport_pixel_rect_real.size(),
-+          visual_properties.browser_controls_scale_factor,
-           visual_properties.browser_controls_params);
-       return;
-     }
-@@ -2183,6 +2200,8 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
- 
+@@ -2241,4 +2241,6 @@ void WebFrameWidgetImpl::ApplyVisualPropertiesSizing(
        View()->ResizeWithBrowserControls(
            size_.value(), widget_base_->VisibleViewportSize(),
-+          visual_properties.compositor_viewport_pixel_rect_real.size(),
-+          visual_properties.browser_controls_scale_factor,
++           visual_properties.compositor_viewport_pixel_rect_real.size(),
++           visual_properties.browser_controls_scale_factor,
            visual_properties.browser_controls_params);
      }
- 
 @@ -2570,6 +2589,8 @@ void WebFrameWidgetImpl::SetZoomInternal(double zoom_level,
            device_scale_factor *
            static_cast<float>(View()->ZoomLevelToZoomFactor(zoom_level)) *
@@ -1394,9 +1384,10 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
  
    // Only propagate page scale from the main frame.
    if (ForMainFrame()) {
-@@ -5581,7 +5604,10 @@ void WebFrameWidgetImpl::OrientationChanged() {
+@@ -5831,8 +5831,11 @@ void WebFrameWidgetImpl::OrientationChanged() {
  void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
-     const display::ScreenInfos& previous_original_screen_infos) {
+     const display::ScreenInfos& previous_original_screen_infos,
+     const display::ScreenInfos& previous_effective_screen_infos) {
    display::ScreenInfo screen_info = widget_base_->GetScreenInfo();
 -  View()->SetZoomFactorForDeviceScaleFactor(screen_info.device_scale_factor,
 +  float device_scale_factor = screen_info.device_scale_factor;
@@ -1483,20 +1474,6 @@ diff --git a/third_party/blink/renderer/core/inspector/inspector_emulation_agent
  
    return protocol::Response::Success();
  }
-diff --git a/third_party/blink/renderer/core/page/page.cc b/third_party/blink/renderer/core/page/page.cc
---- a/third_party/blink/renderer/core/page/page.cc
-+++ b/third_party/blink/renderer/core/page/page.cc
-@@ -1295,6 +1295,10 @@ void Page::CalculateEmulatedScreenSetting(LocalFrame* frame, bool force) {
-     isEnabled = false;
-     force = false;
-   }
-+  if (RuntimeEnabledFeatures::PixelPerfectEnabled()) {
-+    isEnabled = false;
-+    force = false;
-+  }
-   if (isEnabled || force) {
-     // this is the maximum (and minimum) value which in percentage
-     // corresponds to +- 0.03%
 diff --git a/third_party/blink/renderer/core/page/viewport_description.cc b/third_party/blink/renderer/core/page/viewport_description.cc
 --- a/third_party/blink/renderer/core/page/viewport_description.cc
 +++ b/third_party/blink/renderer/core/page/viewport_description.cc

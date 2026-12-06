@@ -28,19 +28,19 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/base/allocator/partition_alloc_features.cc b/base/allocator/partition_alloc_features.cc
 --- a/base/allocator/partition_alloc_features.cc
 +++ b/base/allocator/partition_alloc_features.cc
-@@ -100,6 +100,7 @@ BASE_FEATURE_PARAM(int,
-                    partition_alloc::internal::SlotSpanRingMaxSize::kMedium);
+@@ -107,5 +107,6 @@ BASE_FEATURE_PARAM(int,
  
  BASE_FEATURE(kPartitionAllocWithAdvancedChecks, FEATURE_ENABLED_BY_DEFAULT);
 +SET_CROMITE_FEATURE_ENABLED(kPartitionAllocWithAdvancedChecks);
  constexpr FeatureParam<PartitionAllocWithAdvancedChecksEnabledProcesses>::Option
      kPartitionAllocWithAdvancedChecksEnabledProcessesOptions[] = {
          {PartitionAllocWithAdvancedChecksEnabledProcesses::kBrowserOnly,
-@@ -177,6 +178,7 @@ BASE_FEATURE(kPartitionAllocBackupRefPtr,
+@@ -181,7 +181,8 @@ BASE_FEATURE(kPartitionAllocBackupRefPtr,
               FEATURE_DISABLED_BY_DEFAULT
- #endif
+ #endif  // PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_FEATURE_FLAG) ||
+         // PA_BUILDFLAG(USE_ASAN_BACKUP_REF_PTR)
  );
-+SET_CROMITE_FEATURE_ENABLED(kPartitionAllocBackupRefPtr);
++ SET_CROMITE_FEATURE_ENABLED(kPartitionAllocBackupRefPtr);
  
  constexpr FeatureParam<BackupRefPtrEnabledProcesses>::Option
      kBackupRefPtrEnabledProcessesOptions[] = {
@@ -221,10 +221,11 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/platform/wtf/allocator/partitions.cc b/third_party/blink/renderer/platform/wtf/allocator/partitions.cc
 --- a/third_party/blink/renderer/platform/wtf/allocator/partitions.cc
 +++ b/third_party/blink/renderer/platform/wtf/allocator/partitions.cc
-@@ -87,16 +87,8 @@ partition_alloc::PartitionOptions PartitionOptionsFromFeatures() {
+@@ -87,18 +87,10 @@ partition_alloc::PartitionOptions PartitionOptionsFromFeatures() {
    using partition_alloc::PartitionOptions;
  
- #if PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_SUPPORT)
+ #if PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_SUPPORT) || \
+     PA_BUILDFLAG(USE_ASAN_BACKUP_REF_PTR)
 -  const auto brp_mode = base::features::kBackupRefPtrModeParam.Get();
 -  const bool process_affected_by_brp_flag =
 -      base::features::kBackupRefPtrEnabledProcessesParam.Get() ==
@@ -236,6 +237,7 @@ diff --git a/third_party/blink/renderer/platform/wtf/allocator/partitions.cc b/t
 -                          (brp_mode == BackupRefPtrMode::kEnabled) &&
 -                          process_affected_by_brp_flag;
 +                              base::features::kPartitionAllocBackupRefPtr);
- #else  // PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_SUPPORT)
-   const bool enable_brp = false;
- #endif
+ #else   // PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_SUPPORT) ||
+         // PA_BUILDFLAG(USE_ASAN_BACKUP_REF_PTR)
+   constexpr bool enable_brp = false;
+ #endif  // PA_BUILDFLAG(ENABLE_BACKUP_REF_PTR_SUPPORT) ||

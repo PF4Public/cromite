@@ -269,7 +269,7 @@ diff --git a/third_party/blink/renderer/core/loader/frame_load_request.cc b/thir
  #include "third_party/blink/renderer/core/fileapi/public_url_manager.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
  #include "third_party/blink/renderer/core/frame/local_frame.h"
-@@ -179,6 +180,14 @@ void FrameLoadRequest::ResolveBlobURLIfNeeded() {
+@@ -179,9 +179,17 @@ void FrameLoadRequest::ResolveBlobURLIfNeeded() {
  const AtomicString& FrameLoadRequest::CleanNavigationTarget(
      const AtomicString& target) const {
    if (ContainsNewLineAndLessThan(target)) {
@@ -283,7 +283,10 @@ diff --git a/third_party/blink/renderer/core/loader/frame_load_request.cc b/thir
 +    }
      LogDanglingMarkupHistogram(origin_window_, target);
      if (RuntimeEnabledFeatures::RemoveDanglingMarkupInTargetEnabled()) {
-       DEFINE_STATIC_LOCAL(const AtomicString, blank, ("_blank"));
+       DEFINE_STATIC_LOCAL(const AtomicString, blank,
+                           (AtomicString::FromLiteral<"_blank">()));
+       return blank;
+     }
 diff --git a/third_party/blink/renderer/core/page/frame_tree.cc b/third_party/blink/renderer/core/page/frame_tree.cc
 --- a/third_party/blink/renderer/core/page/frame_tree.cc
 +++ b/third_party/blink/renderer/core/page/frame_tree.cc

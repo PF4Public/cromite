@@ -95,7 +95,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  // If a font name in prefs default values starts with a comma, consider it's a
  // comma-separated font list and resolve it to the first available font.
  #define PREFS_FONT_LIST 1
-@@ -471,9 +470,9 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -488,12 +488,12 @@ void PrefsTabHelper::RegisterProfilePrefs(
          value = gfx::FontList::FirstAvailableOrFirst(value);
        }
  #else   // !PREFS_FONT_LIST
@@ -106,8 +106,11 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
 +      //     << "This platform doesn't support default font lists. "
 +      //     << pref.pref_name << "=" << value;
  #endif  // PREFS_FONT_LIST
-       registry->RegisterStringPref(pref.pref_name, value);
-       fonts_with_defaults.insert(pref.pref_name);
+       registry->RegisterStringPref(pref.pref_name, std::move(value));
+       fonts_with_defaults.push_back(pref.pref_name);
+     }
+   }
+ 
 diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
@@ -987,8 +990,9 @@ diff --git a/third_party/skia/src/ports/SkFontMgr_android.cpp b/third_party/skia
  #include "include/private/SkFixed.h"
  #include "include/private/SkTArray.h"
  #include "include/private/SkTDArray.h"
-@@ -27,6 +28,7 @@
+@@ -27,7 +27,8 @@
  #include "src/core/SkTypefaceCache.h"
+ #include "src/partition_alloc/raw_ptr.h"
  #include "src/ports/SkFontMgr_android_parser.h"
  #include "src/ports/SkTypeface_proxy.h"
 +#include "src/ports/SkFontScanner_FreeType_priv.h"

@@ -119,16 +119,15 @@ diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
        "//chrome/browser/sync",
        "//chrome/browser/task_manager",
        "//chrome/browser/translate",
-@@ -946,6 +947,7 @@ if (!is_android) {
+@@ -938,4 +938,5 @@
        "//components/browsing_data/content",
        "//components/commerce/core:pref_names",
        "//components/commerce/core:utils",
 +      "//components/content_settings/core/browser:browser",
-       "//components/dom_distiller/core",
        "//components/embedder_support:user_agent",
-       "//components/favicon/core",
-@@ -1383,7 +1385,7 @@ if (!is_android) {
+@@ -1371,8 +1371,8 @@ if (!is_android) {
        "//chrome/app:generated_resources",
+       "//chrome/browser:browser_process",
        "//chrome/browser:buildflags",
        "//chrome/browser:defaults",
 -      "//chrome/browser/ai",

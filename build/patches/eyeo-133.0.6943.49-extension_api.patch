@@ -1144,7 +1144,7 @@ diff --git a/chrome/browser/extensions/api/api_browser_context_keyed_service_fac
  
  #include "build/build_config.h"
  #include "chrome/browser/extensions/api/bookmarks/bookmarks_api.h"
-@@ -34,10 +38,12 @@
+@@ -35,9 +39,11 @@
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #include "build/chromeos_buildflags.h"
  #include "chrome/browser/extensions/api/activity_log_private/activity_log_private_api.h"
@@ -1154,7 +1154,6 @@ diff --git a/chrome/browser/extensions/api/api_browser_context_keyed_service_fac
  #include "chrome/browser/extensions/api/braille_display_private/braille_display_private_api.h"
  #include "chrome/browser/extensions/api/enterprise_reporting_private/enterprise_reporting_private_event_router.h"
 +#include "chrome/browser/extensions/api/eyeo_filtering_private/eyeo_filtering_private_api.h"
- #include "chrome/browser/extensions/api/image_writer_private/operation_manager.h"
  #include "chrome/browser/extensions/api/language_settings_private/language_settings_private_delegate_factory.h"
  #include "chrome/browser/extensions/api/networking_private/networking_private_ui_delegate_factory_impl.h"
 @@ -109,6 +115,8 @@ void EnsureApiBrowserContextKeyedServiceFactoriesBuilt() {

@@ -378,22 +378,18 @@ diff --git a/DEPS b/DEPS
    'aomedia_git': 'https://aomedia.googlesource.com',
    'boringssl_git': 'https://boringssl.googlesource.com',
    'chrome_git': 'https://chrome-internal.googlesource.com',
-@@ -541,8 +542,14 @@ vars = {
-   # the commit queue can handle CLs rolling feed
-   # and whatever else without interference from each other.
-   'clang_format_revision':    '9f796802e5d633c96dbe97e0b6683d5e62594f9f',
-+  # Three lines of non-changing comments so that
-+  # the commit queue can handle CLs rolling feed
-+
+@@ -535,6 +535,10 @@ vars = {
+   'clang_format_revision':    'a5bc718d465e842f6e637749a718748284b5ef80',
++   # Three lines of non-changing comments so that
++   # the commit queue can handle CLs rolling feed
++   # and whatever else without interference from each other.
++   'eyeo_snippets_revision': 'v2.0.0',
    # Three lines of non-changing comments so that
    # the commit queue can handle CLs rolling feed
-+  # and whatever else without interference from each other.
-+  'eyeo_snippets_revision': 'v2.0.0',
-+
    # and whatever else without interference from each other.
    'highway_revision': '2607d3b5b0113992fe84d3848859eae13b3b52c1',
    # Three lines of non-changing comments so that
-@@ -1790,6 +1797,10 @@ deps = {
+@@ -1772,6 +1777,10 @@ deps = {
      'condition': 'checkout_android and checkout_src_internal',
    },
  
@@ -402,7 +398,7 @@ diff --git a/DEPS b/DEPS
 +  },
 +
    'src/docs/website': {
-     'url': Var('chromium_git') + '/website.git' + '@' + '47ee94275c3b0ad9a38c6724bd11eefba4b616ba',
+     'url': Var('chromium_git') + '/website.git' + '@' + 'd8303f620f61ba5c155466d46501d1c3e096c699',
    },
 diff --git a/LICENSE b/LICENSE
 --- a/LICENSE
@@ -429,8 +425,7 @@ diff --git a/LICENSE b/LICENSE
 diff --git a/README.md b/README.md
 --- a/README.md
 +++ b/README.md
-@@ -21,3 +21,15 @@ code should be in subdirectories of the product.
- 
+@@ -20,2 +20,14 @@ code should be in subdirectories of the product.
  
  If you found a bug, please file it at https://crbug.com/new.
 +
@@ -50088,12 +50083,13 @@ diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
    }
  
    if (is_mac) {
-@@ -331,6 +339,8 @@ static_library("content_shell_lib") {
+@@ -331,7 +331,9 @@ static_library("content_shell_lib") {
      ":shell_controller_mojom",
      "//base",
      "//base:base_static",
 +    "//components/adblock/content:browser",
 +    "//components/adblock/core/common",
+     "//base:i18n",
      "//components/cdm/renderer",
      "//components/custom_handlers",
      "//components/custom_handlers:test_support",
@@ -50375,19 +50371,21 @@ diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
  #include "content/shell/browser/shell_content_browser_client.h"
  #include "content/shell/browser/shell_devtools_frontend.h"
  #include "content/shell/browser/shell_javascript_dialog_manager.h"
-@@ -88,6 +91,12 @@ Shell::Shell(std::unique_ptr<WebContents> web_contents,
- 
-   windows_.push_back(this);
- 
+@@ -106,7 +106,14 @@ Shell::Shell(std::unique_ptr<WebContents> web_contents,
+     g_windows = new std::vector<raw_ptr<Shell>>();
+   }
+   g_windows->push_back(this);
++
 +  content::BrowserContext* browser_context =
 +      ShellContentBrowserClient::Get()->browser_context();
 +  adblock::EnsureBackgroundServicesStarted(browser_context);
 +  adblock::RegisterAdblockWebContentObserver<
 +      adblock::AdblockWebContentObserver>(web_contents_.get(), browser_context);
 +
-   if (shell_created_callback_)
-     std::move(shell_created_callback_).Run(this);
- }
+ 
+   if (g_shell_created_callback) {
+     base::OnceCallback<void(Shell*)> callback =
+         std::move(*g_shell_created_callback);
 diff --git a/content/shell/browser/shell_browser_context.h b/content/shell/browser/shell_browser_context.h
 --- a/content/shell/browser/shell_browser_context.h
 +++ b/content/shell/browser/shell_browser_context.h
@@ -50691,16 +50689,16 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc b
  
  #include "third_party/blink/renderer/core/frame/local_frame_mojo_handler.h"
  
-@@ -373,6 +377,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
-                     WrapWeakPersistent(this)));
+@@ -375,6 +375,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
+       WrapWeakPersistent(this)));
  }
  
 +void LocalFrameMojoHandler::InsertAbpElemhideStylesheet(
-+    const String& stylesheet) {
-+  WebLocalFrameImpl* web_frame = WebLocalFrameImpl::FromFrame(frame_);
-+  DCHECK(web_frame);
-+  web_frame->GetDocument().InsertAbpElemhideStylesheet(stylesheet, nullptr,
-+                                                       WebCssOrigin::kUser);
++const String& stylesheet) {
++WebLocalFrameImpl* web_frame = WebLocalFrameImpl::FromFrame(frame_);
++DCHECK(web_frame);
++web_frame->GetDocument().InsertAbpElemhideStylesheet(stylesheet, nullptr,
++                                         WebCssOrigin::kUser);
 +}
 +
  void LocalFrameMojoHandler::Trace(Visitor* visitor) const {
@@ -51410,7 +51408,7 @@ diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_
  # This file is used to assign starting resource ids for resources and strings
  # used by Chromium.  This is done to ensure that resource ids are unique
  # across all the grd files.  If you are adding a new grd file, please add
-@@ -1423,6 +1427,14 @@
+@@ -1427,6 +1431,14 @@
    "components/user_scripts/browser/resources/browser_resources.grd": {
      "includes": [7625],
    },

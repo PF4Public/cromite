@@ -48,16 +48,7 @@ diff --git a/chrome/browser/privacy_sandbox/privacy_sandbox_service_impl.cc b/ch
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
-@@ -862,8 +862,6 @@ if (is_android) {
-       "//components/privacy_sandbox/privacy_sandbox_attestations",
-       "//components/privacy_sandbox/privacy_sandbox_attestations:metrics",
-       "//components/privacy_sandbox/privacy_sandbox_attestations:test_support",
--      "//components/privacy_sandbox/privacy_sandbox_attestations/preload",
--      "//components/privacy_sandbox/privacy_sandbox_attestations/preload:privacy_sandbox_attestations_assets",
-       "//components/privacy_sandbox/privacy_sandbox_attestations/proto",
-       "//components/qr_code_generator:bitmap_generator",
-       "//components/safe_browsing/content/common:interfaces",
-@@ -1229,7 +1227,7 @@ if (!is_android) {
+@@ -1227,7 +1227,7 @@ if (!is_android) {
        "//chrome/browser/accessibility/phrase_segmentation:browser_tests",
        "//chrome/browser/actor:browser_tests",
        "//chrome/browser/actor/ui:browser_tests",
@@ -66,7 +57,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
        "//chrome/browser/autocomplete:browser_tests",
        "//chrome/browser/autofill:browser_tests",
        "//chrome/browser/back_forward_cache:browser_tests",
-@@ -1275,7 +1273,7 @@ if (!is_android) {
+@@ -1272,7 +1272,7 @@ if (!is_android) {
        "//chrome/browser/file_system_access:browser_tests",
        "//chrome/browser/first_run:browser_tests",
        "//chrome/browser/geolocation:browser_tests",
@@ -75,7 +66,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
        "//chrome/browser/headless:browser_tests",
        "//chrome/browser/heavy_ad_intervention:browser_tests",
        "//chrome/browser/hid:browser_tests",
-@@ -2632,7 +2630,6 @@ test("unit_tests") {
+@@ -2546,7 +2546,6 @@ test("unit_tests") {
      "//chrome/browser/file_system_access:unit_tests",
      "//chrome/browser/gcm:unit_tests",
      "//chrome/browser/glic:unit_tests",
@@ -83,65 +74,19 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
      "//chrome/browser/hid:unit_tests",
      "//chrome/browser/history:unit_tests",
      "//chrome/browser/history_clusters:unit_tests",
-@@ -3918,7 +3915,7 @@ if (!is_android && !is_chromeos_device) {
-       ":test_support",
-       ":test_support_ui",
+@@ -3778,7 +3778,7 @@ if (!is_android && !is_chromeos_device) {
+
+     deps = [
        "//chrome/browser/actor/ui:interactive_ui_tests",
 -      "//chrome/browser/ai:interactive_ui_tests",
 +      # "//chrome/browser/ai:interactive_ui_tests",
        "//chrome/browser/autofill:interactive_ui_tests",
        "//chrome/browser/contextual_tasks:interactive_ui_tests",
        "//chrome/browser/devtools:interactive_ui_tests",
-diff --git a/components/privacy_sandbox/privacy_sandbox_attestations/BUILD.gn b/components/privacy_sandbox/privacy_sandbox_attestations/BUILD.gn
---- a/components/privacy_sandbox/privacy_sandbox_attestations/BUILD.gn
-+++ b/components/privacy_sandbox/privacy_sandbox_attestations/BUILD.gn
-@@ -25,12 +25,6 @@ if (use_blink) {
-       "//content/public/browser",
-     ]
- 
--    if (is_android) {
--      deps += [
--        "//components/privacy_sandbox/privacy_sandbox_attestations/preload",
--      ]
--    }
--
-     public_deps = [
-       "//base",
-       "//build:buildflag_header_h",
-diff --git a/components/privacy_sandbox/privacy_sandbox_attestations/preload/BUILD.gn b/components/privacy_sandbox/privacy_sandbox_attestations/preload/BUILD.gn
---- a/components/privacy_sandbox/privacy_sandbox_attestations/preload/BUILD.gn
-+++ b/components/privacy_sandbox/privacy_sandbox_attestations/preload/BUILD.gn
-@@ -23,7 +23,7 @@ if (is_mac) {
-   }
- }
- 
--if (is_android) {
-+if (((false)) && is_android) {
-   import("//build/config/android/rules.gni")
- 
-   # Bundle the preload attestations list to Android APK assets.
 diff --git a/components/privacy_sandbox/privacy_sandbox_attestations/privacy_sandbox_attestations.cc b/components/privacy_sandbox/privacy_sandbox_attestations/privacy_sandbox_attestations.cc
 --- a/components/privacy_sandbox/privacy_sandbox_attestations/privacy_sandbox_attestations.cc
 +++ b/components/privacy_sandbox/privacy_sandbox_attestations/privacy_sandbox_attestations.cc
-@@ -42,7 +42,7 @@
- #include "net/base/schemeful_site.h"
- #include "url/gurl.h"
- 
--#if BUILDFLAG(IS_ANDROID)
-+#if ((false)) && BUILDFLAG(IS_ANDROID)
- #include "base/android/apk_assets.h"
- #include "base/containers/span.h"
- #include "base/files/memory_mapped_file.h"
-@@ -107,7 +107,7 @@ LoadAttestationsInternal(base::FilePath installed_file_path) {
-   return ParseAttestationsMap(proto_str);
- }
- 
--#if BUILDFLAG(IS_ANDROID)
-+#if ((false)) && BUILDFLAG(IS_ANDROID)
- 
- void RecordLoadAPKAssetStatusHistogram(LoadAPKAssetStatus status) {
-   base::UmaHistogramEnumeration(kAttestationsLoadAPKAssetStatusUMA, status);
-@@ -433,8 +433,6 @@ void PrivacySandboxAttestations::OnAttestationsParsed(
+@@ -365,8 +365,6 @@ void PrivacySandboxAttestations::OnAttestationsParsed(
    if (attestations_map.has_value() &&
        (!file_version_.IsValid() || file_version_.CompareTo(version) < 0)) {
      // Parsing succeeded and the attestations file has newer version.
@@ -150,15 +95,6 @@ diff --git a/components/privacy_sandbox/privacy_sandbox_attestations/privacy_san
    }
  
    SetIsPreInstalled(is_pre_installed);
-@@ -460,7 +458,7 @@ void PrivacySandboxAttestations::OnAttestationsFileCheckComplete() {
- // the in-memory attestations map.
- // TODO(crbug.com/406020732): Consider also loading the attestations component
- // from APK assets if the parsing has finished with error.
--#if BUILDFLAG(IS_ANDROID)
-+#if ((false)) && BUILDFLAG(IS_ANDROID)
-   if (attestations_parse_progress_ == Progress::kNotStarted &&
-       base::FeatureList::IsEnabled(
-           privacy_sandbox::kPrivacySandboxAttestationsLoadFromAPKAsset)) {
 diff --git a/components/privacy_sandbox/privacy_sandbox_features.cc b/components/privacy_sandbox/privacy_sandbox_features.cc
 --- a/components/privacy_sandbox/privacy_sandbox_features.cc
 +++ b/components/privacy_sandbox/privacy_sandbox_features.cc

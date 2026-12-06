@@ -20,7 +20,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -350,12 +350,6 @@ void PrepareFactory(
+@@ -380,13 +380,6 @@ void PrepareFactory(
    PrepareFactory(factory, pref_filename, policy_service,
                   std::move(user_pref_store), std::move(extension_prefs), async,
                   policy_connector);
@@ -28,7 +28,8 @@ diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browse
 -  scoped_refptr<PrefStore> supervised_user_prefs =
 -      base::MakeRefCounted<SupervisedUserPrefStore>(
 -          family_link_settings_service, device_parental_controls);
--  DCHECK(async || supervised_user_prefs->IsInitializationComplete());
+-  CHECK(async || supervised_user_prefs->IsInitializationComplete(),
+-        base::NotFatalUntil::M163);
 -  factory->set_supervised_user_prefs(supervised_user_prefs);
  }
  

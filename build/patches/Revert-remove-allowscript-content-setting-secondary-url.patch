@@ -90,8 +90,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  
    blink::WebLocalFrame* frame = render_frame()->GetWebFrame();
    if (frame->Parent())
-@@ -431,6 +431,41 @@ bool ContentSettingsAgentImpl::AllowImage(bool enabled_per_settings,
-   return allow;
+@@ -345,5 +345,40 @@ bool ContentSettingsAgentImpl::AllowImage(bool enabled_per_settings,
  }
  
 +bool ContentSettingsAgentImpl::AllowScript(bool enabled_per_settings) {
@@ -132,9 +131,9 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  bool ContentSettingsAgentImpl::AllowReadFromClipboard() {
    return delegate_->AllowReadFromClipboard();
  }
-@@ -485,6 +520,7 @@ void ContentSettingsAgentImpl::DidNotAllowImage() {
+@@ -398,6 +398,7 @@ void ContentSettingsAgentImpl::DidNotAllowImage() {
  void ContentSettingsAgentImpl::ClearBlockedContentSettings() {
-   content_blocked_.clear();
+   content_blocked_.Clear();
    cached_storage_permissions_.clear();
 +  cached_script_permissions_.clear();
  }
@@ -143,13 +142,15 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
 diff --git a/components/content_settings/renderer/content_settings_agent_impl.h b/components/content_settings/renderer/content_settings_agent_impl.h
 --- a/components/content_settings/renderer/content_settings_agent_impl.h
 +++ b/components/content_settings/renderer/content_settings_agent_impl.h
-@@ -85,6 +85,9 @@ class ContentSettingsAgentImpl
+@@ -84,8 +84,11 @@ class ContentSettingsAgentImpl
+   void AllowStorageAccess(StorageType storage_type,
+                           base::OnceCallback<void(bool)> callback) override;
    bool AllowStorageAccessSync(StorageType type) override;
-   bool AllowImage(bool enabled_per_settings,
-                   const blink::WebURL& image_url) override;
 +  bool AllowScript(bool enabled_per_settings) override;
 +  bool AllowScriptFromSource(bool enabled_per_settings,
 +                             const blink::WebURL& script_url) override;
+   bool AllowImage(bool enabled_per_settings,
+                   const blink::WebURL& image_url) override;
    bool AllowReadFromClipboard() override;
    bool AllowWriteToClipboard() override;
    void DidNotAllowImage() override;
@@ -166,8 +167,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.h 
 diff --git a/third_party/blink/public/platform/web_content_settings_client.h b/third_party/blink/public/platform/web_content_settings_client.h
 --- a/third_party/blink/public/platform/web_content_settings_client.h
 +++ b/third_party/blink/public/platform/web_content_settings_client.h
-@@ -60,6 +60,18 @@ class WebContentSettingsClient {
-     return enabled_per_settings;
+@@ -61,6 +61,18 @@
    }
  
 +  // Controls whether scripts are allowed to execute for this frame.
@@ -185,6 +185,7 @@ diff --git a/third_party/blink/public/platform/web_content_settings_client.h b/t
    // Controls whether insecure scripts are allowed to execute for this frame.
    virtual bool AllowRunningInsecureContent(bool enabled_per_settings,
                                             const WebURL&) {
+     return enabled_per_settings;
 diff --git a/third_party/blink/renderer/core/frame/local_dom_window.cc b/third_party/blink/renderer/core/frame/local_dom_window.cc
 --- a/third_party/blink/renderer/core/frame/local_dom_window.cc
 +++ b/third_party/blink/renderer/core/frame/local_dom_window.cc
@@ -211,8 +212,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_dom_window.cc b/third_p
 diff --git a/third_party/blink/renderer/core/frame/local_frame.cc b/third_party/blink/renderer/core/frame/local_frame.cc
 --- a/third_party/blink/renderer/core/frame/local_frame.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame.cc
-@@ -4468,19 +4468,6 @@ bool LocalFrame::IsSameOrigin() {
-   return security_origin->IsSameOriginWith(top_security_origin);
+@@ -4477,18 +4477,5 @@ bool LocalFrame::IsSameOrigin() {
  }
  
 -bool LocalFrame::ScriptEnabled() {
@@ -234,8 +234,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame.cc b/third_party/
 diff --git a/third_party/blink/renderer/core/frame/local_frame.h b/third_party/blink/renderer/core/frame/local_frame.h
 --- a/third_party/blink/renderer/core/frame/local_frame.h
 +++ b/third_party/blink/renderer/core/frame/local_frame.h
-@@ -982,12 +982,6 @@ class CORE_EXPORT LocalFrame final
-     return *v8_local_compile_hints_producer_;
+@@ -981,11 +981,5 @@
    }
  
 -  // Returns whether script is allowed to run for the current frame. This is a

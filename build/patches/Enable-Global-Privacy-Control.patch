@@ -67,8 +67,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
-@@ -158,6 +158,7 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
-   prefs->referrers_policy = pref_service->GetInteger(prefs::kReferrersPolicy);
+@@ -157,5 +157,6 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
    prefs->enable_do_not_track =
        pref_service->GetBoolean(prefs::kEnableDoNotTrack);
 +  prefs->enable_gpc = pref_service->GetBoolean(prefs::kEnableGPC);
@@ -86,18 +85,17 @@ diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resourc
      "site_settings/images_page.ts",
      "site_settings/insecure_content_page.ts",
      "site_settings/javascript_page.ts",
-diff --git a/chrome/browser/resources/settings/privacy_page/cookies_page.html b/chrome/browser/resources/settings/privacy_page/cookies_page.html
---- a/chrome/browser/resources/settings/privacy_page/cookies_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/cookies_page.html
-@@ -149,6 +149,8 @@ import {ThirdPartyCookieBlockingSetting} from '../site_settings/site_settings_br
-       </h2>
-     ` : ''}
-     <settings-do-not-track-toggle id="doNotTrack">
-+    <settings-gpc-toggle id="gpc" prefs="{{prefs}}">
-+    </settings-gpc-toggle>
-     </settings-do-not-track-toggle>
-     ${this.showUniversalOptOutSettings_ ? html`
-       <settings-toggle-button id="universalOptOutToggle" class="toggle"
+diff --git a/chrome/browser/resources/settings/privacy_page/cookies_page.html.ts b/chrome/browser/resources/settings/privacy_page/cookies_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/cookies_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/cookies_page.html.ts
+@@ -153,5 +153,7 @@ import {ThirdPartyCookieBlockingSetting} from '../site_settings/site_settings_br
+     </h2>
+   ` : ''}
+   <settings-do-not-track-toggle id="doNotTrack"></settings-do-not-track-toggle>
++  <settings-gpc-toggle id="gpc" prefs="{{prefs}}">
++  </settings-gpc-toggle>
+   ${this.showUniversalOptOutSettings_ ? html`
+     <settings-toggle-button id="universalOptOutToggle" class="toggle"
 diff --git a/chrome/browser/resources/settings/privacy_page/cookies_page.ts b/chrome/browser/resources/settings/privacy_page/cookies_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/cookies_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/cookies_page.ts
@@ -372,8 +370,7 @@ diff --git a/third_party/blink/common/renderer_preferences/renderer_preferences_
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
-@@ -54,6 +54,7 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
-   uint32_t referrers_policy{2};
+@@ -54,5 +54,6 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
    bool allow_cross_origin_auth_prompt{false};
    bool enable_do_not_track{false};
 +  bool enable_gpc{false};

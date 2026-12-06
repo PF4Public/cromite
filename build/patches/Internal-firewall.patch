@@ -1532,11 +1532,12 @@ new file mode 100644
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -118,6 +118,7 @@
+@@ -126,7 +126,8 @@
  #include "net/url_request/url_request.h"
  #include "net/url_request/url_request_context.h"
  #include "net/url_request/url_request_context_builder.h"
 +#include "services/firewall/public/firewall_service.h"
+ #include "net/url_request/url_request_http_transaction_factory_override.h"
  #include "services/network/brokered_client_socket_factory.h"
  #include "services/network/connection_change_observer.h"
  #include "services/network/cookie_manager.h"

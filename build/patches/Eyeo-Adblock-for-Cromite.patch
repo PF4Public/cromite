@@ -673,13 +673,18 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -64,6 +64,7 @@ build_webui("build") {
-     "privacy_page/security/secure_dns.ts",
+@@ -391,11 +391,12 @@ build_webui("build") {
+     "privacy_page/security/secure_dns_input.html.ts",
      "privacy_page/security/secure_dns_input.ts",
+     "privacy_page/security/security_keys_bio_enroll_dialog.html.ts",
      "privacy_page/security/security_keys_bio_enroll_dialog.ts",
 +    "adblock_page/adblock_page.ts",
+     "privacy_page/security/security_keys_browser_proxy.ts",
+     "privacy_page/security/security_keys_credential_management_dialog.html.ts",
      "privacy_page/security/security_keys_credential_management_dialog.ts",
+     "privacy_page/security/security_keys_pin_field.html.ts",
      "privacy_page/security/security_keys_pin_field.ts",
+     "privacy_page/security/security_keys_reset_dialog.html.ts",
      "privacy_page/security/security_keys_reset_dialog.ts",
 @@ -740,6 +741,7 @@ build_webui("build") {
    ts_definitions = [
@@ -1274,18 +1279,19 @@ diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resour
 diff --git a/chrome/browser/resources/settings/settings.ts b/chrome/browser/resources/settings/settings.ts
 --- a/chrome/browser/resources/settings/settings.ts
 +++ b/chrome/browser/resources/settings/settings.ts
-@@ -74,6 +74,7 @@ export {SettingsAutofillAiEntriesListElement} from './autofill_page/autofill_ai_
+@@ -74,7 +74,8 @@ export {SettingsAutofillAiEntriesListElement} from './autofill_page/autofill_ai_
  export {SettingsAutofillPageElement} from './autofill_page/autofill_page.js';
  export {SettingsAutofillPageIndexElement} from './autofill_page/autofill_page_index.js';
+ export {SettingsAutofillPageV2Element} from './autofill_page/autofill_page_v2.js';
  export {CollapsibleAutofillSettingsCardElement} from './autofill_page/collapsible_autofill_settings_card.js';
 +export {SettingsAdblockPageElement} from './adblock_page/adblock_page.js';
  export {PasswordManagerImpl, PasswordManagerPage} from './autofill_page/passwords/password_manager_proxy.js';
  export type {PasswordManagerProxy} from './autofill_page/passwords/password_manager_proxy.js';
  export {BaseMixin} from './base_mixin.js';
-diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html b/chrome/browser/resources/settings/settings_main/settings_main.html
---- a/chrome/browser/resources/settings/settings_main/settings_main.html
-+++ b/chrome/browser/resources/settings/settings_main/settings_main.html
-@@ -124,6 +124,13 @@ ${this.showResetProfileBanner_ ? html`
+diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html.ts b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+--- a/chrome/browser/resources/settings/settings_main/settings_main.html.ts
++++ b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+@@ -163,8 +163,15 @@ ${this.showResetProfileBanner_ ? html`
      </div>
    ` : ''}
  
@@ -1297,7 +1303,9 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html 
 +  </div>
 +
  <if expr="not is_chromeos">
-   ${this.showPage_(this.pageVisibility_?.system) ? html`
+   ${!this.settingsRefresh2026Enabled_ &&
+           this.showPage_(this.pageVisibility_?.system) ?
+       html`
      <div slot="view" id="system">
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/chrome/browser/resources/settings/settings_main/settings_main.ts
 --- a/chrome/browser/resources/settings/settings_main/settings_main.ts
@@ -1310,21 +1318,21 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/
  // <if expr="not is_chromeos">
  import '../default_browser_page/default_browser_page.js';
  
-diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html b/chrome/browser/resources/settings/settings_menu/settings_menu.html
---- a/chrome/browser/resources/settings/settings_menu/settings_menu.html
-+++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-@@ -106,6 +106,11 @@
-           <span class="menu-label">$i18n{a11yPageTitle}</span>
-           <cr-ripple></cr-ripple>
-         </a>
-+        <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" hidden="[[!pageVisibility.adblock]]">
-+          <cr-icon icon="settings:block"></cr-icon>
-+          Adblock
-+          <cr-ripple></cr-ripple>
-+        </a>
+diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+@@ -128,6 +128,11 @@
+         <cr-ripple></cr-ripple>
+       </a>
++      <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" hidden="[[!pageVisibility.adblock]]">
++        <cr-icon icon="settings:block"></cr-icon>
++        Adblock
++        <cr-ripple></cr-ripple>
++      </a>
+     ` : html`
  <if expr="not is_chromeos">
-         <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
-             ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
+       <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
+           ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
 diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/common/extensions/api/_permission_features.json
 --- a/chrome/common/extensions/api/_permission_features.json
 +++ b/chrome/common/extensions/api/_permission_features.json

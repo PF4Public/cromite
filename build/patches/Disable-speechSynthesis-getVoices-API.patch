@@ -36,44 +36,6 @@ diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer
  }
  #endif  // BUILDFLAG(ENABLE_SPEECH_SERVICE)
  
-diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc b/components/content_settings/renderer/content_settings_agent_impl.cc
---- a/components/content_settings/renderer/content_settings_agent_impl.cc
-+++ b/components/content_settings/renderer/content_settings_agent_impl.cc
-@@ -526,6 +526,14 @@ void ContentSettingsAgentImpl::ClearBlockedContentSettings() {
-   cached_script_permissions_.clear();
- }
- 
-+bool ContentSettingsAgentImpl::IsTimezoneChanged() {
-+  if (!content_setting_rules_)
-+    return false;
-+  // CONTENT_SETTING_ALLOW = use system time
-+  return CONTENT_SETTING_ALLOW != GetContentSetting(
-+             ContentSettingsType::TIMEZONE_OVERRIDE, CONTENT_SETTING_ALLOW);
-+}
-+
- bool ContentSettingsAgentImpl::UpdateOverrides() {
-   // Evaluate the content setting rules
-   ContentSetting setting = CONTENT_SETTING_ALLOW;
-@@ -536,7 +544,6 @@ bool ContentSettingsAgentImpl::UpdateOverrides() {
-   }
-   return UpdateTimeZoneOverride(
-       setting, content_setting_rules_->timezone_override_value);
--  //&& UpdateLocaleOverride(setting);
- }
- 
- bool ContentSettingsAgentImpl::UpdateTimeZoneOverride(
-diff --git a/components/content_settings/renderer/content_settings_agent_impl.h b/components/content_settings/renderer/content_settings_agent_impl.h
---- a/components/content_settings/renderer/content_settings_agent_impl.h
-+++ b/components/content_settings/renderer/content_settings_agent_impl.h
-@@ -113,6 +113,8 @@ class ContentSettingsAgentImpl
-   void SetRendererContentSettingRulesForTest(
-       const RendererContentSettingRules& rules);
- 
-+  bool IsTimezoneChanged() override;
-+
-  protected:
-   // Allow this to be overridden by tests.
-   virtual void BindContentSettingsManager(
 diff --git a/content/browser/speech/tts_android.cc b/content/browser/speech/tts_android.cc
 --- a/content/browser/speech/tts_android.cc
 +++ b/content/browser/speech/tts_android.cc

@@ -22,16 +22,16 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
  #include "components/metrics/single_sample_metrics.h"
  #include "components/services/storage/privileged/mojom/indexed_db_control.mojom.h"
  #include "components/services/storage/public/cpp/buckets/bucket_id.h"
-@@ -3840,8 +3841,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3870,8 +3870,11 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
    PropagateBrowserCommandLineToRenderer(browser_command_line, command_line);
  
    // Pass on the browser locale.
--  const std::string locale =
-+  std::string locale =
+-  const base::i18n::LanguageTag locale =
++  base::i18n::LanguageTag locale =
        GetContentClient()->browser()->GetApplicationLocale();
 +  const std::string accept_langs = GetContentClient()->browser()->GetAcceptLangs(browser_context_);
 +  if (!accept_langs.empty())
-+    locale = language::GetFirstLanguage(accept_langs);
-   command_line->AppendSwitchASCII(switches::kLang, locale);
++    locale = base::i18n::LanguageTag(language::GetFirstLanguage(accept_langs));
+   command_line->AppendSwitchASCII(switches::kLang, locale.tag_string());
  
    // A non-empty RendererCmdPrefix implies that Zygote is disabled.

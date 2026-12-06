@@ -25,48 +25,6 @@ diff --git a/chrome/browser/resources/side_panel/read_anything/app/read_anything
  
      link.addEventListener('load', () => {
        link.media = 'all';
-diff --git a/components/dom_distiller/content/browser/dom_distiller_viewer_source.cc b/components/dom_distiller/content/browser/dom_distiller_viewer_source.cc
---- a/components/dom_distiller/content/browser/dom_distiller_viewer_source.cc
-+++ b/components/dom_distiller/content/browser/dom_distiller_viewer_source.cc
-@@ -310,7 +310,7 @@ bool DomDistillerViewerSource::ShouldServiceRequest(
- std::string DomDistillerViewerSource::GetContentSecurityPolicy(
-     network::mojom::CSPDirectiveName directive) {
-   if (directive == network::mojom::CSPDirectiveName::StyleSrc) {
--    return "style-src 'self' https://fonts.googleapis.com;";
-+    return "style-src 'self';";
-   } else if (directive == network::mojom::CSPDirectiveName::ChildSrc) {
-     return "child-src *;";
-   } else if (directive ==
-diff --git a/components/dom_distiller/core/html/dom_distiller_viewer.html b/components/dom_distiller/core/html/dom_distiller_viewer.html
---- a/components/dom_distiller/core/html/dom_distiller_viewer.html
-+++ b/components/dom_distiller/core/html/dom_distiller_viewer.html
-@@ -17,14 +17,10 @@ found in the LICENSE file.
-   <!-- Placeholder for CSP. -->
-   $1
-   <title>$i18n{title}</title>
--  <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
--      rel="stylesheet">
-   <!-- Import web fonts. -->
-   <!-- On iOS, the web fonts block the rendering until the resources are fetched,
-     which can take a long time on slow networks. In Blink, it times out after 3
-     seconds and uses fallback fonts. See crbug.com/711650 -->
--  <link href="https://fonts.googleapis.com/css2?family=Lexend&family=Roboto&display=block"
--      rel="stylesheet" type="text/css">
-   <!-- Placeholder for CSS. -->
-   $2
- </head>
-diff --git a/components/dom_distiller/core/html/preview.html b/components/dom_distiller/core/html/preview.html
---- a/components/dom_distiller/core/html/preview.html
-+++ b/components/dom_distiller/core/html/preview.html
-@@ -11,7 +11,7 @@ found in the LICENSE file.
-   <meta name="theme-color" id="theme-color">
-   <title>Title goes here and it could be kind of lengthy - Publisher name</title>
-   <link href="../css/distilledpage.css" rel="stylesheet" type="text/css">
--  <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
-+  <link href='chrome://resources/css/roboto.css' rel='stylesheet' type='text/css'>
-   <style>
-     .english :lang(th) {display: none}
-     .english :lang(zh) {display: none}
 diff --git a/third_party/crashpad/crashpad/doc/support/crashpad_doxygen.css b/third_party/crashpad/crashpad/doc/support/crashpad_doxygen.css
 --- a/third_party/crashpad/crashpad/doc/support/crashpad_doxygen.css
 +++ b/third_party/crashpad/crashpad/doc/support/crashpad_doxygen.css

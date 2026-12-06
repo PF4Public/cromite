@@ -49,7 +49,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc b/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
 --- a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
 +++ b/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
-@@ -85,14 +85,6 @@ GetAutofillManager(const tabs::TabInterface& tab) {
+@@ -89,13 +89,5 @@ GetAutofillManager(const tabs::TabInterface& tab) {
    if (!profile) {
      return base::unexpected(kAutofillNotAvailable);
    }
@@ -63,7 +63,6 @@ diff --git a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_
 -  }
  
    ContentAutofillClient* const client =
-       ContentAutofillClient::FromWebContents(tab.GetContents());
 diff --git a/chrome/browser/password_manager/chrome_password_manager_client.cc b/chrome/browser/password_manager/chrome_password_manager_client.cc
 --- a/chrome/browser/password_manager/chrome_password_manager_client.cc
 +++ b/chrome/browser/password_manager/chrome_password_manager_client.cc
@@ -110,8 +109,7 @@ diff --git a/chrome/browser/password_manager/factories/account_password_store_fa
 diff --git a/chrome/browser/password_manager/factories/profile_password_store_factory.cc b/chrome/browser/password_manager/factories/profile_password_store_factory.cc
 --- a/chrome/browser/password_manager/factories/profile_password_store_factory.cc
 +++ b/chrome/browser/password_manager/factories/profile_password_store_factory.cc
-@@ -47,9 +47,9 @@ scoped_refptr<RefcountedKeyedService> BuildPasswordStore(
-   DCHECK(!profile->IsOffTheRecord());
+@@ -48,8 +48,8 @@ scoped_refptr<RefcountedKeyedService> BuildPasswordStore(
  
    affiliations::AffiliationService* affiliation_service = nullptr;
 -#if !BUILDFLAG(IS_ANDROID)
@@ -230,14 +228,14 @@ diff --git a/components/android_autofill/browser/java/src/org/chromium/component
              if (event == EVENT_INPUT_SHOWN) manager.notifyInputUiChange();
          }
      }
-@@ -119,6 +120,7 @@ public class AutofillManagerWrapper {
- 
-         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-             ComponentName componentName = getAutofillServiceComponentName(mAutofillManager);
-+            if (isLoggable()) log("componentName=" + componentName);
-             if (componentName != null) {
-                 mPackageName = componentName.getPackageName();
-                 mIsAwGCurrentAutofillService = AWG_PACKAGE_NAME.equals(mPackageName);
+@@ -148,6 +148,7 @@
+         }
+         String previousPackageName = mPackageName;
+         ComponentName componentName = getAutofillServiceComponentName(mAutofillManager);
++         if (isLoggable()) log("componentName=" + componentName);
+         if (componentName != null) {
+             mPackageName = componentName.getPackageName();
+             mIsAwGCurrentAutofillService = AWG_PACKAGE_NAME.equals(mPackageName);
 @@ -350,7 +352,7 @@ public class AutofillManagerWrapper {
      /** Always check isLoggable() before call this method. */
      public static void log(String log) {
@@ -333,8 +331,7 @@ diff --git a/components/autofill/content/browser/content_autofill_driver.cc b/co
        },
        source, Lift(source, std::forward<ActualArgs>(args))...);
  }
-@@ -786,6 +793,10 @@ ContentAutofillDriver::GetAutofillAgent() {
-   return autofill_agent_;
+@@ -795,5 +795,9 @@ ContentAutofillDriver::GetAutofillAgent() {
  }
  
 +raw_ptr<AutofillManager> ContentAutofillDriver::secondary_autofill_manager() {

@@ -85,11 +85,11 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -2652,7 +2652,6 @@
+@@ -2711,7 +2711,6 @@
      {
        name: "DocumentOpenSandboxInheritanceRemoval",
        status: "stable",
 -      copied_from_base_feature_if: "overridden",
      },
-     // https://chromestatus.com/feature/5111042975465472
-     // <template patchfor> etc.
+     {
+       name: "DocumentPictureInPictureAPI",

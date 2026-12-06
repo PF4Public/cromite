@@ -13,14 +13,10 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -778,8 +778,8 @@
-       status: "stable",
-     },
+@@ -796,5 +796,6 @@
      {
--      name: "AttributionReporting",
--      status: "stable",
-+      name: "AttributionReporting", // keep disabled
-+      status: "experimental",       // keep disabled
+       name: "AttributionReporting",
++       status: "experimental", // keep disabled
        base_feature: "none",
        public: true,
      },
@@ -54,16 +50,13 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
        base_feature: "none",
        public: true,
      },
-@@ -6960,10 +6959,10 @@
-       status: "experimental",
-     },
+@@ -7078,7 +7078,8 @@
      {
 -      name: "TopicsAPI",
-+      name: "TopicsAPI",       // keep disabled
++       name: "TopicsAPI",       // keep disabled
        base_feature: "none",
        public: true,
--      status: "stable",
-+      status: "experimental",  // keep disabled
++       status: "experimental",  // keep disabled
      },
      // This feature allows touch dragging and a context menu to occur
      // simultaneously, with the assumption that the menu is non-modal.  Without

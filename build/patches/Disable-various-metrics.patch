@@ -47,17 +47,16 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
-@@ -22,7 +22,6 @@
+@@ -21,8 +21,7 @@
  #include "chrome/browser/glic/host/glic_guest_navigation_throttle.h"
+ #include "chrome/browser/glic/navigation_capture/glic_navigation_throttle.h"
  #include "chrome/browser/history/history_service_factory.h"
  #include "chrome/browser/interstitials/enterprise_util.h"
 -#include "chrome/browser/lookalikes/lookalike_url_navigation_throttle.h"
  #include "chrome/browser/omnibox/geolocation_navigation_throttle.h"
  #include "chrome/browser/plugins/pdf_iframe_navigation_throttle.h"
  #include "chrome/browser/policy/chrome_policy_blocklist_service_factory.h"
-@@ -290,16 +289,6 @@ void CreateAndAddChromeThrottlesForNavigation(
-     content::NavigationThrottleRegistry& registry) {
-   content::NavigationHandle& handle = registry.GetNavigationHandle();
+@@ -301,14 +301,4 @@
    if (handle.IsInMainFrame()) {
 -    // MetricsNavigationThrottle requires that it runs before
 -    // NavigationThrottles that may delay or cancel navigations, so only

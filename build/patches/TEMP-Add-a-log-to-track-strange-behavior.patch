@@ -47,9 +47,11 @@ diff --git a/net/spdy/spdy_session.cc b/net/spdy/spdy_session.cc
      return;
    }
  
-@@ -3234,7 +3237,8 @@ void SpdySession::OnAltSvc(
+@@ -3238,9 +3238,10 @@ void SpdySession::OnAltSvc(
        return;
      }
+     if (!gurl.SchemeIs(url::kHttpsScheme))
+       return;
      if (!CanPool(transport_security_state_, ssl_info, *ssl_config_service_,
 -                 host_port_pair().host(), gurl.host())) {
 +                 host_port_pair().host(), gurl.host(),

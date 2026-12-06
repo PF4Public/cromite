@@ -316,17 +316,14 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
    has_managed_node_ = true;
    root_node_->Add(std::move(managed_node));
-@@ -139,8 +147,8 @@ void BookmarkLoadDetails::AddManagedNode(
- 
+@@ -140,5 +140,5 @@
  void BookmarkLoadDetails::CreateIndices() {
-   local_or_syncable_uuid_index_.insert(root_node_.get());
 -  static_assert(kNumDefaultTopLevelPermanentFolders == 3u,
 -                "The code below assumes three permanent nodes");
 +  static_assert(kNumDefaultTopLevelPermanentFolders == 4u,
 +                "The code below assumes 4 permanent nodes");
-   for (const auto& child : root_node_->children()) {
-     if (child.get() == account_bb_node_ ||
-         child.get() == account_other_folder_node_ ||
+ 
+   size_t local_or_syncable_node_count = 1;
 @@ -159,6 +167,7 @@ void BookmarkLoadDetails::ResetPermanentNodePointers() {
    bb_node_ = nullptr;
    other_folder_node_ = nullptr;

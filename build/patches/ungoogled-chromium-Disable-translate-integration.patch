@@ -288,14 +288,14 @@ diff --git a/components/translate/core/browser/translate_manager.cc b/components
 diff --git a/components/translate/core/browser/translate_script.cc b/components/translate/core/browser/translate_script.cc
 --- a/components/translate/core/browser/translate_script.cc
 +++ b/components/translate/core/browser/translate_script.cc
-@@ -204,20 +204,13 @@ void TranslateScript::OnScriptFetchComplete(bool success,
+@@ -203,20 +203,14 @@ void TranslateScript::OnScriptFetchComplete(bool success,
+     // Insert variable definitions on API Key and security origin.
      data_ = base::StringPrintf("var translateApiKey = '%s';\n",
                                 google_apis::GetAPIKey().c_str());
  
 -    // Insert server params to pass experimental params to google translate
 -    // server.
 -    std::string server_params;
--    std::map<std::string, std::string> params;
 -    base::StringAppendF(
 -        &data_, "var gtTimeInfo = {'fetchStart': %0.f, 'fetchEnd': %0.f};\n",
 -        script_fetch_start_time_,

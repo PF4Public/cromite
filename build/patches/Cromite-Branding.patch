@@ -313,37 +313,36 @@ diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/br
  
  bool disabled_for_unit_tests = false;
  bool disable_unpinning_for_unit_tests = false;
-diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html b/chrome/browser/resources/settings/settings_menu/settings_menu.html
---- a/chrome/browser/resources/settings/settings_menu/settings_menu.html
-+++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-@@ -10,6 +10,18 @@
-           <cr-icon icon="settings:person"></cr-icon>
+diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+@@ -29,6 +29,18 @@
+         <cr-icon icon="settings:person"></cr-icon>
  </if>
  <if expr="_google_chrome">
-+      #aboutIcon {
-+        background: url('chrome://theme/current-channel-logo@1x');
-+        background-size: 20px 20px;
-+        filter: grayscale();
-+        -webkit-mask-size: 18px;
-+        display: block;
-+        height: var(--cr-icon-size);
-+        margin-inline-end: 20px;
-+        margin-inline-start: 0;
-+        width: var(--cr-icon-size);
-+      }
++    #aboutIcon {
++      background: url('chrome://theme/current-channel-logo@1x');
++      background-size: 20px 20px;
++      filter: grayscale();
++      -webkit-mask-size: 18px;
++      display: block;
++      height: var(--cr-icon-size);
++      margin-inline-end: 20px;
++      margin-inline-start: 0;
++      width: var(--cr-icon-size);
++    }
 +
-           <cr-icon icon="settings-internal:google-g"></cr-icon>
+         <cr-icon icon="settings-internal:google-g"></cr-icon>
  </if>
-           <span class="menu-label">$i18n{peoplePageTitle}</span>
-@@ -123,7 +135,7 @@
-         </a>
-         <a role="menuitem" id="about-menu" href="/help"
-             class="cr-nav-menu-item">
--          <cr-icon icon="cr:chrome-product"></cr-icon>
-+          <span id="aboutIcon" class="cr-icon" role="presentation"></span>
-           <span class="menu-label">$i18n{aboutPageTitle}</span>
-           <cr-ripple></cr-ripple>
-         </a>
+         <span class="menu-label">$i18n{peoplePageTitle}</span>
+@@ -158,6 +158,6 @@
+     </a>
+     <a role="menuitem" id="about-menu" href="/help" class="cr-nav-menu-item">
+-      <cr-icon icon="cr:chrome-product"></cr-icon>
++      <span id="aboutIcon" class="cr-icon" role="presentation"></span>
+       <span class="menu-label">$i18n{aboutPageTitle}</span>
+       <cr-ripple></cr-ripple>
+     </a>
 diff --git a/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_utils.cc b/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_utils.cc
 --- a/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_utils.cc
 +++ b/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_utils.cc
