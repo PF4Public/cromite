@@ -1364,6 +1364,15 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
        if (zoom_changed) {
          // Set the layout shift exclusion window for the zoom level change.
          if (LocalFrameView* view = document->View()) {
+@@ -3890,7 +3890,7 @@ const display::ScreenInfos& WebFrameWidgetImpl::GetScreenInfos() {
+ }
+ 
+ float WebFrameWidgetImpl::GetOriginalDeviceScaleFactor() {
+-  return widget_base_->GetOriginalDeviceScaleFactor();
++  return widget_base_->GetOriginalDeviceScaleFactor(false);
+ }
+ 
+ const display::ScreenInfos& WebFrameWidgetImpl::GetOriginalScreenInfos() {
 @@ -3931,6 +3952,7 @@ void WebFrameWidgetImpl::SetRootLayer(scoped_refptr<cc::Layer> layer) {
      // be needed in setting the raster scale.
      SetPageScaleStateAndLimits(1.f, false /* is_pinch_gesture_active */,
