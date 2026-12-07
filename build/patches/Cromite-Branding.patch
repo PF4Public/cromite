@@ -423,7 +423,7 @@ diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/
    }
  
    // If zero prefix suggest is disabled for the Lens contextual searchbox, only
-+    if ((true)) return provider->type() == AutocompleteProvider::TYPE_OPEN_TAB;
++    if ((true)) return provider->type() == AutocompleteProvider::Type::kOpenTab;
    // run the typed search provider. Else, will use the IsLensSearchbox check
    // below.
    if (input_.current_page_classification() == OEP::CONTEXTUAL_SEARCHBOX &&
