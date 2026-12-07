@@ -608,7 +608,7 @@ diff --git a/chrome/common/extensions/api/developer_private.webidl b/chrome/comm
    boolean inDeveloperMode;
    boolean isMv2DeprecationNoticeDismissed;
    boolean extensionsPinnedByDefault;
-+  boolean? isExtensionAutoupdateEnabled;
++  boolean isExtensionAutoupdateEnabled;
  };
  
  dictionary ExtensionCommandUpdate {

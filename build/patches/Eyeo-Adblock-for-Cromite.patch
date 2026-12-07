@@ -673,11 +673,12 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -391,11 +391,12 @@ build_webui("build") {
+@@ -391,11 +391,13 @@ build_webui("build") {
      "privacy_page/security/secure_dns_input.html.ts",
      "privacy_page/security/secure_dns_input.ts",
      "privacy_page/security/security_keys_bio_enroll_dialog.html.ts",
      "privacy_page/security/security_keys_bio_enroll_dialog.ts",
++    "adblock_page/adblock_page.html.ts",
 +    "adblock_page/adblock_page.ts",
      "privacy_page/security/security_keys_browser_proxy.ts",
      "privacy_page/security/security_keys_credential_management_dialog.html.ts",
@@ -694,12 +695,12 @@ diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resourc
      "//tools/typescript/definitions/chrome_send.d.ts",
      "//tools/typescript/definitions/language_settings_private.d.ts",
      "//tools/typescript/definitions/management.d.ts",
-diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.html b/chrome/browser/resources/settings/adblock_page/adblock_page.html
+diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.html.ts b/chrome/browser/resources/settings/adblock_page/adblock_page.html.ts
 new file mode 100644
 --- /dev/null
-+++ b/chrome/browser/resources/settings/adblock_page/adblock_page.html
-@@ -0,0 +1,218 @@
-+<!--
++++ b/chrome/browser/resources/settings/adblock_page/adblock_page.html.ts
+@@ -0,0 +1,223 @@
++/*
 +    This file is part of Bromite.
 +
 +    Bromite is free software: you can redistribute it and/or modify
@@ -714,8 +715,12 @@ new file mode 100644
 +
 +    You should have received a copy of the GNU General Public License
 +    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
-+-->
-+<style include="settings-shared cr-shared-style">
++*/
++
++import {html} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++
++export function getTemplate() {
++  return html`<style include="settings-shared cr-shared-style">
 +    #languagesCollapse .list-item.selected {
 +        min-height: var(--settings-row-two-line-min-height);
 +    }
@@ -916,7 +921,8 @@ new file mode 100644
 +
 +    </div>
 +    <cr-toast-manager></cr-toast-manager>
-+</settings-section>
++</settings-section>`;
++}
 diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
 new file mode 100644
 --- /dev/null
