@@ -109,6 +109,20 @@ diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
    # Enables or disables async call stacks tracking.
    command setAsyncCallStackDepth
      parameters
+diff --git a/third_party/devtools-frontend/src/v8/include/js_protocol.pdl b/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
+--- a/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
++++ b/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
+@@ -375,6 +375,10 @@ domain Debugger
+       # List of search matches.
+       array of SearchMatch result
+ 
++  command setDebuggerStatementEnabled
++    parameters
++      boolean enabled
++
+   # Enables or disables async call stacks tracking.
+   command setAsyncCallStackDepth
+     parameters
 diff --git a/v8/src/common/message-template.h b/v8/src/common/message-template.h
 --- a/v8/src/common/message-template.h
 +++ b/v8/src/common/message-template.h
