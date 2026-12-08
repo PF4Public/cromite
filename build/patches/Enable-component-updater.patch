@@ -10,6 +10,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  chrome/browser/component_updater/registration.cc   |  2 +
  chrome/elevation_service/elevated_recovery_impl.cc |  2 +-
+ chrome/test/chromedriver/chrome_launcher.cc        |  3 ++-
  .../component_updater/component_installer.cc       | 54 ++++++++++++++--------
  components/component_updater/component_installer.h |  6 +--
  .../component_updater_url_constants.cc             |  4 +-
@@ -58,6 +59,19 @@ diff --git a/chrome/elevation_service/elevated_recovery_impl.cc b/chrome/elevati
        crx_file::VerifierResult::OK_FULL) {
      return CRYPT_E_NO_MATCH;
    }
+diff --git a/chrome/test/chromedriver/chrome_launcher.cc b/chrome/test/chromedriver/chrome_launcher.cc
+--- a/chrome/test/chromedriver/chrome_launcher.cc
++++ b/chrome/test/chromedriver/chrome_launcher.cc
+@@ -1104,7 +1104,8 @@ Status ProcessExtension(const std::string& extension,
+     crx_file::VerifierResult result = crx_file::Verify(
+         extension_crx, crx_file::VerifierFormat::CRX3,
+         {} /** required_key_hashes */, {} /** required_file_hash */,
+-        &public_key_base64, &id, /*compressed_verified_contents=*/nullptr);
++        &public_key_base64, &id, /*compressed_verified_contents=*/nullptr,
++        /* is_extension */ true);
+     if (result == crx_file::VerifierResult::ERROR_HEADER_INVALID) {
+       return Status(kUnknownError,
+                     "CRX verification failed to parse extension header. Chrome "
 diff --git a/components/component_updater/component_installer.cc b/components/component_updater/component_installer.cc
 --- a/components/component_updater/component_installer.cc
 +++ b/components/component_updater/component_installer.cc
