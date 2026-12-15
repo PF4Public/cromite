@@ -1,0 +1,41 @@
+From: PF4Public <PF4Public@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 21:56:12 +0100
+Subject: Link the V8 startup generators against the content settings registry
+
+Debug builds link the V8 startup-data generators without the
+release build's LTO/official-build settings, which surfaces a link
+error the release builds hide. The Content-settings-infrastructure
+patch makes the common content_settings.cc consult the browser-side
+WebsiteSettingsRegistry in
+RendererContentSettingRules::IsRendererContentSetting, and both
+v8_context_snapshot_generator and code_cache_generator link that
+common object, so linking them fails on the undefined
+WebsiteSettingsRegistry::{GetInstance,begin,end} symbols. Add the
+//components/content_settings/core/browser:browser dep - the target
+defining the registry - to both generators.
+
+License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
+---
+
+diff --git a/tools/code_cache_generator/BUILD.gn b/tools/code_cache_generator/BUILD.gn
+--- a/tools/code_cache_generator/BUILD.gn
++++ b/tools/code_cache_generator/BUILD.gn
+@@ -26,6 +26,7 @@ if (v8_snapshot_toolchain == current_toolchain ||
+     sources = [ "code_cache_generator.cc" ]
+ 
+     deps = [
++      "//components/content_settings/core/browser:browser",
+       "//gin",
+       "//mojo/core/embedder",
+       "//third_party/blink/public:blink",
+diff --git a/tools/v8_context_snapshot/BUILD.gn b/tools/v8_context_snapshot/BUILD.gn
+--- a/tools/v8_context_snapshot/BUILD.gn
++++ b/tools/v8_context_snapshot/BUILD.gn
+@@ -96,6 +96,7 @@ if (use_v8_context_snapshot) {
+       sources = [ "v8_context_snapshot_generator.cc" ]
+ 
+       deps = [
++        "//components/content_settings/core/browser:browser",
+         "//gin",
+         "//mojo/core/embedder",
+         "//services/service_manager/public/cpp",

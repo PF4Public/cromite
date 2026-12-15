@@ -258,3 +258,4 @@ Experimental-support-for-extensions-on-Android.patch
 Enable-extension-in-incognito.patch
 Remove-158-callers-of-stripped-components.patch
 Disable-chromedriver-bidi-mapper.patch
+Fix-v8-generators-content-settings-registry-link.patch
