@@ -133,11 +133,12 @@ diff --git a/chrome/browser/actor/BUILD.gn b/chrome/browser/actor/BUILD.gn
 diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
-@@ -352,6 +352,6 @@ source_set("unit_tests") {
+@@ -353,7 +353,7 @@ source_set("unit_tests") {
      "//base",
      "//base/test:test_support",
 -    "//chrome/browser/ai",
 +    #"//chrome/browser/ai",
+     "//chrome/browser/media",
      "//chrome/browser/optimization_guide:optimization_guide_on_device_model_installer",
      "//chrome/test:test_support",
      "//chrome/test/base:testing_browser_process",
@@ -2748,10 +2749,10 @@ diff --git a/third_party/blink/renderer/core/workers/worker_global_scope.h b/thi
 diff --git a/third_party/blink/renderer/core/workers/worker_thread_test.cc b/third_party/blink/renderer/core/workers/worker_thread_test.cc
 --- a/third_party/blink/renderer/core/workers/worker_thread_test.cc
 +++ b/third_party/blink/renderer/core/workers/worker_thread_test.cc
-@@ -10,6 +10,7 @@
- #include "base/run_loop.h"
+@@ -13,6 +13,7 @@
  #include "base/synchronization/lock.h"
  #include "base/synchronization/waitable_event.h"
+ #include "gin/public/gin_embedders.h"
 +#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
  #include "testing/gmock/include/gmock/gmock.h"
  #include "testing/gtest/include/gtest/gtest.h"

@@ -1384,7 +1384,7 @@ diff --git a/components/search_engines/template_url.cc b/components/search_engin
 diff --git a/components/search_provider_logos/BUILD.gn b/components/search_provider_logos/BUILD.gn
 --- a/components/search_provider_logos/BUILD.gn
 +++ b/components/search_provider_logos/BUILD.gn
-@@ -6,8 +6,6 @@ static_library("search_provider_logos") {
+@@ -6,9 +6,7 @@ static_library("search_provider_logos") {
    sources = [
      "fixed_logo_api.cc",
      "fixed_logo_api.h",
@@ -1392,6 +1392,7 @@ diff --git a/components/search_provider_logos/BUILD.gn b/components/search_provi
 -    "google_logo_api.h",
      "logo_cache.cc",
      "logo_cache.h",
+     "logo_cache_dir.h",
      "logo_common.cc",
 diff --git a/components/search_provider_logos/logo_service_impl.cc b/components/search_provider_logos/logo_service_impl.cc
 --- a/components/search_provider_logos/logo_service_impl.cc

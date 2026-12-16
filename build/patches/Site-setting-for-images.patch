@@ -310,8 +310,8 @@ diff --git a/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.h
  
    FetchContext& Context() const;
    void ClearContext();
-@@ -759,6 +760,7 @@ class PLATFORM_EXPORT ResourceFetcher
-   bool is_in_request_resource_ = false;
+@@ -751,6 +752,7 @@ class PLATFORM_EXPORT ResourceFetcher
+   bool is_initiating_request_ = false;
  
    bool auto_load_images_ : 1;
 +  bool images_enabled_ : 1;
