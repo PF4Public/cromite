@@ -4,10 +4,9 @@ Subject: Disable crash reporting
 
 ---
  chrome/browser/chrome_content_browser_client.cc                  | 9 ---------
- content/browser/renderer_host/render_frame_host_impl.cc          | 1 +
  content/browser/web_contents/web_contents_impl.cc                | 2 +-
  .../blink/renderer/controller/javascript_call_stack_collector.cc | 2 +-
- 4 files changed, 3 insertions(+), 11 deletions(-)
+ 3 files changed, 3 insertions(+), 11 deletions(-)
 
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
@@ -28,17 +27,6 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #endif
  
    if (logging::DialogsAreSuppressed()) {
-diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
---- a/content/browser/renderer_host/render_frame_host_impl.cc
-+++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -17290,6 +17290,7 @@ void RenderFrameHostImpl::TakeNewDocumentPropertiesFromNavigation(
-         FROM_HERE,
-         base::BindOnce(&RenderFrameHostImpl::BindReportingObserver,
-                        weak_ptr_factory_.GetWeakPtr(), std::move(receiver)));
-+  if ((true)) return;
-   }
- 
-   dip_reporter_ = navigation_request->TakeDipReporter();
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
