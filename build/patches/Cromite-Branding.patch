@@ -25,7 +25,6 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/install_static/chromium_install_modes.h     |   2 +-
  chrome/renderer/chrome_content_renderer_client.cc  |   3 -
  components/activity_reporter/buildflags.gni        |   2 +-
- .../omnibox/browser/autocomplete_controller.cc     |   1 +
  .../vector_icons/product_chrome_refresh_old.icon   |  93 ++++++++++-----------
  components/policy/core/common/policy_paths.cc      |   2 +-
  components/policy/tools/generate_policy_source.py  |   2 +-
@@ -416,17 +415,6 @@ diff --git a/components/activity_reporter/buildflags.gni b/components/activity_r
  
    # Starting in November 2025, there was an effort to redefine what it meant
    # for the browser to be "actively used", in order to exclude certain types of
-diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
---- a/components/omnibox/browser/autocomplete_controller.cc
-+++ b/components/omnibox/browser/autocomplete_controller.cc
-@@ -1179,6 +1179,7 @@ bool AutocompleteController::ShouldRunProvider(
-   }
- 
-   // If zero prefix suggest is disabled for the Lens contextual searchbox, only
-+    if ((true)) return provider->type() == AutocompleteProvider::Type::kOpenTab;
-   // run the typed search provider. Else, will use the IsLensSearchbox check
-   // below.
-   if (input_.current_page_classification() == OEP::CONTEXTUAL_SEARCHBOX &&
 diff --git a/components/omnibox/browser/vector_icons/product_chrome_refresh_old.icon b/components/omnibox/browser/vector_icons/product_chrome_refresh_old.icon
 --- a/components/omnibox/browser/vector_icons/product_chrome_refresh_old.icon
 +++ b/components/omnibox/browser/vector_icons/product_chrome_refresh_old.icon
