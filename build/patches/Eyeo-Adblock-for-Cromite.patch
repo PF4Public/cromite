@@ -1341,6 +1341,43 @@ diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.
  <if expr="not is_chromeos">
        <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
            ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
+diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
+@@ -199,6 +199,8 @@
+ #include "chrome/browser/ui/web_applications/pwa_install_page_action.h"
+ #include "chrome/browser/ui/webui/webui_embedding_context.h"
+ #include "chrome/browser/ui/webui_browser/webui_browser.h"
++#include "components/adblock/content/browser/adblock_webcontents_observer.h"
++#include "components/adblock/content/browser/factories/embedding_utils.h"
+ #include "components/autofill/core/common/autofill_payments_features.h"
+ #include "components/contextual_tasks/public/features.h"
+ #include "components/download/content/factory/navigation_monitor_factory.h"
+@@ -440,6 +442,13 @@
+ 
+   infobars::ContentInfoBarManager::CreateForWebContents(tab.GetContents());
+ 
++  auto* original_profile = profile->GetOriginalProfile();
++  adblock::EnsureBackgroundServicesStarted(original_profile);
++  adblock::RegisterAdblockWebContentObserver<
++      adblock::AdblockWebContentObserver>(
++      tab.GetContents(), original_profile,
++      HostContentSettingsMapFactory::GetForProfile(profile));
++
+   autofill::AutofillClientProvider& autofill_client_provider =
+       autofill::AutofillClientProviderFactory::GetForProfile(profile);
+   autofill_client_provider.CreateClientForWebContents(tab.GetContents());
+diff --git a/chrome/browser/ui/tabs/BUILD.gn b/chrome/browser/ui/tabs/BUILD.gn
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -696,6 +696,7 @@
+       "//chrome/browser/web_applications",
+       "//chrome/browser/web_applications/isolated_web_apps:isolated_web_apps_no_pwa_core_deps",
+       "//chrome/common",
++      "//components/adblock/content:browser",
+       "//components/blocked_content",
+       "//components/breadcrumbs/core",
+       "//components/breadcrumbs/core:status",
 diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/common/extensions/api/_permission_features.json
 --- a/chrome/common/extensions/api/_permission_features.json
 +++ b/chrome/common/extensions/api/_permission_features.json
