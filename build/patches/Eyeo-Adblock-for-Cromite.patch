@@ -673,8 +673,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -391,11 +391,13 @@ build_webui("build") {
-     "privacy_page/security/secure_dns_input.html.ts",
+@@ -391,6 +391,8 @@
      "privacy_page/security/secure_dns_input.ts",
      "privacy_page/security/security_keys_bio_enroll_dialog.html.ts",
      "privacy_page/security/security_keys_bio_enroll_dialog.ts",
@@ -683,11 +682,15 @@ diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resourc
      "privacy_page/security/security_keys_browser_proxy.ts",
      "privacy_page/security/security_keys_credential_management_dialog.html.ts",
      "privacy_page/security/security_keys_credential_management_dialog.ts",
-     "privacy_page/security/security_keys_pin_field.html.ts",
-     "privacy_page/security/security_keys_pin_field.ts",
-     "privacy_page/security/security_keys_reset_dialog.html.ts",
-     "privacy_page/security/security_keys_reset_dialog.ts",
-@@ -740,6 +741,7 @@ build_webui("build") {
+@@ -617,6 +619,7 @@
+     "settings_vars.css",
+ 
+     # subfolder files
++    "adblock_page/adblock_page.css",
+     "ai_page/ai_info_card.css",
+     "ai_page/ai_logging_info_bullet.css",
+     "ai_page/ai_mode_search_page.css",
+@@ -800,6 +803,7 @@
    ts_definitions = [
      "//tools/typescript/definitions/autofill_private.d.ts",
      "//tools/typescript/definitions/chrome_event.d.ts",
@@ -699,7 +702,7 @@ diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.html.ts
 new file mode 100644
 --- /dev/null
 +++ b/chrome/browser/resources/settings/adblock_page/adblock_page.html.ts
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,241 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -719,32 +722,20 @@ new file mode 100644
 +
 +import {html} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 +
-+export function getHtml() {
-+  return html`<!--_html_template_start_-->
-+<style include="settings-shared cr-shared-style">
-+    #languagesCollapse .list-item.selected {
-+        min-height: var(--settings-row-two-line-min-height);
-+    }
-+    .ad-fixed-width {
-+        width: 80%;
-+        text-overflow: ellipsis;
-+        word-wrap: break-word;
-+    }
-+    settings-section[section="adblock"] {
-+        width: 680px;
-+        margin: auto;
-+    }
-+</style>
++import type {SettingsAdblockPageElement} from './adblock_page.js';
 +
++export function getHtml(this: SettingsAdblockPageElement) {
++  return html`<!--_html_template_start_-->
 +<settings-section page-title="Adblock" section="adblock">
-+    <settings-toggle-button class="hr" pref="{{prefs.adblock.enabled}}"
-+                            on-change="onAdblockEnabled_"
++    <settings-toggle-button class="hr" pref-key="adblock.enabled"
++                            @settings-boolean-control-change="${
++                                this.onAdblockEnabled_}"
 +                            label="Enable Adblock Plus" data-qa="adblock-toogle"
-+                            sub-label-icon="[[additionalMessageIcon]]"
-+                            sub-label="[[additionalMessage]]">
++                            .subLabelIcon="${this.additionalMessageIcon}"
++                            .subLabel="${this.additionalMessage}">
 +    </settings-toggle-button>
 +
-+    <div hidden$="[[!prefs.adblock.enabled.value]]">
++    <div ?hidden="${!this.adblockEnabled_}">
 +
 +        <div class="cr-row first">
 +            <div class="flex cr-padded-text">
@@ -760,81 +751,94 @@ new file mode 100644
 +            </div>
 +            <div class="separator"></div>
 +            <cr-toggle id="enablePrivilegedFiltersToggle"
-+                    checked="[[isEnablePrivilegedFiltersToggle_]]"
-+                    on-change="onEnablePrivilegedFiltersToggle_">
++                    .checked="${this.isEnablePrivilegedFiltersToggle_}"
++                    @change="${this.onEnablePrivilegedFiltersToggle_}">
 +            </cr-toggle>
 +        </div>
 +
 +        <div class="cr-row first">
 +            <div class="flex cr-padded-text">
 +            </div>
-+            <cr-button class="button" on-click="startUpdateCycle">
++            <cr-button class="button" @click="${this.startUpdateCycle}">
 +                Check for updates now
 +            </cr-button>
 +        </div>
 +
 +        <div style="border-top: 1px solid silver">
-+            <cr-expand-button class="cr-row first" expanded="{{recommendedSubscriptions}}" data-qa="recommended-subscriptions-menu-item">
++            <cr-expand-button class="cr-row first"
++                    .expanded="${this.recommendedSubscriptionsOpened_}"
++                    @expanded-changed="${
++                        this.onRecommendedSubscriptionsOpenedChanged_}"
++                    data-qa="recommended-subscriptions-menu-item">
 +                <div>
-+                    <div>Built in Subscriptions ([[countEnabled]] selected)</div>
++                    <div>Built in Subscriptions (${this.countEnabled} selected)</div>
 +                    <div class="cr-secondary-text">
 +                        Add the languages in which you regularly browse websites in
 +                    </div>
 +                </div>
 +            </cr-expand-button>
-+            <cr-collapse opened="{{recommendedSubscriptions}}">
++            <cr-collapse ?opened="${this.recommendedSubscriptionsOpened_}">
 +                <div class="list-frame vertical-list">
-+                    <template is="dom-repeat" items="[[subscriptions]]">
++                    ${this.subscriptions.map(item => html`
 +                        <div class="list-item">
-+                            <cr-checkbox id="[[item.url]]" no-set-pref on-change="selectRecommendedSubscription"
-+                                checked="{{item.enabled}}">
++                            <cr-checkbox id="${item.url}"
++                                .checked="${item.enabled}"
++                                @change="${this.selectRecommendedSubscription}">
 +                            </cr-checkbox>
 +                            <div class="start cr-padded-text">
 +                                <div data-qa="recommended-subscription-list-item">
-+                                    [[item.title]]
++                                    ${item.title}
 +                                </div>
-+                                <div hidden="[[item.enabled]]">
-+                                    <div><b>Download from:</b> [[item.url]]</div>
++                                <div ?hidden="${item.enabled}">
++                                    <div><b>Download from:</b> ${item.url}</div>
 +                                </div>
-+                                <div hidden="[[!item.enabled]]" style="margin-left: 20px; margin-top: 5px;">
-+                                    <div><b>URL:</b> [[item.url]]</div>
-+                                    <div><b>Version:</b> [[item.current_version]]</div>
-+                                    <div><b>Status:</b> [[item.installation_state]] ([[item.last_installation_time]])</div>
-+                                    <div><b>Download:</b> [[item.download_success_count]] <b>Errors:</b> [[item.download_error_count]]</div>
++                                <div ?hidden="${!item.enabled}" style="margin-left: 20px; margin-top: 5px;">
++                                    <div><b>URL:</b> ${item.url}</div>
++                                    <div><b>Version:</b> ${item.current_version}</div>
++                                    <div><b>Status:</b> ${item.installation_state} (${item.last_installation_time})</div>
++                                    <div><b>Download:</b> ${item.download_success_count} <b>Errors:</b> ${item.download_error_count}</div>
 +                                </div>
 +                            </div>
 +                        </div>
-+                    </template>
++                    `)}
 +                </div>
 +            </cr-collapse>
 +        </div>
 +        <div>
-+            <cr-expand-button class="cr-row first" expanded="{{allowedDomainsOpened}}" data-qa="allowed-domains-menu-item">
++            <cr-expand-button class="cr-row first"
++                    .expanded="${this.allowedDomainsOpened_}"
++                    @expanded-changed="${this.onAllowedDomainsOpenedChanged_}"
++                    data-qa="allowed-domains-menu-item">
 +                <div>
-+                    Allowed Domains ([[allowedDomainsCount]] added)
++                    Allowed Domains (${this.allowedDomainsCount} added)
 +                </div>
 +                <div class="cr-secondary-text">
 +                    Support your favorite websites by adding them to this list. You might see ads on them.
 +                </div>
 +            </cr-expand-button>
-+            <cr-collapse opened="{{allowedDomainsOpened}}">
++            <cr-collapse ?opened="${this.allowedDomainsOpened_}">
 +                <div class="list-frame vertical-list">
-+                    <template is="dom-repeat" items="{{allowedDomains}}">
++                    ${this.allowedDomains.map(item => html`
 +                        <div class="list-item">
 +                            <div class="start cr-padded-text">
 +                                <div data-qa="allowed-domains-list-item">
-+                                    [[item]]
++                                    ${item}
 +                                </div>
 +                            </div>
-+                            <cr-button class="button" id="[[item]]" on-click="removeAllowedDomain" data-qa="remove-allowed-domains-btn">
++                            <cr-button class="button" id="${item}"
++                                @click="${this.removeAllowedDomain}" data-qa="remove-allowed-domains-btn">
 +                                Remove
 +                            </cr-button>
 +                        </div>
-+                    </template>
++                    `)}
 +                    <div class="list-item">
 +                        <div class="start cr-padded-text">
-+                            <cr-input slot="inputs" value="{{allowedDomainInput}}" data-qa="allowed-domains-input">
-+                                <cr-button slot="suffix" class="action-button" id="[[item]]" on-click="addAllowedDomain" data-qa="add-allowed-domains-btn">
++                            <cr-input slot="inputs" id="allowedDomainInput"
++                                .value="${this.allowedDomainInput}"
++                                @value-changed="${this.onAllowedDomainInputChanged_}"
++                                data-qa="allowed-domains-input">
++                                <cr-button slot="suffix" class="action-button"
++                                    @click="${this.addAllowedDomain}" data-qa="add-allowed-domains-btn">
 +                                    Add
 +                                </cr-button>
 +                            </cr-input>
@@ -844,38 +848,45 @@ new file mode 100644
 +            </cr-collapse>
 +        </div>
 +        <div>
-+            <cr-expand-button class="cr-row first" expanded="{{customSubscriptionsOpened}}" data-qa="custom-subscriptions-menu-item">
++            <cr-expand-button class="cr-row first"
++                    .expanded="${this.customSubscriptionsOpened_}"
++                    @expanded-changed="${this.onCustomSubscriptionsOpenedChanged_}"
++                    data-qa="custom-subscriptions-menu-item">
 +                <div>
-+                    Custom Subscriptions ([[customSubscriptions.length]] added)
++                    Custom Subscriptions (${this.customSubscriptions.length} added)
 +                </div>
 +                <div class="cr-secondary-text">
 +                    Add custom filter urls
 +                </div>
 +            </cr-expand-button>
-+            <cr-collapse opened="{{customSubscriptionsOpened}}">
++            <cr-collapse ?opened="${this.customSubscriptionsOpened_}">
 +                <div class="list-frame vertical-list">
-+                    <template is="dom-repeat" items="{{customSubscriptions}}">
++                    ${this.customSubscriptions.map(item => html`
 +                        <div class="list-item">
 +                            <div class="start cr-padded-text ad-fixed-width">
 +                                <div data-qa="custom-subscriptions-list-item">
-+                                    [[item.url]]
++                                    ${item.url}
 +                                    <div style="margin-left: 20px; margin-top: 5px;">
-+                                        <div><b>Version:</b> [[item.current_version]]</div>
-+                                        <div><b>Status:</b> [[item.installation_state]] ([[item.last_installation_time]])</div>
-+                                        <div><b>Download:</b> [[item.download_success_count]] <b>Errors:</b> [[item.download_error_count]]</div>
++                                        <div><b>Version:</b> ${item.current_version}</div>
++                                        <div><b>Status:</b> ${item.installation_state} (${item.last_installation_time})</div>
++                                        <div><b>Download:</b> ${item.download_success_count} <b>Errors:</b> ${item.download_error_count}</div>
 +                                    </div>
 +                                </div>
 +                            </div>
-+                            <cr-button class="button" id="[[item.url]]"
-+                                    on-click="removeCustomSubscription" data-qa="remove-custom-subscriptions-btn">
++                            <cr-button class="button" id="${item.url}"
++                                    @click="${this.removeCustomSubscription}" data-qa="remove-custom-subscriptions-btn">
 +                                Remove
 +                            </cr-button>
 +                        </div>
-+                    </template>
++                    `)}
 +                    <div class="list-item">
 +                        <div class="start cr-padded-text">
-+                            <cr-input slot="inputs" value="{{customSubscriptionInput}}" data-qa="custom-subscriptions-input">
-+                                <cr-button slot="suffix" class="action-button" id="[[item]]" on-click="addCustomSubscription" data-qa="add-custom-subscription-btn">
++                            <cr-input slot="inputs" id="customSubscriptionInput"
++                                .value="${this.customSubscriptionInput}"
++                                @value-changed="${this.onCustomSubscriptionInputChanged_}"
++                                data-qa="custom-subscriptions-input">
++                                <cr-button slot="suffix" class="action-button"
++                                    @click="${this.addCustomSubscription}" data-qa="add-custom-subscription-btn">
 +                                    Add
 +                                </cr-button>
 +                            </cr-input>
@@ -885,32 +896,40 @@ new file mode 100644
 +            </cr-collapse>
 +        </div>
 +        <div>
-+            <cr-expand-button class="cr-row first" expanded="{{customFiltersOpened}}" data-qa="custom-filters-menu-item">
++            <cr-expand-button class="cr-row first"
++                    .expanded="${this.customFiltersOpened_}"
++                    @expanded-changed="${this.onCustomFiltersOpenedChanged_}"
++                    data-qa="custom-filters-menu-item">
 +                <div>
-+                    Custom Filters ([[customFilters.length]] added)
++                    Custom Filters (${this.customFilters.length} added)
 +                </div>
 +                <div class="cr-secondary-text">
 +                    Add custom filter commands
 +                </div>
 +            </cr-expand-button>
-+            <cr-collapse opened="{{customFiltersOpened}}">
++            <cr-collapse ?opened="${this.customFiltersOpened_}">
 +                <div class="list-frame vertical-list">
-+                    <template is="dom-repeat" items="{{customFilters}}">
++                    ${this.customFilters.map(item => html`
 +                        <div class="list-item">
 +                            <div class="start cr-padded-text ad-fixed-width">
 +                                <div data-qa="custom-filters-list-item">
-+                                    [[item]]
++                                    ${item}
 +                                </div>
 +                            </div>
-+                            <cr-button class="button" id="[[item]]" on-click="removeCustomFilter" data-qa="remove-custom-filter-btn">
++                            <cr-button class="button" id="${item}"
++                                    @click="${this.removeCustomFilter}" data-qa="remove-custom-filter-btn">
 +                                Remove
 +                            </cr-button>
 +                        </div>
-+                    </template>
++                    `)}
 +                    <div class="list-item">
 +                        <div class="start cr-padded-text">
-+                            <cr-input slot="inputs" value="{{customFilterInput}}" data-qa="custom-filter-input">
-+                                <cr-button slot="suffix" class="action-button" id="[[item]]" on-click="addCustomFilter" data-qa="add-custom-filter-btn">
++                            <cr-input slot="inputs" id="customFilterInput"
++                                .value="${this.customFilterInput}"
++                                @value-changed="${this.onCustomFilterInputChanged_}"
++                                data-qa="custom-filter-input">
++                                <cr-button slot="suffix" class="action-button"
++                                    @click="${this.addCustomFilter}" data-qa="add-custom-filter-btn">
 +                                    Add
 +                                </cr-button>
 +                            </cr-input>
@@ -925,11 +944,12 @@ new file mode 100644
 +</settings-section>
 +<!--_html_template_end_-->`;
 +}
-diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
+\ Kein Zeilenumbruch am Dateiende.
+diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.css b/chrome/browser/resources/settings/adblock_page/adblock_page.css
 new file mode 100644
 --- /dev/null
-+++ b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
-@@ -0,0 +1,318 @@
++++ b/chrome/browser/resources/settings/adblock_page/adblock_page.css
+@@ -0,0 +1,36 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -946,33 +966,68 @@ new file mode 100644
 +    You should have received a copy of the GNU General Public License
 +    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
 +*/
-+import 'chrome://resources/polymer/v3_0/iron-flex-layout/iron-flex-layout-classes.js';
-+import 'chrome://resources/polymer/v3_0/iron-icon/iron-icon.js';
++
++/* #css_wrapper_metadata_start
++ * #type=style-lit
++ * #import=chrome://resources/cr_elements/cr_shared_style_lit.css.js
++ * #import=../settings_shared_lit.css.js
++ * #include=cr-shared-style-lit settings-shared-lit
++ * #css_wrapper_metadata_end */
++
++#languagesCollapse .list-item.selected {
++    min-height: var(--settings-row-two-line-min-height);
++}
++.ad-fixed-width {
++    width: 80%;
++    text-overflow: ellipsis;
++    word-wrap: break-word;
++}
++settings-section[section="adblock"] {
++    width: 680px;
++    margin: auto;
++}
+\ Kein Zeilenumbruch am Dateiende.
+diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
+@@ -0,0 +1,358 @@
++/*
++    This file is part of Bromite.
++
++    Bromite is free software: you can redistribute it and/or modify
++    it under the terms of the GNU General Public License as published by
++    the Free Software Foundation, either version 3 of the License, or
++    (at your option) any later version.
++
++    Bromite is distributed in the hope that it will be useful,
++    but WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++    GNU General Public License for more details.
++
++    You should have received a copy of the GNU General Public License
++    along with Bromite. If not, see <https://www.gnu.org/licenses/>.
++*/
 +import 'chrome://resources/cr_elements/cr_button/cr_button.js';
-+import 'chrome://resources/cr_elements/cr_shared_style.css.js';
-+import 'chrome://resources/cr_elements/cr_collapse/cr_collapse.js';
-+import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
-+import 'chrome://resources/cr_elements/cr_expand_button/cr_expand_button.js';
 +import 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
++import 'chrome://resources/cr_elements/cr_collapse/cr_collapse.js';
++import 'chrome://resources/cr_elements/cr_expand_button/cr_expand_button.js';
 +import 'chrome://resources/cr_elements/cr_input/cr_input.js';
 +import 'chrome://resources/cr_elements/cr_toast/cr_toast_manager.js';
-+import '../settings_shared.css.js';
-+import '../settings_page/settings_section.js';
++import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
 +import '../controls/settings_toggle_button.js';
-+import '../controls/settings_dropdown_menu.js';
++import '../settings_page/settings_section.js';
 +
-+import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js';
-+import {BaseMixin} from '../base_mixin.js';
-+import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-+import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
-+import {CrCheckboxElement} from 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
-+import {getHtml} from './adblock_page.html.js';
++import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 +import {getToastManager} from 'chrome://resources/cr_elements/cr_toast/cr_toast_manager.js';
 +import {getSearchManager} from '../search_settings.js';
++
++import type {CrCheckboxElement} from 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
++import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
 +import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 +
-+const SettingsAdblockPageElementBase =
-+   I18nMixin(BaseMixin((PolymerElement)));
++import {getCss} from './adblock_page.css.js';
++import {getHtml} from './adblock_page.html.js';
 +
 +interface Subscription {
 +   url: string;
@@ -985,48 +1040,62 @@ new file mode 100644
 +   last_installation_time: string;
 +}
 +
-+export class SettingsAdblockPageElement extends SettingsAdblockPageElementBase
++export class SettingsAdblockPageElement extends CrLitElement
 +                                        implements SettingsPlugin {
 +   static get is() {
 +      return 'settings-adblock-page';
 +   }
 +
-+   static get template() {
-+      return getHtml();
++   static override get styles() {
++      return getCss();
 +   }
 +
-+   static get properties() {
++   override render() {
++      return getHtml.bind(this)();
++   }
++
++   static override get properties() {
 +      return {
-+         customSubscriptionInput: String,
-+         customFilterInput: String,
-+         allowedDomainInput: String,
-+         additionalMessage: String,
-+         additionalMessageIcon: String,
-+         countEnabled: Number,
-+         allowedDomainsCount: Number,
-+         isEnablePrivilegedFiltersToggle_: Boolean,
-+         customSubscriptions: Array,
-+         customFilters: Array,
-+         allowedDomains: Array,
-+         subscriptions: Array,
++         customSubscriptionInput: {type: String},
++         customFilterInput: {type: String},
++         allowedDomainInput: {type: String},
++         additionalMessage: {type: String},
++         additionalMessageIcon: {type: String},
++         countEnabled: {type: Number},
++         allowedDomainsCount: {type: Number},
++         adblockEnabled_: {type: Boolean},
++         isEnablePrivilegedFiltersToggle_: {type: Boolean},
++         recommendedSubscriptionsOpened_: {type: Boolean},
++         allowedDomainsOpened_: {type: Boolean},
++         customSubscriptionsOpened_: {type: Boolean},
++         customFiltersOpened_: {type: Boolean},
++         customSubscriptions: {type: Array},
++         customFilters: {type: Array},
++         allowedDomains: {type: Array},
++         subscriptions: {type: Array},
 +      }
 +   }
 +
 +   // input fields updated by html
-+   declare private customSubscriptionInput: string;
-+   declare private customFilterInput: string;
-+   declare private allowedDomainInput: string;
-+   declare private additionalMessage: string;
-+   declare private additionalMessageIcon: string;
-+   declare private countEnabled: number;
-+   declare private allowedDomainsCount: number;
-+   declare private isEnablePrivilegedFiltersToggle_: boolean;
++   protected accessor customSubscriptionInput: string = '';
++   protected accessor customFilterInput: string = '';
++   protected accessor allowedDomainInput: string = '';
++   protected accessor additionalMessage: string = '';
++   protected accessor additionalMessageIcon: string = '';
++   protected accessor countEnabled: number = 0;
++   protected accessor allowedDomainsCount: number = 0;
++   protected accessor adblockEnabled_: boolean = false;
++   protected accessor isEnablePrivilegedFiltersToggle_: boolean = false;
++   protected accessor recommendedSubscriptionsOpened_: boolean = false;
++   protected accessor allowedDomainsOpened_: boolean = false;
++   protected accessor customSubscriptionsOpened_: boolean = false;
++   protected accessor customFiltersOpened_: boolean = false;
 +
 +   // models that will fill templates lists in html
-+   declare private customSubscriptions: Subscription[];
-+   declare private customFilters: Array<string>;
-+   declare private allowedDomains: Array<string>;
-+   declare private subscriptions: Subscription[];
++   protected accessor customSubscriptions: Subscription[] = [];
++   protected accessor customFilters: string[] = [];
++   protected accessor allowedDomains: string[] = [];
++   protected accessor subscriptions: Subscription[] = [];
 +
 +   private syncSubscriptions() {
 +      this.subscriptions = []
@@ -1086,6 +1155,7 @@ new file mode 100644
 +      this.countEnabled = 0;
 +
 +      chrome.adblockPrivate?.isEnabled(enabled => {
++         this.adblockEnabled_ = enabled;
 +         if (!enabled) return;
 +
 +         let c = 0;
@@ -1128,15 +1198,13 @@ new file mode 100644
 +      });
 +   }
 +
-+   public override ready() {
-+      super.ready();
-+
++   override firstUpdated() {
 +      this.syncSubscriptions();
 +      this.syncCustomFilters();
 +      this.syncAllowedDomains();
 +   }
 +
-+   private onAdblockEnabled_(event: Event) {
++   protected onAdblockEnabled_(event: Event) {
 +      if ((event.target as SettingsToggleButtonElement).checked) {
 +        chrome.adblockPrivate.setEnabled(true);
 +      } else {
@@ -1145,8 +1213,8 @@ new file mode 100644
 +      this.updateUI();
 +   }
 +
-+   private onEnablePrivilegedFiltersToggle_(_evt: Event, enabled: boolean) {
-+      chrome.adblockPrivate.setPrivilegedFiltersEnabled(enabled);
++   protected onEnablePrivilegedFiltersToggle_(event: CustomEvent<boolean>) {
++      chrome.adblockPrivate.setPrivilegedFiltersEnabled(event.detail);
 +      this.syncSubscriptions();
 +   }
 +
@@ -1167,34 +1235,68 @@ new file mode 100644
 +      return cleanedUrl;
 +   }
 +
-+   private selectRecommendedSubscription(e: Event) {
-+      const url = ((e.target as CrCheckboxElement).id);
-+      const enabled = ((e.target as CrCheckboxElement).checked);
-+      if (enabled) {
-+         chrome.adblockPrivate.installSubscription(url);
++   protected selectRecommendedSubscription(event: Event) {
++      const checkbox = (event.target as CrCheckboxElement);
++      if (checkbox.checked) {
++         chrome.adblockPrivate.installSubscription(checkbox.id);
 +      } else {
-+         chrome.adblockPrivate.uninstallSubscription(url);
++         chrome.adblockPrivate.uninstallSubscription(checkbox.id);
 +      }
 +      this.updateUI();
 +   }
 +
-+   private removeCustomFilter(e: Event) {
-+      const filter = ((e.target as HTMLElement).id);
++   protected onRecommendedSubscriptionsOpenedChanged_(
++      event: CustomEvent<{value: boolean}>) {
++      this.recommendedSubscriptionsOpened_ = event.detail.value;
++   }
++
++   protected onAllowedDomainsOpenedChanged_(
++      event: CustomEvent<{value: boolean}>) {
++      this.allowedDomainsOpened_ = event.detail.value;
++   }
++
++   protected onCustomSubscriptionsOpenedChanged_(
++      event: CustomEvent<{value: boolean}>) {
++      this.customSubscriptionsOpened_ = event.detail.value;
++   }
++
++   protected onCustomFiltersOpenedChanged_(
++      event: CustomEvent<{value: boolean}>) {
++      this.customFiltersOpened_ = event.detail.value;
++   }
++
++   protected onAllowedDomainInputChanged_(
++      event: CustomEvent<{value: string}>) {
++      this.allowedDomainInput = event.detail.value;
++   }
++
++   protected onCustomSubscriptionInputChanged_(
++      event: CustomEvent<{value: string}>) {
++      this.customSubscriptionInput = event.detail.value;
++   }
++
++   protected onCustomFilterInputChanged_(
++      event: CustomEvent<{value: string}>) {
++      this.customFilterInput = event.detail.value;
++   }
++
++   protected removeCustomFilter(event: Event) {
++      const filter = ((event.target as HTMLElement).id);
 +      chrome.adblockPrivate.removeCustomFilter(filter);
 +      const i = this.customFilters.indexOf(filter);
 +      this.customFilters.splice(i, 1);
 +      this.updateUI();
 +   }
 +
-+   private addCustomFilter() {
++   protected addCustomFilter() {
 +      if (this.customFilterInput == undefined || this.customFilterInput ==  "") return;
 +      chrome.adblockPrivate.addCustomFilter(this.customFilterInput);
 +      this.customFilterInput = "";
 +      this.syncCustomFilters();
 +   }
 +
-+   private removeAllowedDomain(e: Event) {
-+      const allowedDomain = ((e.target as HTMLElement).id);
++   protected removeAllowedDomain(event: Event) {
++      const allowedDomain = ((event.target as HTMLElement).id);
 +      chrome.adblockPrivate.removeAllowedDomain(allowedDomain);
 +      const i = this.allowedDomains.indexOf(allowedDomain);
 +      this.allowedDomains.splice(i, 1);
@@ -1202,7 +1304,7 @@ new file mode 100644
 +      this.updateUI();
 +   }
 +
-+   private addAllowedDomain() {
++   protected addAllowedDomain() {
 +      if (this.allowedDomainInput == undefined || this.allowedDomainInput == "") return;
 +      const cleanedUrl = this.cleanUrl(this.allowedDomainInput);
 +      if (cleanedUrl == "") return;
@@ -1211,22 +1313,22 @@ new file mode 100644
 +      this.syncAllowedDomains();
 +   }
 +
-+   private removeCustomSubscription(e: Event) {
-+      const url = ((e.target as HTMLElement).id);
-+      const subscription = this.customSubscriptions.find( x => x.url = url);
++   protected removeCustomSubscription(event: Event) {
++      const url = ((event.target as HTMLElement).id);
++      const subscription = this.customSubscriptions.find( x => x.url == url);
 +      chrome.adblockPrivate.uninstallSubscription(subscription!.url);
 +      this.customSubscriptions.splice(this.customSubscriptions.indexOf(subscription!), 1);
 +      this.updateUI();
 +   }
 +
-+   private addCustomSubscription() {
++   protected addCustomSubscription() {
 +      if (this.customSubscriptionInput == undefined || this.customSubscriptionInput == "") return;
 +      chrome.adblockPrivate.installSubscription(this.customSubscriptionInput);
 +      this.customSubscriptionInput = "";
 +      this.syncSubscriptions();
 +   }
 +
-+   private startUpdateCycle() {
++   protected startUpdateCycle() {
 +      const toastManager = getToastManager();
 +      chrome.adblockPrivate.startUpdate();
 +      toastManager.duration = 5000;
@@ -1248,6 +1350,7 @@ new file mode 100644
 +
 +customElements.define(
 +   SettingsAdblockPageElement.is, SettingsAdblockPageElement);
+\ Kein Zeilenumbruch am Dateiende.
 diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/browser/resources/settings/page_visibility.ts
 --- a/chrome/browser/resources/settings/page_visibility.ts
 +++ b/chrome/browser/resources/settings/page_visibility.ts
@@ -1299,22 +1402,21 @@ diff --git a/chrome/browser/resources/settings/settings.ts b/chrome/browser/reso
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html.ts b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
 --- a/chrome/browser/resources/settings/settings_main/settings_main.html.ts
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
-@@ -163,8 +163,15 @@ ${this.showResetProfileBanner_ ? html`
+@@ -163,6 +163,14 @@
      </div>
    ` : ''}
  
-+  <div slot="view" id="adblock">
-+    <template is="dom-if" if="[[renderPlugin_(
-+        routes_.ADBLOCK, lastRoute_, inSearchMode_)]]">
-+      <settings-adblock-page prefs="{{prefs}}"></settings-adblock-page>
-+    </template>
-+  </div>
++  ${this.showPage_(this.pageVisibility_?.adblock) ? html`
++    <div slot="view" id="adblock">
++      ${this.renderPlugin_(this.routes_.ADBLOCK) ? html`
++        <settings-adblock-page></settings-adblock-page>
++      ` : ''}
++    </div>
++  ` : ''}
 +
  <if expr="not is_chromeos">
    ${!this.settingsRefresh2026Enabled_ &&
            this.showPage_(this.pageVisibility_?.system) ?
-       html`
-     <div slot="view" id="system">
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/chrome/browser/resources/settings/settings_main/settings_main.ts
 --- a/chrome/browser/resources/settings/settings_main/settings_main.ts
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.ts
@@ -1329,18 +1431,19 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
-@@ -128,6 +128,11 @@
-         <cr-ripple></cr-ripple>
-       </a>
-+      <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" hidden="[[!pageVisibility.adblock]]">
-+        <cr-icon icon="settings:block"></cr-icon>
-+        Adblock
-+        <cr-ripple></cr-ripple>
-+      </a>
-     ` : html`
- <if expr="not is_chromeos">
-       <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
-           ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
+@@ -115,6 +115,12 @@
+       <span class="menu-label">$i18n{a11yPageTitle}</span>
+       <cr-ripple></cr-ripple>
+     </a>
++    <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item"
++        ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.adblock)}">
++      <cr-icon icon="settings:block"></cr-icon>
++      <span class="menu-label">Adblock</span>
++      <cr-ripple></cr-ripple>
++    </a>
+     ${this.settingsRefresh2026Enabled_ ? html`
+       <a role="menuitem" id="search" href="/search" class="cr-nav-menu-item">
+         <cr-icon icon="settings:search"></cr-icon>
 diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
 --- a/chrome/browser/ui/tabs/tab_features.cc
 +++ b/chrome/browser/ui/tabs/tab_features.cc
