@@ -1,0 +1,41 @@
+From: PF4Public <PF4Public@users.noreply.github.com>
+Date: Mon, 29 Dec 2026 00:00:00 +0000
+Subject: Keep the open-tab-only suggestion suppression, exempt the classifier
+
+Reinstates the uazo suppression (ShouldRunProvider returns kOpenTab-only) that
+63512ad dropped to unswallow the omnibox Enter keypress, but scopes it to the
+UI autocomplete controller only. The AutocompleteClassifier runs its own
+AutocompleteController with omit_asynchronous_matches set, and its synchronous
+Classify() pass is what OmniboxEditModel::AcceptInput falls back to for match
+generation (GetInfoForCurrentText -> Classify); with the suppression applied
+there too, Classify returns no default match, AcceptInput bails on the invalid
+destination_url and Enter is swallowed. Exempting the classifier controller
+from the suppression keeps suggestions suppressed in the dropdown (privacy)
+while restoring Enter -> navigate.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ components/omnibox/browser/autocomplete_controller.cc |    6 ++++++
+ 1 file changed, 6 insertions(+)
+
+--- a/components/omnibox/browser/autocomplete_controller.cc
++++ b/components/omnibox/browser/autocomplete_controller.cc
+@@ -1153,12 +1153,18 @@
+ bool AutocompleteController::ShouldRunProvider(
+     const AutocompleteProvider* provider) const {
+   if (!provider) {
+     return false;
+   }
+ 
++  // Cromite: suppress omnibox suggestions beyond open-tab. The classifier
++  // controller (omit_asynchronous_matches) feeds AcceptInput's match
++  // generation, so it must keep running all providers or Enter is swallowed.
++  if ((true) && !input_.omit_asynchronous_matches())
++    return provider->type() == AutocompleteProvider::Type::kOpenTab;
++
+   // If zero prefix suggest is disabled for the Lens contextual searchbox, only
+   // run the typed search provider. Else, will use the IsLensSearchbox check
+   // below.
+   if (input_.current_page_classification() == OEP::CONTEXTUAL_SEARCHBOX &&
+       !lens::features::ShowContextualSearchboxZeroPrefixSuggest()) {
+     return provider->type() == AutocompleteProvider::Type::kSearch;
