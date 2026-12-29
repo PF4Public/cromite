@@ -1470,17 +1470,6 @@ diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab
    autofill::AutofillClientProvider& autofill_client_provider =
        autofill::AutofillClientProviderFactory::GetForProfile(profile);
    autofill_client_provider.CreateClientForWebContents(tab.GetContents());
-diff --git a/chrome/browser/ui/tabs/BUILD.gn b/chrome/browser/ui/tabs/BUILD.gn
---- a/chrome/browser/ui/tabs/BUILD.gn
-+++ b/chrome/browser/ui/tabs/BUILD.gn
-@@ -696,6 +696,7 @@
-       "//chrome/browser/web_applications",
-       "//chrome/browser/web_applications/isolated_web_apps:isolated_web_apps_no_pwa_core_deps",
-       "//chrome/common",
-+      "//components/adblock/content:browser",
-       "//components/blocked_content",
-       "//components/breadcrumbs/core",
-       "//components/breadcrumbs/core:status",
 diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/common/extensions/api/_permission_features.json
 --- a/chrome/common/extensions/api/_permission_features.json
 +++ b/chrome/common/extensions/api/_permission_features.json
