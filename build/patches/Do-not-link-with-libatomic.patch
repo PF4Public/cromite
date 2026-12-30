@@ -834,19 +834,6 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
  
    private accessor timePeriodPref_:
        chrome.settingsPrivate.PrefObject<TimePeriod>|undefined;
-diff --git a/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc b/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
---- a/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
-+++ b/chrome/browser/safe_browsing/client_side_detection_intelligent_scan_delegate_factory.cc
-@@ -61,8 +61,7 @@ ClientSideDetectionIntelligentScanDelegateFactory::
-     return nullptr;
-   }
- #if BUILDFLAG(IS_ANDROID)
--  return std::make_unique<ClientSideDetectionIntelligentScanDelegateAndroid>(
--      *profile->GetPrefs(), opt_guide);
-+  return nullptr;
- #else
-   return std::make_unique<ClientSideDetectionIntelligentScanDelegateDesktop>(
-       *profile->GetPrefs(), opt_guide,
 diff --git a/chrome/browser/ssl/https_upgrades_interceptor.cc b/chrome/browser/ssl/https_upgrades_interceptor.cc
 --- a/chrome/browser/ssl/https_upgrades_interceptor.cc
 +++ b/chrome/browser/ssl/https_upgrades_interceptor.cc
@@ -1336,8 +1323,7 @@ diff --git a/components/embedder_support/content_settings_utils.cc b/components/
 diff --git a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
 --- a/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
 +++ b/components/page_content_annotations/content/page_category_classifier_bridge_impl.cc
-@@ -38,7 +38,8 @@
- 
+@@ -54,6 +54,7 @@
  void PageCategoryClassifierBridgeImpl::OnPageEmbeddingsAvailable(
      content::Page& page,
      const std::vector<PassageEmbedding>& embeddings) {
@@ -1345,14 +1331,14 @@ diff --git a/components/page_content_annotations/content/page_category_classifie
    std::optional<passage_embeddings::Embedding> title_url_embedding;
    std::vector<passage_embeddings::Embedding> passage_embeddings;
    for (const PassageEmbedding& embedding : embeddings) {
-@@ -52,6 +53,7 @@
-       page.GetMainDocument().GetLastCommittedURL(),
-       page.GetMainDocument().GetPageUkmSourceId(),
-       std::move(title_url_embedding), std::move(passage_embeddings));
+@@ -71,6 +72,7 @@
+                      weak_ptr_factory_.GetWeakPtr(), page.GetWeakPtr(),
+                      main_document.GetLastCommittedURL(),
+                      main_document.GetPageUkmSourceId()));
 +#endif
  }
  
- }  // namespace page_content_annotations
+ void PageCategoryClassifierBridgeImpl::OnCategoriesClassified(
 diff --git a/components/password_manager/core/browser/hsts_query.cc b/components/password_manager/core/browser/hsts_query.cc
 --- a/components/password_manager/core/browser/hsts_query.cc
 +++ b/components/password_manager/core/browser/hsts_query.cc
@@ -2341,7 +2327,7 @@ diff --git a/third_party/blink/renderer/core/loader/modulescript/worker_module_s
  #include "services/network/public/mojom/referrer_policy.mojom-blink.h"
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/common/loader/network_utils.h"
-@@ -198,7 +199,7 @@ void WorkerModuleScriptFetcher::NotifyClient(
+@@ -208,7 +209,7 @@
  
      // Step 12.3-12.6 are implemented in Initialize().
      global_scope_->Initialize(
@@ -2349,7 +2335,7 @@ diff --git a/third_party/blink/renderer/core/loader/modulescript/worker_module_s
 +        response_url, response_referrer_policy, response.AddressSpace(),
          ParseContentSecurityPolicyHeaders(
              ContentSecurityPolicyResponseHeaders(response)),
-         // TODO(crbug.com/488090079): Plumb Document Policy in Module Workers.
+         std::move(response_document_policy),
 diff --git a/third_party/blink/renderer/core/messaging/message_port_test.cc b/third_party/blink/renderer/core/messaging/message_port_test.cc
 --- a/third_party/blink/renderer/core/messaging/message_port_test.cc
 +++ b/third_party/blink/renderer/core/messaging/message_port_test.cc
@@ -2600,18 +2586,7 @@ diff --git a/third_party/blink/renderer/core/workers/shared_worker_global_scope.
 diff --git a/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc b/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
 --- a/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
 +++ b/third_party/blink/renderer/core/workers/threaded_worklet_messaging_proxy.cc
-@@ -89,7 +89,9 @@ void ThreadedWorkletMessagingProxy::Initialize(
-         starter_secure_context,
-         /*starter_https_state=*/HttpsState::kNone,
-         /*worker_clients=*/nullptr,
--        /*content_settings_client=*/nullptr, &inherited_trial_features,
-+        /*content_settings_client=*/nullptr,
-+        /*response_address_space*/network::mojom::IPAddressSpace::kUnknown,
-+        &inherited_trial_features,
-         /*parent_devtools_token=*/
-         client_provided_global_scope_creation_params->devtools_token,
-         /*worker_settings=*/nullptr,
-@@ -142,6 +142,7 @@
+@@ -74,6 +74,7 @@
            window->GetReferrerPolicy(), window->GetSecurityOrigin(),
            window->IsSecureContext(), window->GetHttpsState(), worker_clients,
            frame_client->CreateWorkerContentSettingsClient(),
@@ -2881,22 +2856,22 @@ diff --git a/third_party/blink/renderer/modules/service_worker/service_worker_gl
 diff --git a/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc b/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
 --- a/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
 +++ b/third_party/blink/renderer/modules/webaudio/audio_worklet_global_scope_test.cc
-@@ -13,6 +13,7 @@
- #include "base/synchronization/waitable_event.h"
+@@ -17,6 +17,7 @@
+ #include "base/time/time.h"
  #include "base/types/expected.h"
  #include "media/base/audio_bus.h"
 +#include "services/network/public/mojom/ip_address_space.mojom-blink.h"
  #include "testing/gtest/include/gtest/gtest.h"
+ #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
  #include "third_party/blink/public/mojom/v8_cache_options.mojom-blink.h"
- #include "third_party/blink/public/platform/task_type.h"
-@@ -121,6 +122,7 @@ class AudioWorkletGlobalScopeTest : public PageTestBase, public ModuleTestBase {
-             window->GetReferrerPolicy(), window->GetSecurityOrigin(),
-             window->IsSecureContext(), window->GetHttpsState(),
-             nullptr /* worker_clients */, nullptr /* content_settings_client */,
-+            window->AddressSpace(),
-             OriginTrialContext::GetInheritedTrialFeatures(window).get(),
-             base::UnguessableToken::Create(), nullptr /* worker_settings */,
-             mojom::blink::V8CacheOptions::kDefault,
+@@ -137,6 +138,7 @@
+         window->GetReferrerPolicy(), window->GetSecurityOrigin(),
+         window->IsSecureContext(), window->GetHttpsState(),
+         nullptr /* worker_clients */, nullptr /* content_settings_client */,
++        window->AddressSpace(),
+         OriginTrialContext::GetInheritedTrialFeatures(window).get(),
+         base::UnguessableToken::Create(), nullptr /* worker_settings */,
+         mojom::blink::V8CacheOptions::kDefault,
 diff --git a/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc b/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc
 --- a/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc
 +++ b/third_party/blink/renderer/modules/webaudio/audio_worklet_thread_test.cc

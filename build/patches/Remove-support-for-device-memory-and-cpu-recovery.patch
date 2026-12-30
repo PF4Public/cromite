@@ -204,8 +204,8 @@ diff --git a/third_party/blink/renderer/core/timing/measure_memory/measure_memor
 diff --git a/third_party/blink/renderer/core/timing/memory_info.cc b/third_party/blink/renderer/core/timing/memory_info.cc
 --- a/third_party/blink/renderer/core/timing/memory_info.cc
 +++ b/third_party/blink/renderer/core/timing/memory_info.cc
-@@ -35,6 +35,8 @@
- #include "base/memory/raw_ptr_exclusion.h"
+@@ -36,6 +36,8 @@
+ #include "base/no_destructor.h"
  #include "base/time/default_tick_clock.h"
  #include "base/time/time.h"
 +#include "base/rand_util.h"
@@ -213,7 +213,7 @@ diff --git a/third_party/blink/renderer/core/timing/memory_info.cc b/third_party
  #include "third_party/blink/renderer/core/frame/settings.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
-@@ -44,15 +46,21 @@ namespace blink {
+@@ -45,15 +47,21 @@
  
  static constexpr base::TimeDelta kTwentyMinutes = base::Minutes(20);
  static constexpr base::TimeDelta kFiftyMs = base::Milliseconds(50);

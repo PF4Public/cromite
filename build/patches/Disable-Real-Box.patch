@@ -12,7 +12,7 @@ Real-box is search box in ntp
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2504,7 +2504,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2606,7 +2606,7 @@
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
  #endif
  #if BUILDFLAG(ENABLE_LENS_DESKTOP) || BUILDFLAG(ENABLE_WEBUI_NTP)
@@ -20,21 +20,22 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
 +  registry->RegisterBooleanPref(prefs::kLensDesktopNTPSearchEnabled, false);
  #endif
  
-   registry->RegisterBooleanPref(prefs::kDisableScreenshots, false);
+   registry->RegisterBooleanPref(policy::policy_prefs::kDisableScreenshots,
 diff --git a/chrome/browser/resources/new_tab_page/app.html b/chrome/browser/resources/new_tab_page/app.html
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -44,27 +44,7 @@ import {SubmitButtonIconType} from '//resources/cr_components/composebox/common.
+@@ -56,28 +56,7 @@
        <div id="searchboxContainer"
            @focusin="${this.onSearchboxContainerFocusin_}"
            @focusout="${this.onSearchboxContainerFocusout_}">
 -        <ntp-searchbox id="searchbox" ?is-dark="${this.isThemeDark_()}"
--            placeholder-text="$i18n{searchBoxPlaceholder}"
+-            placeholder-text="${this.i18n('searchBoxPlaceholder')}"
 -            ?color-source-is-baseline="${this.colorSourceIsBaseline}"
 -            @open-composebox="${this.onOpenComposebox_}"
 -            @open-lens-search="${this.onOpenLensSearch_}"
 -            @open-voice-search="${this.onOpenVoiceSearch_}" ?shown="${this.realboxShown_}"
 -            @context-menu-entrypoint-click="${this.onContextMenuEntrypointClick_}"
+-            @contextual-entrypoint-changed="${this.onContextualEntrypointChanged_}"
 -            ?can-show-secondary-side="${this.realboxCanShowSecondarySide}"
 -            ?compose-button-enabled="${this.composeButtonEnabled}"
 -            ?composebox-enabled="${this.composeboxEnabled}"

@@ -137,7 +137,7 @@ diff --git a/components/variations/service/variations_field_trial_creator.cc b/c
 diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
 --- a/components/variations/service/variations_service.cc
 +++ b/components/variations/service/variations_service.cc
-@@ -282,22 +282,7 @@ bool GetInstanceManipulations(const net::HttpResponseHeaders* headers,
+@@ -290,22 +290,7 @@
  // Variations seed fetching is only enabled in official Chrome builds, if a URL
  // is specified on the command line, and for testing.
  bool IsFetchingEnabled() {
@@ -160,8 +160,8 @@ diff --git a/components/variations/service/variations_service.cc b/components/va
 +  return false;
  }
  
- // Returns the already downloaded first run seed, and clear the seed from the
-@@ -776,6 +761,10 @@ void VariationsService::DoFetchFromURL(const GURL& url,
+ // Returns the already downloaded first-run seed from native staging storage if
+@@ -808,6 +793,10 @@
    DCHECK(IsFetchingEnabled());
    DCHECK(!pending_seed_request_);
  

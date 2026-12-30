@@ -370,7 +370,7 @@ Based on Chromium 133.0.6943.49
 diff --git a/DEPS b/DEPS
 --- a/DEPS
 +++ b/DEPS
-@@ -313,6 +313,7 @@ vars = {
+@@ -311,6 +311,7 @@
    'download_libvpx_testdata': False,
  
    'android_git': 'https://android.googlesource.com',
@@ -378,18 +378,18 @@ diff --git a/DEPS b/DEPS
    'aomedia_git': 'https://aomedia.googlesource.com',
    'boringssl_git': 'https://boringssl.googlesource.com',
    'chrome_git': 'https://chrome-internal.googlesource.com',
-@@ -535,6 +535,10 @@ vars = {
-   'clang_format_revision':    'a5bc718d465e842f6e637749a718748284b5ef80',
-+   # Three lines of non-changing comments so that
-+   # the commit queue can handle CLs rolling feed
-+   # and whatever else without interference from each other.
-+   'eyeo_snippets_revision': 'v2.0.0',
+@@ -542,6 +543,10 @@
    # Three lines of non-changing comments so that
    # the commit queue can handle CLs rolling feed
    # and whatever else without interference from each other.
++  'eyeo_snippets_revision': 'v2.0.0',
++  # Three lines of non-changing comments so that
++  # the commit queue can handle CLs rolling feed
++  # and whatever else without interference from each other.
    'highway_revision': '2607d3b5b0113992fe84d3848859eae13b3b52c1',
    # Three lines of non-changing comments so that
-@@ -1772,6 +1777,10 @@ deps = {
+   # the commit queue can handle CLs rolling ffmpeg
+@@ -1828,6 +1833,10 @@
      'condition': 'checkout_android and checkout_src_internal',
    },
  
@@ -398,7 +398,7 @@ diff --git a/DEPS b/DEPS
 +  },
 +
    'src/docs/website': {
-     'url': Var('chromium_git') + '/website.git' + '@' + 'd8303f620f61ba5c155466d46501d1c3e096c699',
+     'url': Var('chromium_git') + '/website.git' + '@' + '24c8d8555d0ce70422a9d0ea33d275ed84cad82a',
    },
 diff --git a/LICENSE b/LICENSE
 --- a/LICENSE
@@ -50689,8 +50689,8 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc b
  
  #include "third_party/blink/renderer/core/frame/local_frame_mojo_handler.h"
  
-@@ -375,6 +375,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
-       WrapWeakPersistent(this)));
+@@ -382,6 +386,14 @@
+                     WrapWeakPersistent(this)));
  }
  
 +void LocalFrameMojoHandler::InsertAbpElemhideStylesheet(
@@ -51408,7 +51408,7 @@ diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_
  # This file is used to assign starting resource ids for resources and strings
  # used by Chromium.  This is done to ensure that resource ids are unique
  # across all the grd files.  If you are adding a new grd file, please add
-@@ -1427,6 +1431,14 @@
+@@ -1428,6 +1432,14 @@
    "components/user_scripts/browser/resources/browser_resources.grd": {
      "includes": [7625],
    },

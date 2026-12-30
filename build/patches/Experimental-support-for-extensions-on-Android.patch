@@ -179,15 +179,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn b/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
 --- a/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
 +++ b/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
-@@ -193,6 +193,8 @@ pa_buildflag_header("buildflags") {
+@@ -199,6 +199,8 @@
      "HAS_64_BIT_POINTERS=$has_64_bit_pointers",
      "HAS_MEMORY_TAGGING=$has_memory_tagging",
      "IS_ANDROID=$is_android",
 +    "IS_DESKTOP_ANDROID_FALSE=false",
 +    "IS_DESKTOP_ANDROID_CROMITE=$is_desktop_android_cromite",
+     "IS_ASAN=$is_asan",
      "IS_CHROMEOS=$is_chromeos",
      "IS_COMPONENT_BUILD=$is_component_build",
-     "IS_DEBUG=$partition_alloc_is_debug",
 diff --git a/build/BUILD.gn b/build/BUILD.gn
 --- a/build/BUILD.gn
 +++ b/build/BUILD.gn
@@ -326,7 +326,7 @@ diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_pro
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -4385,7 +4385,7 @@ base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
+@@ -4482,7 +4482,7 @@
      // TODO(wenz): This should instead proceed with the selected certificate
      // when there are matching certificates in the OS.
  #if BUILDFLAG(ENABLE_EXTENSIONS) && \
@@ -335,19 +335,19 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
      if (matching_certificates.empty() && nonmatching_certificates.empty()) {
        extensions::ProcessMap* process_map =
            extensions::ProcessMap::Get(profile);
-@@ -4740,7 +4740,7 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+@@ -4873,7 +4873,7 @@
  // Fill font preferences. These are not registered on Android unless we're built
  // with extensions (the chrome.fontSettings API can change these).
  // - http://crbug.com/40337093, http://crbug.com/41304476.
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
-   bool is_initial_webui = false;
- #if !BUILDFLAG(IS_ANDROID)
-   is_initial_webui =
+   // Enabling the FontFamilyCache needs some KeyedService that might not be
+   // available for some irregular profiles, like the System Profile.
+   if (!is_initial_webui &&
 diff --git a/chrome/browser/devtools/BUILD.gn b/chrome/browser/devtools/BUILD.gn
 --- a/chrome/browser/devtools/BUILD.gn
 +++ b/chrome/browser/devtools/BUILD.gn
-@@ -427,7 +427,7 @@ static_library("devtools") {
+@@ -461,7 +461,7 @@
      }
    }
  
@@ -356,14 +356,15 @@ diff --git a/chrome/browser/devtools/BUILD.gn b/chrome/browser/devtools/BUILD.gn
      sources += [
        "global_confirm_info_bar.cc",
        "global_confirm_info_bar.h",
-@@ -812,6 +812,6 @@ if (enable_devtools_frontend) {
+@@ -850,7 +850,7 @@
+       ]
      }
  
 -    if (!is_android || enable_desktop_android_extensions) {
 +    if (!is_android || enable_desktop_android_extensions_cromite) {
        sources += [ "global_confirm_info_bar_browsertest.cc" ]
      }
-   }
+ 
 diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
 --- a/chrome/browser/download/BUILD.gn
 +++ b/chrome/browser/download/BUILD.gn
@@ -692,7 +693,7 @@ diff --git a/chrome/browser/finds/core/finds_tab_helper.cc b/chrome/browser/find
 diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 --- a/chrome/browser/glic/BUILD.gn
 +++ b/chrome/browser/glic/BUILD.gn
-@@ -1236,7 +1236,7 @@ source_set("browser_tests") {
+@@ -1490,7 +1490,7 @@
      ]
    }
  
@@ -701,7 +702,7 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
      sources += [
        "experimental_opt_in/glic_experimental_opt_in_ui_host_android_browsertest.cc",
        "service/glic_android_peek_browsertest.cc",
-@@ -1244,7 +1244,7 @@ source_set("browser_tests") {
+@@ -1498,7 +1498,7 @@
      ]
    }
  
@@ -709,7 +710,7 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 +  if (is_desktop_android_cromite) {
      sources +=
          [ "widget/glic_side_panel_coordinator_desktop_android_browsertest.cc" ]
-   }
+     deps += [ "//chrome/browser/ui/side_panel:side_panel_views_dependent" ]
 diff --git a/chrome/browser/media/router/BUILD.gn b/chrome/browser/media/router/BUILD.gn
 --- a/chrome/browser/media/router/BUILD.gn
 +++ b/chrome/browser/media/router/BUILD.gn
@@ -1318,15 +1319,15 @@ diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
  
  import("//extensions/buildflags/buildflags.gni")
  
-@@ -46,6 +49,7 @@ source_set("impl") {
+@@ -47,6 +50,7 @@
      "//chrome/common",
      "//chrome/common:chrome_features",
      "//chrome/common:constants",
 +    "//components/adblock/content:browser",
-     "//components/autofill/core/common",
      "//components/language/core/browser",
      "//components/live_caption:constants",
-@@ -75,7 +79,7 @@ source_set("impl") {
+     "//components/pref_registry",
+@@ -71,7 +75,7 @@
    }
  }
  
@@ -1335,7 +1336,7 @@ diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
    source_set("browser_tests") {
      testonly = true
      defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-@@ -95,10 +95,10 @@ if (!is_android || enable_desktop_android_extensions) {
+@@ -91,7 +95,7 @@
        "//third_party/blink/public/common:headers",
      ]
  
@@ -1344,22 +1345,28 @@ diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
        deps += [ "//chrome/test:test_support_ui_android" ]
      } else {
        deps += [ "//chrome/test/base:platform_browser_test" ]
-     }
-   }
- }
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -81,7 +81,7 @@ using content::WebContents;
+@@ -68,7 +68,7 @@
+ #include <windows.h>
+ #endif
+ 
+-#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
+ #include "base/containers/span.h"
+ #include "base/strings/string_view_util.h"
+ #endif
+@@ -97,7 +97,7 @@
  
  namespace {
  
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
- // Registers a preference under the path |pref_name| for each script used for
- // per-script font prefs.
- // For example, for WEBKIT_WEBPREFS_FONTS_SERIF ("fonts.serif"):
-@@ -154,7 +154,7 @@ constexpr auto kFontDefaults = std::to_array<FontDefault>({
+ // Registers preferences for each script under the per-script font pref maps.
+ // For example, for prefs::kWebKitSerifFontFamilyMap
+ // ("webkit.webprefs.fonts.serif"): "webkit.webprefs.fonts.serif.Arab",
+@@ -181,7 +181,7 @@
      {prefs::kWebKitFantasyFontFamily, IDS_FANTASY_FONT_FAMILY},
      {prefs::kWebKitMathFontFamily, IDS_MATH_FONT_FAMILY},
  #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
@@ -1368,7 +1375,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
      {prefs::kWebKitStandardFontFamilyJapanese,
       IDS_STANDARD_FONT_FAMILY_JAPANESE},
      {prefs::kWebKitFixedFontFamilyJapanese, IDS_FIXED_FONT_FAMILY_JAPANESE},
-@@ -307,7 +307,7 @@ void OverrideFontFamily(blink::web_pref::WebPreferences* prefs,
+@@ -334,7 +334,7 @@
    (*map)[script] = base::UTF8ToUTF16(pref_value);
  }
  
@@ -1377,7 +1384,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  void RegisterLocalizedFontPref(user_prefs::PrefRegistrySyncable* registry,
                                 const char* path,
                                 int default_message_id) {
-@@ -497,8 +497,8 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -509,7 +509,7 @@
    }
  
  // Register font prefs.  This is only configurable on desktop Chrome.
@@ -1386,7 +1393,6 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
    RegisterFontFamilyPrefs(registry, base::flat_set<std::string_view>(
                                          std::move(fonts_with_defaults)));
  
-   registry->RegisterIntegerPref(prefs::kWebKitDefaultFontSize, 16);
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
@@ -2723,14 +2729,15 @@ diff --git a/third_party/libvpx/BUILD.gn b/third_party/libvpx/BUILD.gn
 diff --git a/third_party/polymer/v3_0/BUILD.gn b/third_party/polymer/v3_0/BUILD.gn
 --- a/third_party/polymer/v3_0/BUILD.gn
 +++ b/third_party/polymer/v3_0/BUILD.gn
-@@ -9,6 +9,6 @@
+@@ -9,7 +9,7 @@
  import("//ui/webui/resources/tools/minify_js.gni")
  import("//ui/webui/webui_features.gni")
  
 -assert(!is_android && !is_ios)
 +assert((!is_android && !is_ios) || is_desktop_android_cromite)
  
- js_files = [
+ if (is_chromeos) {
+   js_files = [
 diff --git a/tools/grit/grit_args.gni b/tools/grit/grit_args.gni
 --- a/tools/grit/grit_args.gni
 +++ b/tools/grit/grit_args.gni
@@ -2832,15 +2839,17 @@ diff --git a/ui/resources/ui_resources.grd b/ui/resources/ui_resources.grd
 diff --git a/ui/webui/resources/BUILD.gn b/ui/webui/resources/BUILD.gn
 --- a/ui/webui/resources/BUILD.gn
 +++ b/ui/webui/resources/BUILD.gn
-@@ -67,5 +67,5 @@
+@@ -66,7 +66,7 @@
+     ]
    }
  
 -  if ((!is_android && !is_ios) || is_desktop_android) {
 +  if ((!is_android && !is_ios) || is_desktop_android_cromite) {
      public_deps += [
-       "cr_components/cr_shortcut_input:build_grdp",
-@@ -95,4 +95,9 @@
-     ]
+       "cr_components/customize_color_scheme_mode:build_grdp",
+       "cr_components/history_clusters:build_grdp",
+@@ -110,6 +110,11 @@
+         [ "$target_gen_dir/cr_components/managed_footnote/resources.grdp" ]
    }
  
 +  if (is_android) {
@@ -2849,6 +2858,8 @@ diff --git a/ui/webui/resources/BUILD.gn b/ui/webui/resources/BUILD.gn
 +  }
 +
    if (!is_ios) {
+     public_deps += [ "cr_components/color_change_listener:build_grdp" ]
+ 
 diff --git a/ui/webui/resources/cr_components/app_management/BUILD.gn b/ui/webui/resources/cr_components/app_management/BUILD.gn
 --- a/ui/webui/resources/cr_components/app_management/BUILD.gn
 +++ b/ui/webui/resources/cr_components/app_management/BUILD.gn
@@ -2925,8 +2936,8 @@ diff --git a/ui/webui/resources/cr_components/managed_footnote/BUILD.gn b/ui/web
  import("//ui/webui/resources/tools/build_webui.gni")
  import("//ui/webui/webui_features.gni")
  
--assert((!is_android && !is_ios) || is_desktop_android)
-+assert((!is_android && !is_ios) || is_desktop_android_cromite)
+-assert((!is_android && !is_ios) || is_desktop_android || enable_webui_bookmarks)
++assert((!is_android && !is_ios) || is_desktop_android_cromite || enable_webui_bookmarks)
  
  build_webui("build") {
    grd_prefix = "cr_components_managed_footnote"
@@ -2969,19 +2980,24 @@ diff --git a/ui/webui/resources/cr_components/theme_color_picker/BUILD.gn b/ui/w
 diff --git a/ui/webui/resources/cr_elements/BUILD.gn b/ui/webui/resources/cr_elements/BUILD.gn
 --- a/ui/webui/resources/cr_elements/BUILD.gn
 +++ b/ui/webui/resources/cr_elements/BUILD.gn
-@@ -179,5 +179,5 @@
+@@ -178,7 +178,7 @@
+     ]
    }
  
 -  if ((!is_android && !is_ios) || is_desktop_android) {
 +  if ((!is_android && !is_ios) || is_desktop_android_cromite) {
      ts_files += [
+       "async_map_directive.ts",
        "find_shortcut_manager.ts",
-@@ -232,4 +232,4 @@
+@@ -247,7 +247,7 @@
+     "../js:build_ts",
+     "//third_party/lit/v3_0:build_ts",
    ]
 -  if (!is_android && !is_ios) {
 +  if ((!is_android && !is_ios) || is_desktop_android_cromite) {
      ts_deps += [ "//third_party/polymer/v3_0:library" ]
    }
+ 
 diff --git a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css
 --- a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css
 +++ b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css

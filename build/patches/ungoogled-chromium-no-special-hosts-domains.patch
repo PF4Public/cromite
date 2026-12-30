@@ -741,16 +741,16 @@ diff --git a/chrome/browser/policy/status_provider/updater_status_and_value_prov
 diff --git a/chrome/browser/profile_resetter/BUILD.gn b/chrome/browser/profile_resetter/BUILD.gn
 --- a/chrome/browser/profile_resetter/BUILD.gn
 +++ b/chrome/browser/profile_resetter/BUILD.gn
-@@ -59,7 +59,7 @@ if (!is_android) {
+@@ -59,7 +59,7 @@
        "//chrome/browser/content_settings:content_settings_factory",
        "//chrome/browser/extensions",
        "//chrome/browser/file_system_access",
 -      "//chrome/browser/google",
 +      #"//chrome/browser/google",
        "//chrome/browser/net",
+       "//chrome/browser/new_tab_page/prefs",
        "//chrome/browser/prefs:util",
-       "//chrome/browser/profiles:profile",
-@@ -122,7 +122,6 @@ if (!is_android) {
+@@ -123,7 +123,6 @@
      deps = [
        ":impl",
        "//chrome/browser/browsing_data:constants",
@@ -758,14 +758,14 @@ diff --git a/chrome/browser/profile_resetter/BUILD.gn b/chrome/browser/profile_r
        "//chrome/browser/search/background",
        "//chrome/browser/search_engines",
        "//chrome/test:test_support",
-@@ -204,7 +203,6 @@ if (!is_android) {
+@@ -206,7 +205,6 @@
        "//chrome/browser/content_settings:content_settings_factory",
        "//chrome/browser/extensions",
        "//chrome/browser/extensions:test_support",
 -      "//chrome/browser/google",
+       "//chrome/browser/new_tab_page/prefs",
        "//chrome/browser/prefs",
        "//chrome/browser/prefs:util",
-       "//chrome/browser/search/background",
 diff --git a/chrome/browser/profile_resetter/profile_resetter.cc b/chrome/browser/profile_resetter/profile_resetter.cc
 --- a/chrome/browser/profile_resetter/profile_resetter.cc
 +++ b/chrome/browser/profile_resetter/profile_resetter.cc
@@ -1031,20 +1031,19 @@ diff --git a/components/domain_reliability/BUILD.gn b/components/domain_reliabil
    visibility = [ ":*" ]
    script = "bake_in_configs.py"
  
-@@ -70,12 +70,9 @@ component("domain_reliability") {
+@@ -70,10 +70,8 @@
      "util.cc",
      "util.h",
    ]
 -  sources += get_target_outputs(":bake_in_configs")
 -
    defines = [ "DOMAIN_RELIABILITY_IMPLEMENTATION" ]
- 
+-  public_deps = [ ":bake_in_configs" ]
++
    deps = [
--    ":bake_in_configs",
      ":prefs",
      "//base",
-     "//net",
-@@ -99,7 +96,6 @@ source_set("unit_tests") {
+@@ -98,7 +96,6 @@
    ]
  
    deps = [
@@ -1553,14 +1552,14 @@ diff --git a/components/url_matcher/url_util.cc b/components/url_matcher/url_uti
 diff --git a/content/common/webid/identity_url_loader_throttle.cc b/content/common/webid/identity_url_loader_throttle.cc
 --- a/content/common/webid/identity_url_loader_throttle.cc
 +++ b/content/common/webid/identity_url_loader_throttle.cc
-@@ -78,6 +78,7 @@ ParseSetLoginHeaderCallback GetSetLoginHeaderDataDecoderParser() {
+@@ -39,6 +39,7 @@
+ 
  std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateIdentityUrlLoaderThrottle(
-     SetIdpStatusCallback status_cb,
-     ParseSetLoginHeaderCallback parse_cb) {
+     SetIdpStatusCallback status_cb) {
 +  if ((true)) return nullptr;
-   return std::make_unique<IdentityUrlLoaderThrottle>(std::move(status_cb),
-                                                      std::move(parse_cb));
+   return std::make_unique<IdentityUrlLoaderThrottle>(std::move(status_cb));
  }
+ 
 diff --git a/cromite_flags/content/public/common/content_features_cc/ungoogled-chromium-no-special-hosts-domains.inc b/cromite_flags/content/public/common/content_features_cc/ungoogled-chromium-no-special-hosts-domains.inc
 new file mode 100644
 --- /dev/null

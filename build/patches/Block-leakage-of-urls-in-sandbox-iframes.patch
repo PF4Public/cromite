@@ -108,7 +108,7 @@ diff --git a/third_party/blink/renderer/core/frame/location.cc b/third_party/bli
 diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_party/blink/renderer/core/loader/document_loader.cc
 --- a/third_party/blink/renderer/core/loader/document_loader.cc
 +++ b/third_party/blink/renderer/core/loader/document_loader.cc
-@@ -893,6 +893,11 @@ WebString DocumentLoader::HttpMethod() const {
+@@ -925,6 +925,11 @@
  }
  
  const AtomicString& DocumentLoader::GetReferrer() const {
@@ -120,9 +120,9 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
    return referrer_;
  }
  
-@@ -3180,6 +3185,13 @@ void DocumentLoader::CommitNavigation() {
-         response_.HttpHeaderField(http_names::kDocumentPolicyReportOnly));
-   }
+@@ -3283,6 +3288,13 @@
+   base::UmaHistogramBoolean("API.StorageAccess.DocumentInheritedStorageAccess",
+                             inherited_has_storage_access);
  
 +  if (base::FeatureList::IsEnabled(features::kBlockUrlLeakageSandboxIframe) &&
 +      frame_->DomWindow()->GetSecurityContext().IsSandboxed(

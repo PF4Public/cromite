@@ -234,7 +234,8 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame.cc b/third_party/
 diff --git a/third_party/blink/renderer/core/frame/local_frame.h b/third_party/blink/renderer/core/frame/local_frame.h
 --- a/third_party/blink/renderer/core/frame/local_frame.h
 +++ b/third_party/blink/renderer/core/frame/local_frame.h
-@@ -981,11 +981,5 @@
+@@ -976,12 +976,6 @@
+     return *v8_local_compile_hints_producer_;
    }
  
 -  // Returns whether script is allowed to run for the current frame. This is a

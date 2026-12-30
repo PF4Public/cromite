@@ -512,7 +512,7 @@ diff --git a/components/update_client/component.cc b/components/update_client/co
 diff --git a/components/update_client/crx_downloader.cc b/components/update_client/crx_downloader.cc
 --- a/components/update_client/crx_downloader.cc
 +++ b/components/update_client/crx_downloader.cc
-@@ -36,6 +36,7 @@
+@@ -37,6 +37,7 @@
  #include "components/update_client/url_fetcher_downloader.h"
  #include "components/update_client/utils.h"
  #include "url/gurl.h"
@@ -520,17 +520,17 @@ diff --git a/components/update_client/crx_downloader.cc b/components/update_clie
  
  namespace update_client {
  
-@@ -106,6 +107,9 @@ base::OnceClosure CrxDownloader::StartDownload(
+@@ -106,6 +107,9 @@
    download_callback_ = std::move(download_callback);
    progress_callback_ = progress_callback;
  
 +  LOG(INFO) << "CrxDownloader: StartDownload"
 +            << " current_url_=" << *current_url_
 +            << " expected_hash=" << expected_hash;
-   return DoStartDownload(*current_url_);
+   StartAttempt(*current_url_);
+   return base::BindOnce(&CrxDownloader::CancelDownload, this);
  }
- 
-@@ -138,6 +142,7 @@ void CrxDownloader::OnDownloadComplete(
+@@ -172,6 +176,7 @@
                return CrxDownloaderError::NONE;
              }
              DeleteFileAndEmptyParentDirectory(filepath);
@@ -691,7 +691,7 @@ diff --git a/components/update_client/unpacker.h b/components/update_client/unpa
 diff --git a/components/update_client/update_checker.cc b/components/update_client/update_checker.cc
 --- a/components/update_client/update_checker.cc
 +++ b/components/update_client/update_checker.cc
-@@ -261,6 +261,10 @@ void UpdateCheckerImpl::CheckForUpdatesHelper(
+@@ -263,6 +263,10 @@
        config_->GetDownloadPreference(), config_->IsMachineExternallyManaged(),
        additional_attributes, updater_state_attributes, std::move(apps));
  
@@ -699,10 +699,10 @@ diff --git a/components/update_client/update_checker.cc b/components/update_clie
 +#if BUILDFLAG(IS_ANDROID)
 +  enabled_cup_signing = false;
 +#endif
-   cancellation_->OnCancel(
+   cancellation_->OnCancel(base::IgnoreArgs<CancelMode>(
        base::MakeRefCounted<RequestSender>(config_->GetNetworkFetcherFactory())
            ->Send({url},
-@@ -270,7 +274,7 @@ void UpdateCheckerImpl::CheckForUpdatesHelper(
+@@ -272,7 +276,7 @@
                   config_->GetProtocolHandlerFactory()
                       ->CreateSerializer()
                       ->Serialize(request),
@@ -739,9 +739,9 @@ diff --git a/components/update_client/utils.cc b/components/update_client/utils.
  #include "base/functional/function_ref.h"
 +#include "base/logging.h"
  #include "base/json/json_file_value_serializer.h"
+ #include "base/numerics/safe_conversions.h"
  #include "base/path_service.h"
- #include "base/strings/string_number_conversions.h"
-@@ -110,6 +111,9 @@ bool VerifyFileHash256(const base::FilePath& filepath,
+@@ -124,6 +125,9 @@
      return false;
    }
  

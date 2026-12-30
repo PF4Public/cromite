@@ -127,16 +127,16 @@ diff --git a/third_party/blink/renderer/core/dom/element.h b/third_party/blink/r
 diff --git a/third_party/blink/renderer/core/editing/serializers/markup_formatter.cc b/third_party/blink/renderer/core/editing/serializers/markup_formatter.cc
 --- a/third_party/blink/renderer/core/editing/serializers/markup_formatter.cc
 +++ b/third_party/blink/renderer/core/editing/serializers/markup_formatter.cc
-@@ -29,6 +29,8 @@
+@@ -30,6 +30,8 @@
+ #include <string_view>
  
- #include "base/memory/raw_ptr_exclusion.h"
  #include "third_party/blink/renderer/core/dom/cdata_section.h"
 +#include "third_party/blink/renderer/platform/heap/garbage_collected.h"
 +#include "third_party/blink/renderer/core/inspector/console_message.h"
  #include "third_party/blink/renderer/core/dom/comment.h"
  #include "third_party/blink/renderer/core/dom/document.h"
  #include "third_party/blink/renderer/core/dom/document_fragment.h"
-@@ -247,6 +249,16 @@ void MarkupFormatter::AppendEndMarkup(const Element& element,
+@@ -242,6 +244,16 @@
  void MarkupFormatter::AppendAttributeValue(const String& attribute,
                                             SerializationType type,
                                             StringBuilder& result) {
@@ -261,7 +261,7 @@ diff --git a/third_party/blink/renderer/core/html/html_iframe_element.h b/third_
 diff --git a/third_party/blink/renderer/core/loader/frame_load_request.cc b/third_party/blink/renderer/core/loader/frame_load_request.cc
 --- a/third_party/blink/renderer/core/loader/frame_load_request.cc
 +++ b/third_party/blink/renderer/core/loader/frame_load_request.cc
-@@ -11,6 +11,7 @@
+@@ -12,6 +12,7 @@
  #include "third_party/blink/public/platform/web_url_request.h"
  #include "third_party/blink/renderer/bindings/core/v8/capture_source_location.h"
  #include "third_party/blink/renderer/core/events/current_input_event.h"
@@ -269,7 +269,7 @@ diff --git a/third_party/blink/renderer/core/loader/frame_load_request.cc b/thir
  #include "third_party/blink/renderer/core/fileapi/public_url_manager.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
  #include "third_party/blink/renderer/core/frame/local_frame.h"
-@@ -179,9 +179,17 @@ void FrameLoadRequest::ResolveBlobURLIfNeeded() {
+@@ -180,6 +181,14 @@
  const AtomicString& FrameLoadRequest::CleanNavigationTarget(
      const AtomicString& target) const {
    if (ContainsNewLineAndLessThan(target)) {
@@ -283,10 +283,7 @@ diff --git a/third_party/blink/renderer/core/loader/frame_load_request.cc b/thir
 +    }
      LogDanglingMarkupHistogram(origin_window_, target);
      if (RuntimeEnabledFeatures::RemoveDanglingMarkupInTargetEnabled()) {
-       DEFINE_STATIC_LOCAL(const AtomicString, blank,
-                           (AtomicString::FromLiteral<"_blank">()));
-       return blank;
-     }
+       static const base::NoDestructor<AtomicString> blank(
 diff --git a/third_party/blink/renderer/core/page/frame_tree.cc b/third_party/blink/renderer/core/page/frame_tree.cc
 --- a/third_party/blink/renderer/core/page/frame_tree.cc
 +++ b/third_party/blink/renderer/core/page/frame_tree.cc

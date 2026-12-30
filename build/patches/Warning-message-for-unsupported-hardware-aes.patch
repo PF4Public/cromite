@@ -117,9 +117,9 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
-@@ -355,6 +355,16 @@ void ShowBadFlagsPrompt(content::WebContents* web_contents) {
-       return;
-     }
+@@ -385,6 +385,16 @@
+ #endif
+     return;
    }
 +
 +  if (base::FeatureList::IsEnabled(features::kNoAESHardwareMessage) &&
@@ -137,7 +137,7 @@ diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/s
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -4095,6 +4095,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -4119,6 +4119,7 @@
        switches::kSchedulerBoostUrgent,
  #endif
      switches::kDesktopModeViewportMetaEnabled,

@@ -13,7 +13,8 @@ Log rotation enabled by default.
 diff --git a/chrome/common/logging_chrome.cc b/chrome/common/logging_chrome.cc
 --- a/chrome/common/logging_chrome.cc
 +++ b/chrome/common/logging_chrome.cc
-@@ -49,6 +49,8 @@
+@@ -48,7 +48,9 @@
+ 
  #include "base/logging_win.h"
  #include "base/process/process_info.h"
 +#include "base/strings/stringprintf.h"
@@ -22,12 +23,9 @@ diff --git a/chrome/common/logging_chrome.cc b/chrome/common/logging_chrome.cc
  #include "base/win/scoped_handle.h"
  #include "base/win/windows_handle_util.h"
  #include "chrome/common/win/eventlog_messages.h"
-@@ -214,8 +216,64 @@
- base::FilePath GetSessionLogFile(const base::CommandLine& command_line) {
-   return ash::GetSessionLogDir().Append(
-       GetLogFileName(command_line).BaseName());
- }
- #endif  // BUILDFLAG(IS_CHROMEOS)
+@@ -204,6 +206,62 @@
+ 
+ }  // anonymous namespace
  
 +#if BUILDFLAG(IS_WIN)
 +bool RotateLogFile(const base::FilePath& target_path) {
@@ -87,8 +85,8 @@ diff --git a/chrome/common/logging_chrome.cc b/chrome/common/logging_chrome.cc
 +
  void InitChromeLogging(const base::CommandLine& command_line,
                         OldFileDeletionState delete_old_log_file) {
-@@ -266,7 +324,10 @@
-       // the link, it shouldn't remove the old file in the logging code,
+   DCHECK(!chrome_logging_initialized_)
+@@ -254,6 +312,9 @@
        // since that will remove the newly created link instead.
        delete_old_log_file = APPEND_TO_OLD_LOG_FILE;
  #endif  // BUILDFLAG(IS_CHROMEOS)
@@ -101,19 +99,21 @@ diff --git a/chrome/common/logging_chrome.cc b/chrome/common/logging_chrome.cc
 diff --git a/chrome/common/logging_chrome.h b/chrome/common/logging_chrome.h
 --- a/chrome/common/logging_chrome.h
 +++ b/chrome/common/logging_chrome.h
-@@ -8,3 +8,7 @@
+@@ -6,6 +6,11 @@
+ #define CHROME_COMMON_LOGGING_CHROME_H_
+ 
  #include "base/logging/logging_settings.h"
- #include "build/build_config.h"
++#include "build/build_config.h"
 +
 +#if BUILDFLAG(IS_WIN)
 +#include "base/time/time.h"
 +#endif  // BUILDFLAG(IS_WIN)
  
-@@ -31,10 +35,15 @@
- #if BUILDFLAG(IS_CHROMEOS)
- // Get the log file location.
- base::FilePath GetSessionLogFile(const base::CommandLine& command_line);
- #endif  // BUILDFLAG(IS_CHROMEOS)
+ namespace base {
+ class CommandLine;
+@@ -24,6 +29,11 @@
+ void InitChromeLogging(const base::CommandLine& command_line,
+                        OldFileDeletionState delete_old_log_file);
  
 +#if BUILDFLAG(IS_WIN)
 +// Allow external calls to the internal method for testing.
@@ -123,10 +123,7 @@ diff --git a/chrome/common/logging_chrome.h b/chrome/common/logging_chrome.h
  // Call when done using logging for Chrome.
  void CleanupChromeLogging();
  
- // Returns the fully-qualified name of the log file.
- base::FilePath GetLogFileName(const base::CommandLine& command_line);
-@@ -42,6 +51,13 @@
- // Returns true when error/assertion dialogs are not to be shown, false
+@@ -34,6 +44,13 @@
  // otherwise.
  bool DialogsAreSuppressed();
  
@@ -139,6 +136,7 @@ diff --git a/chrome/common/logging_chrome.h b/chrome/common/logging_chrome.h
 +
  }  // namespace logging
  
+ #endif  // CHROME_COMMON_LOGGING_CHROME_H_
 diff --git a/content/app/content_main.cc b/content/app/content_main.cc
 --- a/content/app/content_main.cc
 +++ b/content/app/content_main.cc

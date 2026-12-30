@@ -138,12 +138,12 @@ new file mode 100644
 diff --git a/net/BUILD.gn b/net/BUILD.gn
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1275,6 +1275,7 @@ component("net") {
+@@ -1338,6 +1338,7 @@
      "//components/unexportable_keys",
      "//components/network_session_configurator/common",
      "//net/http:transport_security_state_generated_files",
 +    "//services/firewall/public:firewall_builders",
-     "//third_party/rust/sfv/v0_15/wrapper",
+     "//third_party/rust/sfv/v0_16/wrapper",
      "//third_party/simdutf",
    ]
 diff --git a/net/traffic_annotation/network_traffic_annotation.h b/net/traffic_annotation/network_traffic_annotation.h
@@ -221,15 +221,15 @@ diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_reque
 diff --git a/net/url_request/url_request_http_job.h b/net/url_request/url_request_http_job.h
 --- a/net/url_request/url_request_http_job.h
 +++ b/net/url_request/url_request_http_job.h
-@@ -29,6 +29,7 @@
- #include "net/http/http_request_info.h"
+@@ -31,6 +31,7 @@
+ #include "net/net_buildflags.h"
  #include "net/socket/connection_attempts.h"
  #include "net/url_request/url_request_job.h"
 +#include "services/firewall/public/firewall_service.h"
  
  #if BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
- #include "net/device_bound_sessions/session_service.h"
-@@ -96,6 +97,8 @@ class NET_EXPORT_PRIVATE URLRequestHttpJob : public URLRequestJob {
+ #include "net/device_bound_sessions/session_error.h"
+@@ -85,6 +86,8 @@
  
    RequestPriority priority() const { return priority_; }
  

@@ -123,7 +123,7 @@ diff --git a/third_party/blink/renderer/core/speculation_rules/document_rule_pre
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -47,6 +47,23 @@ make_names("font_family_names") {
+@@ -48,6 +48,23 @@
    output_dir = blink_platform_output_dir
  }
  
@@ -147,15 +147,15 @@ diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/re
  blink_python_runner("runtime_enabled_features") {
    script = "../build/scripts/make_runtime_features.py"
  
-@@ -177,6 +194,7 @@ group("make_platform_generated") {
-     ":color_data",
+@@ -180,6 +197,7 @@
+     ":font_buildflags",
      ":font_family_names",
      ":runtime_enabled_features",
 +    ":generate_cromite_enabled_features",
      ":runtime_feature_state_override_context",
      "//third_party/blink/public:buildflags",
      "//third_party/blink/public/common:buildflags",
-@@ -1762,6 +1780,9 @@ component("platform") {
+@@ -1770,6 +1788,9 @@
        sources += [ _output ]
      }
    }

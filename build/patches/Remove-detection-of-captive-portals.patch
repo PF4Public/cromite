@@ -25,9 +25,9 @@ diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/brow
 diff --git a/chrome/browser/ssl/BUILD.gn b/chrome/browser/ssl/BUILD.gn
 --- a/chrome/browser/ssl/BUILD.gn
 +++ b/chrome/browser/ssl/BUILD.gn
-@@ -317,7 +317,7 @@ if (!is_android) {
+@@ -323,7 +323,7 @@
+       ":test_support",
        "//base",
-       "//build:branding_buildflags",
        "//chrome/browser:chrome_content_browser_client",
 -      "//chrome/browser/captive_portal",
 +      #"//chrome/browser/captive_portal",

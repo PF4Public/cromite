@@ -10,9 +10,9 @@ Subject: WIN Add some prefs to secure preferences
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -116,6 +116,14 @@ bool g_disable_domain_check_for_testing = false;
- // See CleanupDeprecatedTrackedPreferences() in pref_hash_filter.cc to remove a
- // deprecated tracked preference.
+@@ -126,6 +126,14 @@
+ // losing data, register a new protected pref and migrate the value through the
+ // PrefService. See services/preferences/tracked/README.md.
  const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
 +#if BUILDFLAG(IS_WIN)
 +    {200, prefs::kFileOrDirectoryPickerWithoutGestureAllowedForOrigins, EnforcementLevel::ENFORCE_ON_LOAD,

@@ -213,18 +213,6 @@ diff --git a/net/cookies/cookie_util.cc b/net/cookies/cookie_util.cc
    if (!partition_key || CookiePartitionKey::HasNonce(partition_key)) {
      return true;
    }
-diff --git a/net/cookies/cookie_util.h b/net/cookies/cookie_util.h
---- a/net/cookies/cookie_util.h
-+++ b/net/cookies/cookie_util.h
-@@ -89,7 +89,7 @@ enum class StorageAccessStatusOutcome {
- enum class ActivateStorageAccessLoadOutcome {
-   // Applies when the `Activate-Storage-Access` header behavior is not enabled
-   // under the existing feature flags or content settings.
--  // kFailureHeaderDisabled = 0, // Deprecated (feature is always enabled).
-+  kFailureHeaderDisabled = 0, // Deprecated (feature is always enabled).
-   // Applies when a response includes the `Activate-Storage-Access: load`
-   // header, but its corresponding request either has an omitted storage access
-   // status, or has a storage access status of `none`.
 diff --git a/net/cookies/parsed_cookie.h b/net/cookies/parsed_cookie.h
 --- a/net/cookies/parsed_cookie.h
 +++ b/net/cookies/parsed_cookie.h
@@ -236,7 +224,7 @@ diff --git a/net/cookies/parsed_cookie.h b/net/cookies/parsed_cookie.h
  #include "net/base/net_export.h"
  #include "net/cookies/cookie_constants.h"
  
-@@ -85,7 +86,10 @@ class NET_EXPORT ParsedCookie {
+@@ -85,7 +86,10 @@
    // attribute value.
    std::pair<CookieSameSite, CookieSameSiteString> SameSite() const;
    CookiePriority Priority() const;
@@ -245,9 +233,9 @@ diff --git a/net/cookies/parsed_cookie.h b/net/cookies/parsed_cookie.h
 +     if ((true)) return true;
 +     return partitioned_index_ != 0;
 +  }
-   bool HasInternalHtab() const { return internal_htab_; }
    std::optional<NamelessCookieLineParseType>
    NamelessCookieLineParseTypeForMetrics() const {
+     return nameless_parse_type_;
 diff --git a/net/extras/sqlite/sqlite_persistent_cookie_store.cc b/net/extras/sqlite/sqlite_persistent_cookie_store.cc
 --- a/net/extras/sqlite/sqlite_persistent_cookie_store.cc
 +++ b/net/extras/sqlite/sqlite_persistent_cookie_store.cc
@@ -294,7 +282,7 @@ diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_reque
 diff --git a/services/network/cookie_settings.cc b/services/network/cookie_settings.cc
 --- a/services/network/cookie_settings.cc
 +++ b/services/network/cookie_settings.cc
-@@ -42,8 +42,7 @@ namespace network {
+@@ -41,8 +41,7 @@
  namespace {
  
  bool ShouldApply3pcdRelatedReasons(const net::CanonicalCookie& cookie) {
@@ -304,16 +292,16 @@ diff --git a/services/network/cookie_settings.cc b/services/network/cookie_setti
  }
  
  bool IsValidType(ContentSettingsType type) {
-@@ -89,8 +88,7 @@ bool IsOriginOpaqueHttpOrHttps(
+@@ -88,9 +87,6 @@
  // static
  bool CookieSettings::IsCookieAllowed(const net::CanonicalCookie& cookie,
                                       const CookieSettingWithMetadata& setting) {
--  return IsAllowed(setting.cookie_setting()) ||
--         (cookie.IsPartitioned() && setting.allow_partitioned_cookies());
-+  return IsAllowed(setting.cookie_setting());
+-  if (cookie.IsPartitioned()) {
+-    return setting.allow_partitioned_cookies();
+-  }
+   return IsAllowed(setting.cookie_setting());
  }
  
- // static
 diff --git a/services/network/cors/cors_url_loader.cc b/services/network/cors/cors_url_loader.cc
 --- a/services/network/cors/cors_url_loader.cc
 +++ b/services/network/cors/cors_url_loader.cc
@@ -328,14 +316,14 @@ diff --git a/services/network/cors/cors_url_loader.cc b/services/network/cors/co
 diff --git a/services/network/url_loader.cc b/services/network/url_loader.cc
 --- a/services/network/url_loader.cc
 +++ b/services/network/url_loader.cc
-@@ -2590,6 +2590,7 @@ bool URLLoader::ShouldSetLoadWithStorageAccess() const {
+@@ -2689,6 +2689,7 @@
+ }
  
-   auto determine_storage_access_load_outcome =
-       [&]() -> net::cookie_util::ActivateStorageAccessLoadOutcome {
-+    if ((true)) return net::cookie_util::ActivateStorageAccessLoadOutcome::kFailureHeaderDisabled;
-     if (!url_request_->storage_access_status().IsSet()) {
-       url_request_->set_storage_access_status(
-           url_request_->CalculateStorageAccessStatus());
+ bool URLLoader::ShouldSetLoadWithStorageAccess() const {
++  if ((true)) return false;
+   CHECK(url_request_);
+   if (!is_storage_access_potentially_allowed_ ||
+       !IncludesValidLoadField(url_request_->response_headers())) {
 diff --git a/third_party/blink/renderer/modules/cookie_store/cookie_init.idl b/third_party/blink/renderer/modules/cookie_store/cookie_init.idl
 --- a/third_party/blink/renderer/modules/cookie_store/cookie_init.idl
 +++ b/third_party/blink/renderer/modules/cookie_store/cookie_init.idl

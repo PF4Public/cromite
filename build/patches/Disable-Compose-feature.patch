@@ -15,7 +15,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 --- a/chrome/browser/glic/BUILD.gn
 +++ b/chrome/browser/glic/BUILD.gn
-@@ -1352,6 +1352,11 @@ if (!is_android) {
+@@ -1610,6 +1610,11 @@
        "//content/test:test_support",
        "//ui/display:test_support",
      ]
@@ -25,8 +25,8 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 +      ]
 +    }
      if (enable_pdf) {
-       deps += [
-         "//chrome/browser/pdf:pdf_extension_test_utils",
+       deps += [ "//chrome/browser/pdf:pdf_extension_test_utils" ]
+     }
 diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/renderer_context_menu/BUILD.gn
 --- a/chrome/browser/renderer_context_menu/BUILD.gn
 +++ b/chrome/browser/renderer_context_menu/BUILD.gn

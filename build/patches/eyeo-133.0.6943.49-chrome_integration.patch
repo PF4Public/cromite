@@ -65,7 +65,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
  
  import("//base/allocator/allocator.gni")
  import("//build/buildflag_header.gni")
-@@ -1001,6 +1004,8 @@ source_set("process_singleton_internal") {
+@@ -998,6 +1001,8 @@
  source_set("core") {
    sources = [
      "about_flags.cc",
@@ -74,25 +74,16 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "after_startup_task_utils.cc",
      "browser_about_handler.cc",
      "browser_process_impl.cc",
-@@ -1509,7 +1514,7 @@ source_set("core") {
+@@ -1522,7 +1527,7 @@
        "//chrome/browser/commerce/android:shopping_service_jni",
        "//chrome/browser/composeplate/android:jni_headers",
        "//chrome/browser/endpoint_fetcher:jni_headers",
 -      "//chrome/browser/dev_ui",
 +      #"//chrome/browser/dev_ui",
+       "//chrome/browser/download/android:jni_headers",
        "//chrome/browser/feed",
        "//chrome/browser/finds/core",
-       "//chrome/browser/flags:flags_android",
-@@ -1579,7 +1584,7 @@ source_set("core") {
-       "//chrome/browser/apps/app_service/publishers",
-       "//chrome/browser/apps/link_capturing",
-       "//chrome/browser/badging",
--      "//chrome/browser/captive_portal",
-+      #"//chrome/browser/captive_portal",
-       "//chrome/browser/child_module",
-       "//chrome/browser/device_api",
-       "//chrome/browser/device_api:impl",
-@@ -2400,7 +2405,6 @@ source_set("browser") {
+@@ -2427,7 +2432,6 @@
      "//chrome/browser/glic/browser_ui/activity_list_bubble:controller_impl",
      "//chrome/browser/glic/suggestions",
      "//chrome/browser/glic/suggestions:impl",
@@ -100,7 +91,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/headless",
      "//chrome/browser/heavy_ad_intervention",
      "//chrome/browser/hid",
-@@ -2546,6 +2550,7 @@ source_set("browser") {
+@@ -2575,6 +2579,7 @@
      "//chrome/browser/site_token_provider",
      "//chrome/browser/skills",
      "//chrome/browser/speech",
@@ -108,7 +99,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/speech:impl",
      "//chrome/browser/ssl",
      "//chrome/browser/ssl:impl",
-@@ -2945,6 +2950,11 @@ source_set("browser") {
+@@ -2979,6 +2984,11 @@
        "//ui/android",
        "//url",
      ]
@@ -120,7 +111,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
    } else {
      public_deps += [
        "//chrome/browser/accessibility/phrase_segmentation",
-@@ -3584,6 +3594,7 @@ source_set("browser") {
+@@ -3621,6 +3631,7 @@
        "//chrome/browser/ash/login/extensions",
        "//chrome/browser/ash/login/lock/online_reauth",
        "//chrome/browser/ash/login/osauth",
@@ -325,7 +316,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
  #include "components/autofill/content/browser/autofill_log_router_factory.h"
  #include "components/breadcrumbs/core/breadcrumbs_status.h"
  #include "components/captive_portal/core/buildflags.h"
-@@ -1039,6 +1052,15 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1056,6 +1069,15 @@
    FederatedIdentityApiPermissionContextFactory::GetInstance();
    FederatedIdentityAutoReauthnPermissionContextFactory::GetInstance();
    FederatedIdentityPermissionContextFactory::GetInstance();
@@ -339,8 +330,8 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +  adblock::SubscriptionPersistentMetadataFactory::GetInstance();
 +  adblock::SubscriptionServiceFactory::GetInstance();
  #if BUILDFLAG(IS_ANDROID)
+   feed::ArticlesListVisibleSyncServiceFactory::GetInstance();
    feed::FeedServiceFactory::GetInstance();
- #endif
 diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.gn
 --- a/chrome/browser/resources/BUILD.gn
 +++ b/chrome/browser/resources/BUILD.gn
@@ -389,10 +380,10 @@ diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/p
  #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
  #include "chrome/common/pref_names.h"
 +#include "components/adblock/core/common/adblock_prefs.h"
- #include "components/autofill/core/common/autofill_prefs.h"
  #include "components/keyed_service/core/keyed_service.h"
  #include "components/language/core/browser/pref_names.h"
-@@ -90,6 +95,14 @@ const char* const kWebPrefsToObserve[] = {
+ #include "components/live_caption/pref_names.h"
+@@ -89,6 +94,14 @@
  #else
      prefs::kAccessibilityFocusHighlightEnabled,
  #endif

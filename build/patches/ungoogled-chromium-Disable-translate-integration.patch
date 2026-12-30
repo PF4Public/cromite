@@ -103,10 +103,10 @@ diff --git a/chrome/browser/accessibility/live_caption/live_translate_controller
 diff --git a/chrome/browser/global_features.h b/chrome/browser/global_features.h
 --- a/chrome/browser/global_features.h
 +++ b/chrome/browser/global_features.h
-@@ -361,8 +361,10 @@ class GlobalFeatures {
- #if !BUILDFLAG(IS_ANDROID)
-   std::unique_ptr<child_module::ChildModuleManager> child_module_manager_;
+@@ -388,8 +388,10 @@
+ #endif  // BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
  
+ #if !BUILDFLAG(IS_ANDROID)
 +#if false  // BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
    std::unique_ptr<on_device_translation::OnDeviceTranslationInstaller>
        on_device_translation_installer_;
@@ -117,15 +117,15 @@ diff --git a/chrome/browser/global_features.h b/chrome/browser/global_features.h
 diff --git a/chrome/browser/on_device_translation/BUILD.gn b/chrome/browser/on_device_translation/BUILD.gn
 --- a/chrome/browser/on_device_translation/BUILD.gn
 +++ b/chrome/browser/on_device_translation/BUILD.gn
-@@ -12,7 +12,7 @@ source_set("on_device_translation") {
-     "../component_updater/translate_kit_component_installer.h",
-     "../component_updater/translate_kit_language_pack_component_installer.cc",
-     "../component_updater/translate_kit_language_pack_component_installer.h",
+@@ -16,7 +16,7 @@
+     "component_update_util.h",
+     "component_updater_library_source.cc",
+     "component_updater_library_source.h",
 -    "installer_impl.cc",
 +    # "installer_impl.cc",
      "installer_impl.h",
-     "service_controller_manager_factory.cc",
-     "service_controller_manager_factory.h",
+     "library_source.cc",
+     "library_source.h",
 diff --git a/chrome/browser/speech/on_device_speech_recognition_impl.cc b/chrome/browser/speech/on_device_speech_recognition_impl.cc
 --- a/chrome/browser/speech/on_device_speech_recognition_impl.cc
 +++ b/chrome/browser/speech/on_device_speech_recognition_impl.cc

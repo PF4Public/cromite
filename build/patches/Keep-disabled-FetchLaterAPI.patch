@@ -97,7 +97,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_party/blink/renderer/core/fetch/fetch_manager.cc
 --- a/third_party/blink/renderer/core/fetch/fetch_manager.cc
 +++ b/third_party/blink/renderer/core/fetch/fetch_manager.cc
-@@ -276,6 +276,7 @@ class ResponseResolver final : public GarbageCollected<ResponseResolver> {
+@@ -275,6 +275,7 @@
    // Rejects the promise with the supplied object.
    void Reject(v8::Local<v8::Value> error);
    void Reject(DOMException*);
@@ -105,7 +105,8 @@ diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_part
  
    // Replaces the pre-created TypeError with one carrying `error_message`
    // without executing script. Does nothing if the execution context has already
-@@ -349,5 +349,11 @@ void ResponseResolver::Reject(DOMException* dom_exception) {
+@@ -347,6 +348,12 @@
+                    V8ThrowException::CreateTypeError(isolate, error_message));
  }
  
 +void ResponseResolver::Detach() {
@@ -117,7 +118,7 @@ diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_part
  void ResponseResolver::RejectBecauseFailed(
      const String& devtools_request_id,
      std::optional<base::UnguessableToken> issue_id,
-@@ -1348,10 +1355,18 @@ void FetchManager::Loader::Failed(
+@@ -1367,10 +1374,18 @@
    if (response_resolver_) {
      ScriptState::Scope scope(GetScriptState());
      if (dom_exception) {
@@ -136,9 +137,9 @@ diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_part
 +      } else {
 +        response_resolver_->Detach();
 +      }
-       LogIfKeepalive("Failed");
      }
      response_resolver_.Clear();
+   }
 diff --git a/third_party/blink/renderer/platform/loader/child_url_loader_factory_bundle.cc b/third_party/blink/renderer/platform/loader/child_url_loader_factory_bundle.cc
 --- a/third_party/blink/renderer/platform/loader/child_url_loader_factory_bundle.cc
 +++ b/third_party/blink/renderer/platform/loader/child_url_loader_factory_bundle.cc

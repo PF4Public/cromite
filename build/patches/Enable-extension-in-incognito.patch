@@ -31,15 +31,15 @@ diff --git a/chrome/browser/extensions/api/developer_private/developer_private_f
 diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/extensions/extension_tab_util.cc
 --- a/chrome/browser/extensions/extension_tab_util.cc
 +++ b/chrome/browser/extensions/extension_tab_util.cc
-@@ -1226,7 +1226,7 @@ bool ExtensionTabUtil::OpenOptionsPageFromWebContents(
+@@ -1226,7 +1226,7 @@
    if (!url) {
      return false;
    }
 -  const bool open_in_tab = ShouldOpenInTab(extension);
 +  const bool open_in_tab = false; //ShouldOpenInTab(extension);
-   BrowserWindowInterface* browser =
-       browser_window_util::GetBrowserForTabContents(*web_contents);
-   if (!browser) {
+   WindowController* controller = GetWindowControllerOfTab(web_contents);
+   return controller &&
+          controller->OpenOptionsPage(extension, *url, open_in_tab);
 diff --git a/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc b/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc
 --- a/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc
 +++ b/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc

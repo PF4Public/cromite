@@ -517,15 +517,15 @@ diff --git a/components/input/render_widget_host_input_event_router.cc b/compone
 diff --git a/components/input/render_widget_host_view_input.cc b/components/input/render_widget_host_view_input.cc
 --- a/components/input/render_widget_host_view_input.cc
 +++ b/components/input/render_widget_host_view_input.cc
-@@ -5,6 +5,7 @@
- #include "components/input/render_widget_host_view_input.h"
+@@ -7,6 +7,7 @@
+ #include <optional>
  
  #include "base/notreached.h"
 +#include "content/public/common/content_features.h"
  #include "components/input/render_widget_host_input_event_router.h"
  #include "ui/gfx/geometry/dip_util.h"
  
-@@ -359,6 +360,8 @@ bool RenderWidgetHostViewInput::TransformPointToTargetCoordSpace(
+@@ -382,6 +383,8 @@
    }
  
    float device_scale_factor = original_view->GetDeviceScaleFactor();
@@ -619,46 +619,14 @@ diff --git a/components/viz/service/layers/layer_context_impl.cc b/components/vi
 diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/content/browser/renderer_host/cross_process_frame_connector.cc
 --- a/content/browser/renderer_host/cross_process_frame_connector.cc
 +++ b/content/browser/renderer_host/cross_process_frame_connector.cc
-@@ -21,6 +21,7 @@
- #include "content/browser/renderer_host/render_widget_host_view_base.h"
+@@ -23,6 +23,7 @@
  #include "content/browser/renderer_host/render_widget_host_view_child_frame.h"
  #include "content/common/features.h"
+ #include "content/public/common/child_process_id.h"
 +#include "content/public/common/content_features.h"
  #include "third_party/blink/public/common/frame/frame_visual_properties.h"
  #include "third_party/blink/public/common/input/web_input_event.h"
  #include "third_party/blink/public/mojom/frame/intrinsic_sizing_info.mojom.h"
-@@ -221,9 +222,12 @@ void CrossProcessFrameConnector::SynchronizeVisualProperties(
-   render_widget_host->SetAutoResize(visual_properties.auto_resize_enabled,
-                                     visual_properties.min_size_for_auto_resize,
-                                     visual_properties.max_size_for_auto_resize);
-+  auto compositing_scale_factor = visual_properties.compositing_scale_factor;
-+  if (base::FeatureList::IsEnabled(features::kPixelPerfect))
-+    compositing_scale_factor = 4;
-   render_widget_host->SetVisualPropertiesFromParentFrame(
-       visual_properties.page_scale_factor,
--      visual_properties.compositing_scale_factor,
-+      compositing_scale_factor,
-       visual_properties.is_pinch_gesture_active,
-       visual_properties.visible_viewport_size,
-       visual_properties.compositor_viewport,
-@@ -523,7 +527,7 @@ void CrossProcessFrameConnector::SetVisibilityForChildViews(bool visible) {
-   current_child_frame_host()->SetVisibilityForChildViews(visible);
- }
- 
--void CrossProcessFrameConnector::SetLocalFrameSize(
-+void CrossProcessFrameConnector::SetLocalFrameSize( // POI
-     const gfx::Size& local_frame_size) {
-   has_size_ = true;
-   const float dsf = screen_infos_.current().device_scale_factor;
-@@ -532,7 +536,7 @@ void CrossProcessFrameConnector::SetLocalFrameSize(
-       gfx::ScaleToRoundedSize(local_frame_size, 1.f / dsf);
- }
- 
--void CrossProcessFrameConnector::SetRectInParentView(
-+void CrossProcessFrameConnector::SetRectInParentView( // POI
-     const gfx::Rect& rect_in_parent_view) {
-   gfx::Rect old_rect = rect_in_parent_view_in_dip_;
-   const float dsf = screen_infos_.current().device_scale_factor;
 diff --git a/content/browser/renderer_host/delegated_frame_host.cc b/content/browser/renderer_host/delegated_frame_host.cc
 --- a/content/browser/renderer_host/delegated_frame_host.cc
 +++ b/content/browser/renderer_host/delegated_frame_host.cc
@@ -1429,8 +1397,8 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h b/thi
 diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
 --- a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
-@@ -2653,7 +2653,7 @@ void WebLocalFrameImpl::PaintDevToolsOverlays(GraphicsContext& context) {
-     dev_tools_agent_->PaintOverlays(context);
+@@ -2700,7 +2700,7 @@
+   }
  }
  
 -void WebLocalFrameImpl::CreateFrameView() {
@@ -1438,7 +1406,7 @@ diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/thi
    TRACE_EVENT0("blink", "WebLocalFrameImpl::createFrameView");
  
    DCHECK(GetFrame());  // If frame() doesn't exist, we probably didn't init
-@@ -3126,7 +3126,7 @@ void WebLocalFrameImpl::ShowContextMenuFromExternal(
+@@ -3200,7 +3200,7 @@
        std::move(context_menu_client), params);
  }
  

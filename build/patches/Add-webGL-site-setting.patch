@@ -86,7 +86,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/execution_context/execution_context.cc b/third_party/blink/renderer/core/execution_context/execution_context.cc
 --- a/third_party/blink/renderer/core/execution_context/execution_context.cc
 +++ b/third_party/blink/renderer/core/execution_context/execution_context.cc
-@@ -87,6 +87,13 @@ blink::WebContentSettingsClient* GetContentSettingsClientFor(
+@@ -90,6 +90,13 @@
    return settings;
  }
  
@@ -100,7 +100,7 @@ diff --git a/third_party/blink/renderer/core/execution_context/execution_context
  ExecutionContext::ExecutionContext(v8::Isolate* isolate,
                                     Agent* agent,
                                     bool is_window)
-@@ -545,6 +552,15 @@ void ExecutionContext::SetReferrerPolicy(
+@@ -550,6 +557,15 @@
    SetInitiatorStateToken(new_initiator_state_token);
  }
  

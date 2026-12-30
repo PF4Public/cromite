@@ -222,10 +222,10 @@ diff --git a/chrome/browser/ui/webui/infobar_internals/infobar_internals_handler
 diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/components/autofill/core/browser/foundations/autofill_manager.cc
 --- a/components/autofill/core/browser/foundations/autofill_manager.cc
 +++ b/components/autofill/core/browser/foundations/autofill_manager.cc
-@@ -56,8 +56,8 @@
- #include "components/autofill/core/browser/logging/log_manager.h"
+@@ -60,8 +60,8 @@
  #include "components/autofill/core/browser/metrics/autofill_metrics.h"
  #include "components/autofill/core/browser/metrics/quality_metrics.h"
+ #include "components/autofill/core/browser/ml_model/autofill_ai/autofill_ai_model_cache.h"
 -#include "components/autofill/core/browser/ml_model/field_classification_model_handler.h"
 -#include "components/autofill/core/browser/ml_model/model_predictions.h"
 +// #include "components/autofill/core/browser/ml_model/field_classification_model_handler.h"
@@ -233,7 +233,7 @@ diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/
  #include "components/autofill/core/browser/suggestions/suggestion_hiding_reason.h"
  #include "components/autofill/core/browser/suggestions/suggestion_util.h"
  #include "components/autofill/core/common/aliases.h"
-@@ -164,8 +164,10 @@
+@@ -174,8 +174,10 @@
  
    std::vector<FormData> forms;
    std::vector<RegexPredictions> regex_predictions;
@@ -241,18 +241,18 @@ diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/
    std::vector<ModelPredictions> autofill_predictions;
    std::vector<ModelPredictions> password_manager_predictions;
 +#endif
+   std::vector<ServerPredictions> server_predictions;
+   std::vector<AutofillAiModelPredictions> autofill_ai_predictions;
    GeoIpCountryCode country_code;
-   LanguageCode current_page_language;
-   std::unique_ptr<BufferingLogManager> log_manager;
-@@ -827,6 +829,7 @@
+@@ -835,6 +837,7 @@
  void AutofillManager::RunMlModels(
-     AsyncContext context,
-     base::OnceCallback<void(AsyncContext)> done_callback) {
+     PredictionContext context,
+     base::OnceCallback<void(PredictionContext)> done_callback) {
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
    // Runs the specified model and calls `response` with the results.
    // Otherwise runs `response` with the empty vector.
    // Called on the UI thread.
-@@ -907,6 +910,9 @@
+@@ -915,6 +918,9 @@
                                       // Then finish.
                                       std::move(done_callback)))),
        std::move(context));
@@ -261,37 +261,37 @@ diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/
 +#endif
  }
  
- void AutofillManager::PopulateCacheForQueryResponse(
-@@ -1062,12 +1068,14 @@
- 
-   auto apply_predictions = [](FormStructure& form_structure,
-                               const AsyncContext& context, size_t i) {
+ void AutofillManager::OnLoadedServerPredictions(
+@@ -1088,10 +1094,14 @@
+                 };
+             switch (s) {
+               case HeuristicSource::kAutofillMachineLearning:
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
-     if (!context.autofill_predictions.empty()) {
-       context.autofill_predictions[i].ApplyTo(form_structure.fields());
-     }
-     if (!context.password_manager_predictions.empty()) {
-       context.password_manager_predictions[i].ApplyTo(form_structure.fields());
-     }
+                 apply_or_reset(context->autofill_predictions);
 +#endif
-     if (!context.regex_predictions.empty()) {
-       context.regex_predictions[i].ApplyTo(form_structure.fields());
-     }
-@@ -1148,5 +1148,6 @@
+                 break;
+               case HeuristicSource::kPasswordManagerMachineLearning:
++#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
+                 apply_or_reset(context->password_manager_predictions);
++#endif
+                 break;
+               case HeuristicSource::kRegexes:
+                 apply_or_reset(context->regex_predictions);
+@@ -1244,6 +1254,7 @@
    }
  }
  
 +#if false /*BUILDFLAG(BUILD_WITH_TFLITE_LIB)*/
  void AutofillManager::SubscribeToMlModelChanges(
      FieldClassificationModelHandler& handler) {
-@@ -1182,5 +1191,6 @@
+   auto reparse_forms = base::BindRepeating(
+@@ -1271,5 +1282,6 @@
        NOTREACHED();
    }
  }
 +#endif
  
  }  // namespace autofill
-
 diff --git a/components/autofill/core/browser/foundations/autofill_manager.h b/components/autofill/core/browser/foundations/autofill_manager.h
 --- a/components/autofill/core/browser/foundations/autofill_manager.h
 +++ b/components/autofill/core/browser/foundations/autofill_manager.h

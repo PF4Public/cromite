@@ -62,15 +62,15 @@ diff --git a/content/browser/connection_allowlist_utils.cc b/content/browser/con
 diff --git a/content/browser/declarative_performance_observer/declarative_performance_observer.cc b/content/browser/declarative_performance_observer/declarative_performance_observer.cc
 --- a/content/browser/declarative_performance_observer/declarative_performance_observer.cc
 +++ b/content/browser/declarative_performance_observer/declarative_performance_observer.cc
-@@ -18,6 +18,7 @@
+@@ -20,6 +20,7 @@
  #include "mojo/public/cpp/bindings/message.h"
+ #include "net/base/isolation_info.h"
  #include "net/base/load_timing_info.h"
- #include "net/base/net_errors.h"
 +#include "net/net_buildflags.h"
  #include "services/network/public/cpp/url_util.h"
  #include "services/network/public/mojom/network_context.mojom.h"
  #include "third_party/blink/public/common/features.h"
-@@ -26,8 +27,10 @@
+@@ -29,8 +30,10 @@
  namespace content {
  
  namespace {
@@ -78,10 +78,10 @@ diff --git a/content/browser/declarative_performance_observer/declarative_perfor
  constexpr char kDeclarativePerformanceObserverReportType[] =
      "performance-observer";
 +#endif
- }  // namespace
  
- DeclarativePerformanceObserver::DeclarativePerformanceObserver(
-@@ -252,6 +255,7 @@ StoragePartition* DeclarativePerformanceObserver::GetStoragePartition() const {
+ base::DictValue BuildNavigationEntry(const GURL& sanitized_url,
+                                      NavigationHandle* navigation_handle) {
+@@ -268,6 +271,7 @@
  
  void DeclarativePerformanceObserver::QueueAndSendReport(const GURL& url,
                                                          base::DictValue body) {
@@ -89,7 +89,7 @@ diff --git a/content/browser/declarative_performance_observer/declarative_perfor
    StoragePartition* storage_partition = GetStoragePartition();
    if (!storage_partition) {
      return;
-@@ -266,9 +270,11 @@ void DeclarativePerformanceObserver::QueueAndSendReport(const GURL& url,
+@@ -282,9 +286,11 @@
    // reports, BackForwardCache entry, or session end) are delivered as soon as
    // they are queued rather than waiting for the periodic Reporting API timer.
    network_context->SendReportsForSource(reporting_source_);
@@ -101,7 +101,7 @@ diff --git a/content/browser/declarative_performance_observer/declarative_perfor
    if (buffered_entries_.empty()) {
      return;
    }
-@@ -279,6 +285,7 @@ void DeclarativePerformanceObserver::FlushMetrics() {
+@@ -295,6 +301,7 @@
    current_buffer_bytes_ = 0;
  
    QueueAndSendReport(committed_url_, std::move(body));
@@ -109,7 +109,23 @@ diff --git a/content/browser/declarative_performance_observer/declarative_perfor
  }
  
  void DeclarativePerformanceObserver::AppendSessionEndEntry() {
-@@ -518,11 +525,13 @@ void DeclarativePerformanceObserver::OnEarlyFailureReportsTaken(
+@@ -548,6 +555,7 @@
+   }
+   entries.Append(BuildSessionEndEntry(handle->NavigationStart()));
+ 
++#if BUILDFLAG(ENABLE_REPORTING)
+   // `SetDocumentReportingEndpoints` requires
+   // `IsolationInfo::RequestType::kOther` rather than
+   // `NavigationHandle::GetIsolationInfo()` (`kMainFrame`).
+@@ -567,6 +575,7 @@
+       isolation_info.network_anonymization_key(),
+       base::DictValue().Set("entries", std::move(entries)));
+   network_context->SendReportsAndRemoveSource(reporting_source);
++#endif
+ }
+ 
+ DeclarativePerformanceObserverStore*
+@@ -608,11 +617,13 @@
        entries_list.Append(base::Value(std::move(entry)));
        report_body.Set("entries", std::move(entries_list));
  
@@ -206,22 +222,22 @@ diff --git a/content/browser/network/reporting_service_proxy.cc b/content/browse
    }
  
    const ChildProcessId render_process_id_;
-diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
---- a/content/browser/renderer_host/render_frame_host_impl.cc
-+++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -17602,12 +17602,6 @@ void RenderFrameHostImpl::MaybeGenerateCrashReport(
-       }
+diff --git a/content/browser/renderer_host/crash_report_utils.cc b/content/browser/renderer_host/crash_report_utils.cc
+--- a/content/browser/renderer_host/crash_report_utils.cc
++++ b/content/browser/renderer_host/crash_report_utils.cc
+@@ -365,12 +365,6 @@
      }
    }
--
+ 
 -  // Send the crash report to the Reporting API.
--  GetProcess()->GetStoragePartition()->GetNetworkContext()->QueueReport(
--      /*type=*/"crash", crash_reporting_group_, last_committed_url_,
--      GetReportingSource(), isolation_info_.network_anonymization_key(),
+-  process->GetStoragePartition()->GetNetworkContext()->QueueReport(
+-      /*type=*/"crash", rfh.crash_reporting_group(), rfh.GetLastCommittedURL(),
+-      rfh.GetReportingSource(),
+-      rfh.GetIsolationInfoForSubresources().network_anonymization_key(),
 -      std::move(body));
  }
  
- base::DictValue RenderFrameHostImpl::ReadCrashReportAPIBody() {
+ }  // namespace content::crash_report
 diff --git a/content/browser/security/coop/cross_origin_opener_policy_reporter.cc b/content/browser/security/coop/cross_origin_opener_policy_reporter.cc
 --- a/content/browser/security/coop/cross_origin_opener_policy_reporter.cc
 +++ b/content/browser/security/coop/cross_origin_opener_policy_reporter.cc

@@ -234,9 +234,9 @@ diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
 diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
 --- a/ui/base/ui_base_features.h
 +++ b/ui/base/ui_base_features.h
-@@ -36,6 +36,8 @@ COMPONENT_EXPORT(UI_BASE_FEATURES)
- BASE_DECLARE_FEATURE(kSettingsShowsPerKeyboardSettings);
- #endif  // BUILDFLAG(IS_CHROMEOS)
+@@ -35,6 +35,8 @@
+ BASE_DECLARE_FEATURE(kDarkModeTranslucentDisabledControls);
+ 
  COMPONENT_EXPORT(UI_BASE_FEATURES) BASE_DECLARE_FEATURE(kSystemKeyboardLock);
 +COMPONENT_EXPORT(UI_BASE_FEATURES) BASE_DECLARE_FEATURE(kSystemKeyboardProtection);
 +COMPONENT_EXPORT(UI_BASE_FEATURES) bool IsSystemKeyboardProtectionEnabled();
@@ -246,17 +246,16 @@ diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
 diff --git a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc b/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
 --- a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
 +++ b/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
-@@ -13,7 +13,9 @@
+@@ -14,6 +14,8 @@
  #include "base/check_op.h"
  #include "base/containers/flat_map.h"
  #include "base/logging.h"
 +#include "base/feature_list.h"
 +#include "ui/base/ui_base_features.h"
  #include "base/memory/raw_ptr_exclusion.h"
+ #include "base/strings/utf_string_conversion_utils.h"
  #include "ui/events/keycodes/dom/dom_code.h"
- #include "ui/events/keycodes/dom/dom_key.h"
- #include "ui/events/keycodes/dom/dom_keyboard_layout_map_base.h"
-@@ -73,6 +75,17 @@ uint32_t DomKeyboardLayoutMapWin::GetKeyboardLayoutCount() {
+@@ -78,6 +80,17 @@
        iter != keyboard_layout_handles_.end())
      std::iter_swap(keyboard_layout_handles_.begin(), iter);
  

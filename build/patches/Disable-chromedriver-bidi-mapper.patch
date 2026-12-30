@@ -19,19 +19,18 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/test/chromedriver/BUILD.gn b/chrome/test/chromedriver/BUILD.gn
 --- a/chrome/test/chromedriver/BUILD.gn
 +++ b/chrome/test/chromedriver/BUILD.gn
-@@ -269,11 +269,9 @@ source_set("automation_client_lib") {
+@@ -272,10 +272,8 @@
    # Also compile the generated files.
    sources += get_target_outputs(":embed_js_in_cpp")
    sources += get_target_outputs(":embed_mobile_devices_in_cpp")
 -  sources += get_target_outputs(":embed_bidimapper_in_cpp")
    sources += get_target_outputs(":embed_user_data_dir_in_cpp")
- 
-   deps = [
+   public_deps = [
 -    ":embed_bidimapper_in_cpp",
      ":embed_js_in_cpp",
      ":embed_mobile_devices_in_cpp",
      ":embed_user_data_dir_in_cpp",
-@@ -417,7 +415,7 @@ source_set("lib") {
+@@ -421,7 +419,7 @@
    configs += [ "//build/config/compiler:no_exit_time_destructors" ]
  }
  
@@ -51,19 +50,12 @@ diff --git a/chrome/test/chromedriver/session_commands.cc b/chrome/test/chromedr
  #include "chrome/test/chromedriver/capabilities.h"
  #include "chrome/test/chromedriver/chrome/bidi_tracker.h"
  #include "chrome/test/chromedriver/chrome/browser_info.h"
-@@ -408,7 +407,6 @@ Status InitSessionHelper(const InitSessionParams& bound_params,
-       return status;
-     }
- 
--    base::CommandLine* cmd_line = base::CommandLine::ForCurrentProcess();
-     // Create a hidden target for running  BiDi-CDP mapper in it.
-     status = session->chrome->NewHiddenTarget(
-         session->window, session->w3c_compliant,
-@@ -437,29 +435,6 @@ Status InitSessionHelper(const InitSessionParams& bound_params,
+@@ -435,47 +434,6 @@
        return status;
      }
  
 -    // Start the mapper.
+-    base::CommandLine* cmd_line = base::CommandLine::ForCurrentProcess();
 -    base::FilePath bidi_mapper_path =
 -        cmd_line->GetSwitchValuePath("bidi-mapper-path");
 -
@@ -86,6 +78,23 @@ diff --git a/chrome/test/chromedriver/session_commands.cc b/chrome/test/chromedr
 -    if (status.IsError()) {
 -      return status;
 -    }
+-
+-    // Execute session.new for the newly-created mapper instance.
+-    base::DictValue bidi_cmd;
+-    bidi_cmd.Set("goog:channel", "/init-bidi-session");
+-    bidi_cmd.Set("id", 1);
+-    bidi_cmd.Set("params", params.Clone());
+-    bidi_cmd.Set("method", "session.new");
+-    base::DictValue bidi_response;
+-    status = bidi_mapper_web_view->SendBidiCommand(
+-        std::move(bidi_cmd), Timeout(base::Seconds(20)), bidi_response);
+-    if (status.IsError()) {
+-      return status;
+-    }
+-  }  // if (session->web_socket_url)
+-
+-  return status;
+-}
  
-     // Execute session.new for the newly-created mapper instance.
-     base::DictValue bidi_cmd;
+ }  // namespace
+ 

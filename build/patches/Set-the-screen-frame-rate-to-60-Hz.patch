@@ -185,9 +185,9 @@ diff --git a/components/viz/common/frame_sinks/begin_frame_source.cc b/component
  #include "components/viz/common/frame_sinks/delay_based_time_source.h"
 +#include "cc/base/features.h"
  
- namespace viz {
- 
-@@ -274,7 +275,10 @@ BackToBackBeginFrameSource::BackToBackBeginFrameSource(
+ #if BUILDFLAG(IS_MAC)
+ #include "ui/display/types/display_constants.h"
+@@ -261,7 +262,10 @@
    time_source_->SetClient(this);
    // The time_source_ ticks immediately, so we SetActive(true) for a single
    // tick when we need it, and keep it as SetActive(false) otherwise.
@@ -199,7 +199,7 @@ diff --git a/components/viz/common/frame_sinks/begin_frame_source.cc b/component
  }
  
  BackToBackBeginFrameSource::~BackToBackBeginFrameSource() = default;
-@@ -340,6 +344,14 @@ void BackToBackBeginFrameSource::OnTimerTick() {
+@@ -327,6 +331,14 @@
    }
    base::TimeTicks frame_time = time_source_->LastTickTime();
    base::TimeDelta interval = max_vrr_interval_.value_or(vsync_interval_);

@@ -102,18 +102,18 @@ diff --git a/chrome/app/extensions_strings.grdp b/chrome/app/extensions_strings.
    </message>
    <message name="IDS_EXTENSIONS_MODERN_WEB_GUIDANCE_PROMO" desc="The promotional text displayed in the sidebar of the chrome://extensions page when Developer Mode is enabled. It encourages developers to download the Chrome Extensions and Chrome Web Store skill for their AI coding agents to get latest API updates and best practices.">
      Using AI coding agents to build extensions? Install the <ph name="BEGIN_LINK">&lt;a target="_blank" href="$1"&gt;</ph><ph name="CHROME_EXTENSIONS">Chrome Extensions<ex>Chrome Extensions</ex></ph> and <ph name="WEB_STORE_SKILL">Chrome Web Store skill<ex>Chrome Web Store skill</ex></ph><ph name="END_LINK">&lt;/a&gt;</ph> to teach your coding agent the latest API updates and best practices.
-diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
---- a/chrome/app/settings_strings.grdp
-+++ b/chrome/app/settings_strings.grdp
-@@ -93,7 +93,7 @@
-       Accessibility
-     </message>
-     <message name="IDS_SETTINGS_ACCESSIBILITY_WEB_STORE" desc="Text for an external link explaining that additional accessibility features are found on the Chrome Web Store.">
--      Open Chrome Web Store
-+      Open Chromedontreplace Web Store
-     </message>
-     <message name="IDS_SETTINGS_MORE_FEATURES_LINK" desc="Link which opens page where users can install extensions which provide additional accessibility features.">
-       Add accessibility features
+diff --git a/chrome/app/shared_settings_strings.grdp b/chrome/app/shared_settings_strings.grdp
+--- a/chrome/app/shared_settings_strings.grdp
++++ b/chrome/app/shared_settings_strings.grdp
+@@ -253,7 +253,7 @@
+     Accessibility
+   </message>
+   <message name="IDS_SETTINGS_ACCESSIBILITY_WEB_STORE" desc="Text for an external link explaining that additional accessibility features are found on the Chrome Web Store.">
+-    Open Chrome Web Store
++    Open Chromedontreplace Web Store
+   </message>
+   <message name="IDS_SETTINGS_MORE_FEATURES_LINK_DESCRIPTION" desc="Description for the link about additional accessibility features.">
+     Enable accessibility features
 diff --git a/chrome/app/theme/chromium/BRANDING b/chrome/app/theme/chromium/BRANDING
 --- a/chrome/app/theme/chromium/BRANDING
 +++ b/chrome/app/theme/chromium/BRANDING
@@ -268,15 +268,15 @@ diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -25,6 +25,7 @@
+@@ -27,6 +27,7 @@
  #include "base/trace_event/trace_event.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
 +#include "build/cromite_flags.h"
  #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
  #include "chrome/browser/enterprise/signin/enterprise_signin_prefs.h"
- #include "chrome/browser/policy/chrome_browser_policy_connector.h"
-@@ -291,10 +292,7 @@ std::unique_ptr<ProfilePrefStoreManager> CreateProfilePrefStoreManager(
+@@ -322,10 +323,7 @@
      const base::FilePath& profile_path) {
    std::string seed;
    CHECK(ui::ResourceBundle::HasSharedInstance());
@@ -303,41 +303,23 @@ diff --git a/chrome/browser/process_singleton_win.cc b/chrome/browser/process_si
 diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/browser/profiles/profile_shortcut_manager_win.cc
 --- a/chrome/browser/profiles/profile_shortcut_manager_win.cc
 +++ b/chrome/browser/profiles/profile_shortcut_manager_win.cc
-@@ -78,7 +78,7 @@ const int kMaxProfileShortcutFileNameLength = 64;
+@@ -77,7 +77,7 @@
  // Incrementing this number will cause profile icons to be regenerated on
  // profile startup (it should be incremented whenever the product/avatar icons
  // change, etc).
--const int kCurrentProfileIconVersion = 10;
-+const int kCurrentProfileIconVersion = 11;
+-const int kCurrentProfileIconVersion = 11;
++const int kCurrentProfileIconVersion = 12;
  
  bool disabled_for_unit_tests = false;
  bool disable_unpinning_for_unit_tests = false;
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
-@@ -29,6 +29,18 @@
-         <cr-icon icon="settings:person"></cr-icon>
- </if>
- <if expr="_google_chrome">
-+    #aboutIcon {
-+      background: url('chrome://theme/current-channel-logo@1x');
-+      background-size: 20px 20px;
-+      filter: grayscale();
-+      -webkit-mask-size: 18px;
-+      display: block;
-+      height: var(--cr-icon-size);
-+      margin-inline-end: 20px;
-+      margin-inline-start: 0;
-+      width: var(--cr-icon-size);
-+    }
-+
-         <cr-icon icon="settings-internal:google-g"></cr-icon>
- </if>
-         <span class="menu-label">$i18n{peoplePageTitle}</span>
-@@ -158,6 +158,6 @@
+@@ -163,7 +163,7 @@
      </a>
-     <a role="menuitem" id="about-menu" href="/help" class="cr-nav-menu-item">
--      <cr-icon icon="cr:chrome-product"></cr-icon>
+     <a role="menuitem" id="about-menu" href="/help"
+         class="cr-nav-menu-item menu-item">
+-      <cr-icon icon="${this.getRouteIcon_(routes.ABOUT)}"></cr-icon>
 +      <span id="aboutIcon" class="cr-icon" role="presentation"></span>
        <span class="menu-label">$i18n{aboutPageTitle}</span>
        <cr-ripple></cr-ripple>

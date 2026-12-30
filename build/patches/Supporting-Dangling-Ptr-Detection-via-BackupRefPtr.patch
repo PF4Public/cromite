@@ -113,7 +113,7 @@ diff --git a/base/allocator/partition_alloc_support.cc b/base/allocator/partitio
 diff --git a/base/allocator/partition_allocator/partition_alloc.gni b/base/allocator/partition_allocator/partition_alloc.gni
 --- a/base/allocator/partition_allocator/partition_alloc.gni
 +++ b/base/allocator/partition_allocator/partition_alloc.gni
-@@ -251,8 +251,8 @@ declare_args() {
+@@ -251,8 +251,8 @@
    # This will write a fixed cookie pattern at the end of each allocation, and
    # later verify the pattern remain unchanged to ensure there is no OOB write.
    # It comes with performance and memory cost, hence enabled only in debug.
@@ -124,7 +124,7 @@ diff --git a/base/allocator/partition_allocator/partition_alloc.gni b/base/alloc
  
    # This will change partition cookie size to 4B or 8B, whichever equivalent to
    # size of InSlotMetadata. This option is useful for InSlotMetadata corruption
-@@ -412,7 +412,7 @@ declare_args() {
+@@ -412,7 +412,7 @@
    # This is meant to be used primarily on bots. It is much easier to override
    # the feature flags using a binary flag instead of updating multiple bots's
    # scripts to pass command line arguments.
@@ -132,7 +132,7 @@ diff --git a/base/allocator/partition_allocator/partition_alloc.gni b/base/alloc
 +  use_full_mte = true
  }
  
- # We want to provide assertions that guard against inconsistent build
+ declare_args() {
 diff --git a/base/observer_list_types.cc b/base/observer_list_types.cc
 --- a/base/observer_list_types.cc
 +++ b/base/observer_list_types.cc

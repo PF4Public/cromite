@@ -58,7 +58,7 @@ diff --git a/build/config/freetype/freetype.gni b/build/config/freetype/freetype
 diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/component_updater/registration.cc
 --- a/chrome/browser/component_updater/registration.cc
 +++ b/chrome/browser/component_updater/registration.cc
-@@ -110,6 +110,11 @@
+@@ -107,6 +107,11 @@
  #include "chrome/browser/component_updater/file_type_policies_component_installer.h"
  #endif
  
@@ -70,7 +70,7 @@ diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/c
  namespace component_updater {
  
  namespace {
-@@ -144,6 +149,11 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
+@@ -145,6 +150,11 @@
  
  void RegisterComponentsForUpdate() {
    auto* const cus = g_browser_process->component_updater();
@@ -85,8 +85,8 @@ diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/c
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -67,8 +67,7 @@
- #include <windows.h>
+@@ -73,8 +73,7 @@
+ #include "base/strings/string_view_util.h"
  #endif
  
 -#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || \
@@ -95,7 +95,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  // If a font name in prefs default values starts with a comma, consider it's a
  // comma-separated font list and resolve it to the first available font.
  #define PREFS_FONT_LIST 1
-@@ -488,12 +488,12 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -498,9 +497,9 @@
          value = gfx::FontList::FirstAvailableOrFirst(value);
        }
  #else   // !PREFS_FONT_LIST
@@ -108,9 +108,6 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  #endif  // PREFS_FONT_LIST
        registry->RegisterStringPref(pref.pref_name, std::move(value));
        fonts_with_defaults.push_back(pref.pref_name);
-     }
-   }
- 
 diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
@@ -636,8 +633,8 @@ diff --git a/content/browser/renderer_host/render_process_host_impl_receiver_bin
 +
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
  #include "components/services/font/public/mojom/font_service.mojom.h"  // nogncheck
- #include "content/browser/font_service.h"  // nogncheck
-@@ -367,6 +372,13 @@ void RenderProcessHostImpl::IOThreadHostImpl::BindHostReceiver(
+ #include "content/browser/font_service.h"
+@@ -367,6 +372,13 @@
    }
  #endif
  

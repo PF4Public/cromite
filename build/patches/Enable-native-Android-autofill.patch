@@ -344,9 +344,9 @@ diff --git a/components/autofill/content/browser/content_autofill_driver.cc b/co
 diff --git a/components/autofill/content/browser/content_autofill_driver.h b/components/autofill/content/browser/content_autofill_driver.h
 --- a/components/autofill/content/browser/content_autofill_driver.h
 +++ b/components/autofill/content/browser/content_autofill_driver.h
-@@ -146,6 +146,12 @@ class ContentAutofillDriver : public AutofillDriver,
+@@ -144,6 +144,12 @@
    // AutofillDriverFactory. Called on certain types of navigations.
-   void Reset(ContentAutofillDriverFactoryPassKey pass_key);
+   void Reset(base::PassKey<ContentAutofillDriverFactory> pass_key);
  
 +  void set_secondary_autofill_manager(
 +      std::unique_ptr<AutofillManager> secondary_autofill_manager) {
@@ -357,7 +357,7 @@ diff --git a/components/autofill/content/browser/content_autofill_driver.h b/com
    content::RenderFrameHost* render_frame_host() { return &*render_frame_host_; }
    const content::RenderFrameHost* render_frame_host() const {
      return &*render_frame_host_;
-@@ -365,6 +371,10 @@ class ContentAutofillDriver : public AutofillDriver,
+@@ -371,6 +377,10 @@
    // The factory that created this driver. Outlives `this`.
    const raw_ref<ContentAutofillDriverFactory> owner_;
  

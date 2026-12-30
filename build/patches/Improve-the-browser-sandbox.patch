@@ -17,15 +17,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/net/system_network_context_manager.cc b/chrome/browser/net/system_network_context_manager.cc
 --- a/chrome/browser/net/system_network_context_manager.cc
 +++ b/chrome/browser/net/system_network_context_manager.cc
-@@ -375,7 +375,7 @@ namespace features {
+@@ -376,7 +376,7 @@
  // this feature is disabled any failed launches in the current browser session
  // will still result in sandbox being disabled for the lifetime of the running
  // browser.
 -BASE_FEATURE(kPersistFailedLaunchState, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kPersistFailedLaunchState, base::FEATURE_DISABLED_BY_DEFAULT);
- }  // namespace features
  
- class SystemNetworkContextManager::NetworkProcessLaunchWatcher
+ #if BUILDFLAG(IS_LINUX) && BUILDFLAG(USE_DBUS)
+ // Enables using the XDG ProxyResolver desktop portal for system proxy
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Improve-the-browser-sandbox.inc b/cromite_flags/chrome/browser/about_flags_cc/Improve-the-browser-sandbox.inc
 new file mode 100644
 --- /dev/null

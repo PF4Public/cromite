@@ -64,8 +64,8 @@ diff --git a/components/viz/common/features.cc b/components/viz/common/features.
 diff --git a/components/viz/service/performance_hint/hint_session.cc b/components/viz/service/performance_hint/hint_session.cc
 --- a/components/viz/service/performance_hint/hint_session.cc
 +++ b/components/viz/service/performance_hint/hint_session.cc
-@@ -419,16 +419,13 @@ bool IsAdpfEnabled() {
-           switches::kDisableAdpf)) {
+@@ -423,16 +423,13 @@
+   if (features::IsAndroidSandboxedGpuProcessEnabled()) {
      return false;
    }
 -  if (base::android::android_info::sdk_int() <

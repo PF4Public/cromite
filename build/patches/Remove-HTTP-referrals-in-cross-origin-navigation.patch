@@ -76,9 +76,7 @@ diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/render
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -12,6 +12,13 @@
-   ${this.showClearBrowsingDataDialog_ ? html`
-     <settings-clear-browsing-data-dialog @close="${this.onCbdDialogClose_}"
+@@ -16,6 +16,13 @@
          @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
      </settings-clear-browsing-data-dialog>
    ` : ''}
@@ -90,9 +88,9 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +    </settings-clear-browsing-data-dialog>
 +  ` : ''}
    ${this.showPrivacyGuideDialog_ ? html`
-@@ -22,6 +29,22 @@
-   <cr-link-row id="clearBrowsingData" start-icon="cr:delete"
-       label="$i18n{clearBrowsingData}"
+     <settings-privacy-guide-dialog id="privacyGuideDialog"
+         @close="${this.onPrivacyGuideDialogClose_}">
+@@ -27,6 +34,22 @@
        sub-label="$i18n{clearBrowsingDataDescription}"
        @click="${this.onClearBrowsingDataClick_}">
    </cr-link-row>
@@ -113,10 +111,12 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +    </settings-dropdown-menu>
 +  </div>
    ${this.isPrivacyGuideAvailable ? html`
+     <cr-link-row id="privacyGuideLinkRow" class="hr"
+         start-icon="${routes.PRIVACY_GUIDE.getIcon()}"
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -10,9 +10,12 @@
+@@ -10,10 +10,13 @@
  import 'chrome://resources/cr_elements/icons.html.js';
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
  import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
@@ -129,7 +129,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +import {PrefService} from '/shared/settings/prefs2/pref_service.js';
  
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
-@@ -73,9 +75,13 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+ import {getCss as getCrHiddenStyleCss} from 'chrome://resources/cr_elements/cr_hidden_style_lit.css.js';
+@@ -71,9 +74,13 @@
  
    static override get properties() {
      return {
@@ -143,7 +144,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        // The label of the confirmation toast that is displayed after deletion
        // from 'Delete Browsing data' is completed.
        dbdDeletionConfirmationToastLabel_: {type: String},
-@@ -86,7 +102,24 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -82,7 +89,24 @@
      };
    }
  
@@ -167,8 +168,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +  protected accessor showClearBrowsingAtCloseDataDialog_: boolean = false;
    protected accessor showPrivacyGuideDialog_: boolean = false;
    protected accessor dbdDeletionConfirmationToastLabel_: string = '';
-   private accessor showUniversalOptOutSettings_: boolean =
-@@ -109,8 +137,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+   private readonly showUniversalOptOutSettings_: boolean =
+@@ -105,6 +129,8 @@
  
      this.showClearBrowsingDataDialog_ =
          Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA;
@@ -177,9 +178,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
      this.showPrivacyGuideDialog_ =
          Router.getInstance().getCurrentRoute() === routes.PRIVACY_GUIDE &&
          this.isPrivacyGuideAvailable;
-   }
- 
-@@ -120,6 +151,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -116,6 +142,12 @@
      Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA);
    }
  
@@ -192,7 +191,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    protected onCookiesClick_() {
      this.interactedWithPage_();
  
-@@ -142,6 +179,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -138,6 +170,12 @@
        focusWithoutInk(this.$.clearBrowsingData);
      });
    }
@@ -243,6 +242,22 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"clearData", IDS_SETTINGS_CLEAR_DATA},
        {"deleteDataFromDevice", IDS_SETTINGS_DELETE_DATA_FROM_DEVICE},
        {"clearingData", IDS_SETTINGS_CLEARING_DATA},
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -2694,6 +2694,10 @@
+       {"clearedData", IDS_SETTINGS_CLEARED_DATA},
+       {"clearBrowsingData", IDS_SETTINGS_CLEAR_BROWSING_DATA},
+       {"clearBrowsingDataDescription", IDS_SETTINGS_CLEAR_DATA_DESCRIPTION},
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++      {"clearBrowsingDataAtClose", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE},
++      {"clearBrowsingDataAtCloseDescription", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE_DESCRIPTION},
++#endif
+       {"titleAndCount", IDS_SETTINGS_TITLE_AND_COUNT},
+       {"safeBrowsingEnableExtendedReportingDesc",
+        IDS_SETTINGS_SAFEBROWSING_ENABLE_REPORTING_DESC},
+
+
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
@@ -328,7 +343,7 @@ diff --git a/content/browser/renderer_host/navigation_request.cc b/content/brows
 diff --git a/services/network/public/cpp/resource_request.h b/services/network/public/cpp/resource_request.h
 --- a/services/network/public/cpp/resource_request.h
 +++ b/services/network/public/cpp/resource_request.h
-@@ -211,7 +211,7 @@ struct COMPONENT_EXPORT(NETWORK_CPP_BASE) ResourceRequest {
+@@ -222,7 +222,7 @@
    std::vector<GURL> navigation_redirect_chain;
  
    GURL referrer;
@@ -336,7 +351,7 @@ diff --git a/services/network/public/cpp/resource_request.h b/services/network/p
 +  net::ReferrerPolicy referrer_policy = net::ReferrerPolicy::REDUCE_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN;
    net::HttpRequestHeaders headers;
    net::HttpRequestHeaders cors_exempt_headers;
-   int load_flags = 0;
+ 
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
@@ -364,16 +379,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.t
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -17,6 +17,8 @@
-   assert(r.PRIVACY);
-   r.CLEAR_BROWSER_DATA = r.PRIVACY.createChild('/clearBrowserData');
+@@ -35,6 +35,8 @@
+   r.CLEAR_BROWSER_DATA =
+       r.PRIVACY.createChild('/clearBrowserData', 'cr:delete');
    r.CLEAR_BROWSER_DATA.isNavigableDialog = true;
 +  r.CLEAR_BROWSER_DATA_AT_CLOSE = r.PRIVACY.createChild('/clearBrowserDataAtClose');
 +  r.CLEAR_BROWSER_DATA_AT_CLOSE.isNavigableDialog = true;
  
    const visibility = pageVisibility || {};
  
-
 diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
 --- a/chrome/browser/resources/settings/router.ts
 +++ b/chrome/browser/resources/settings/router.ts
@@ -405,19 +419,3 @@ diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
      <if expr="is_win or is_linux">
        <message name="IDS_SETTINGS_OVERSCROLL_HISTORY_NAVIGATION_SUBTITLE" desc="Subtitle for the overscroll history navigation setting, which allows you to navigate back and forward by swiping left or right with a touch device.">
          Navigate back and forward with a swipe gesture
-
-diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
---- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-+++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2694,6 +2694,10 @@
-       {"clearedData", IDS_SETTINGS_CLEARED_DATA},
-       {"clearBrowsingData", IDS_SETTINGS_CLEAR_BROWSING_DATA},
-       {"clearBrowsingDataDescription", IDS_SETTINGS_CLEAR_DATA_DESCRIPTION},
-+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
-+      {"clearBrowsingDataAtClose", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE},
-+      {"clearBrowsingDataAtCloseDescription", IDS_SETTINGS_CLEAR_BROWSING_DATA_AT_CLOSE_DESCRIPTION},
-+#endif
-       {"titleAndCount", IDS_SETTINGS_TITLE_AND_COUNT},
-       {"safeBrowsingEnableExtendedReportingDesc",
-        IDS_SETTINGS_SAFEBROWSING_ENABLE_REPORTING_DESC},
-

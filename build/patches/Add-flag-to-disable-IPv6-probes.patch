@@ -42,13 +42,13 @@ new file mode 100644
 diff --git a/net/BUILD.gn b/net/BUILD.gn
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1273,6 +1273,7 @@ component("net") {
+@@ -1336,6 +1336,7 @@
      ":net_deps",
      "//components/network_time/time_tracker",
      "//components/unexportable_keys",
 +    "//components/network_session_configurator/common",
      "//net/http:transport_security_state_generated_files",
-     "//third_party/rust/sfv/v0_15/wrapper",
+     "//third_party/rust/sfv/v0_16/wrapper",
      "//third_party/simdutf",
 diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
 --- a/net/dns/host_resolver_manager.cc
@@ -60,18 +60,18 @@ diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
 +#include "services/network/public/cpp/features.h"
  #include "net/log/net_log_with_source.h"
  #include "net/socket/client_socket_factory.h"
- #include "net/url_request/url_request_context.h"
-@@ -1600,6 +1601,13 @@ int HostResolverManager::StartIPv6ReachabilityCheck(
-     return OK;
-   }
- 
+ #include "net/socket/socket_pool_additional_capacity.h"
+@@ -1648,6 +1649,13 @@
+     probing_ipv6_ = false;
+     last_ipv6_probe_result_ = false;
+     last_ipv6_probe_time_ = base::TimeTicks();
++    return OK;
++  }
++
 +  if (!base::FeatureList::IsEnabled(net::features::kIPv6Probing)) {
 +    probing_ipv6_ = false;
 +    last_ipv6_probe_result_ = false;
 +    last_ipv6_probe_time_ = base::TimeTicks();
-+    return OK;
-+  }
-+
-   if (probing_ipv6_) {
-     ipv6_request_callbacks_.push_back(std::move(callback));
-     return ERR_IO_PENDING;
+     return OK;
+   }
+ 

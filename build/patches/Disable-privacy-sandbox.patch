@@ -25,26 +25,6 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  third_party/blink/common/features.cc                             | 1 +
  13 files changed, 18 insertions(+), 21 deletions(-)
 
-diff --git a/chrome/browser/privacy_sandbox/privacy_sandbox_service_impl.cc b/chrome/browser/privacy_sandbox/privacy_sandbox_service_impl.cc
---- a/chrome/browser/privacy_sandbox/privacy_sandbox_service_impl.cc
-+++ b/chrome/browser/privacy_sandbox/privacy_sandbox_service_impl.cc
-@@ -89,7 +89,7 @@ void PrivacySandboxServiceImpl::Shutdown() {
- void PrivacySandboxServiceImpl::SetRelatedWebsiteSetsDataAccessEnabled(
-     bool enabled) {
-   pref_service_->SetBoolean(prefs::kPrivacySandboxRelatedWebsiteSetsEnabled,
--                            enabled);
-+                            false);
- }
- 
- bool PrivacySandboxServiceImpl::IsRelatedWebsiteSetsDataAccessEnabled() const {
-@@ -137,6 +137,7 @@ void PrivacySandboxServiceImpl::RecordFirstPartySetsStateHistogram() {
- }
- 
- void PrivacySandboxServiceImpl::LogPrivacySandboxState() {
-+  if ((true)) return;
-   // Do not record metrics for non-regular profiles.
-   if (!IsRegularProfile(profile_type_)) {
-     return;
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
@@ -105,18 +85,6 @@ diff --git a/components/privacy_sandbox/privacy_sandbox_features.cc b/components
 +SET_CROMITE_FEATURE_DISABLED(kEnforcePrivacySandboxAttestations);
 +
  }  // namespace privacy_sandbox
-diff --git a/components/privacy_sandbox/privacy_sandbox_prefs.cc b/components/privacy_sandbox/privacy_sandbox_prefs.cc
---- a/components/privacy_sandbox/privacy_sandbox_prefs.cc
-+++ b/components/privacy_sandbox/privacy_sandbox_prefs.cc
-@@ -23,7 +23,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
-       prefs::kPrivacySandboxRelatedWebsiteSetsDataAccessAllowedInitialized,
-       false);
-   registry->RegisterBooleanPref(
--      prefs::kPrivacySandboxRelatedWebsiteSetsEnabled, true,
-+      prefs::kPrivacySandboxRelatedWebsiteSetsEnabled, false,  // must be disabled
-       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
- }
- 
 diff --git a/content/public/browser/content_browser_client.cc b/content/public/browser/content_browser_client.cc
 --- a/content/public/browser/content_browser_client.cc
 +++ b/content/public/browser/content_browser_client.cc

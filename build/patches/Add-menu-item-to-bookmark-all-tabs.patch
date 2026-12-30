@@ -164,7 +164,7 @@ diff --git a/components/bookmark_bar_strings.grdp b/components/bookmark_bar_stri
 diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmarks/browser/bookmark_codec.cc
 --- a/components/bookmarks/browser/bookmark_codec.cc
 +++ b/components/bookmarks/browser/bookmark_codec.cc
-@@ -38,6 +38,7 @@ const char BookmarkCodec::kBookmarkBarFolderNameKey[] = "bookmark_bar";
+@@ -40,6 +40,7 @@
  const char BookmarkCodec::kOtherBookmarkFolderNameKey[] = "other";
  // The value is left as 'synced' for historical reasons.
  const char BookmarkCodec::kMobileBookmarkFolderNameKey[] = "synced";
@@ -172,7 +172,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
  const char BookmarkCodec::kVersionKey[] = "version";
  const char BookmarkCodec::kChecksumKey[] = "checksum";
  const char BookmarkCodec::kChecksumSHA256Key[] = "checksum_sha256";
-@@ -97,6 +98,7 @@ BookmarkCodec::~BookmarkCodec() = default;
+@@ -111,6 +112,7 @@
  base::DictValue BookmarkCodec::Encode(const BookmarkNode* bookmark_bar_node,
                                        const BookmarkNode* other_folder_node,
                                        const BookmarkNode* mobile_folder_node,
@@ -180,7 +180,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                        std::string sync_metadata_str) {
    ids_reassigned_ = false;
    uuids_reassigned_ = false;
-@@ -122,6 +124,8 @@ base::DictValue BookmarkCodec::Encode(const BookmarkNode* bookmark_bar_node,
+@@ -136,6 +138,8 @@
      roots.Set(kBookmarkBarFolderNameKey, EncodeNode(bookmark_bar_node));
      roots.Set(kOtherBookmarkFolderNameKey, EncodeNode(other_folder_node));
      roots.Set(kMobileBookmarkFolderNameKey, EncodeNode(mobile_folder_node));
@@ -189,7 +189,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
    } else {
      // No permanent node should have been provided.
      CHECK(!other_folder_node);
-@@ -142,6 +146,7 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
+@@ -156,6 +160,7 @@
                             BookmarkNode* bb_node,
                             BookmarkNode* other_folder_node,
                             BookmarkNode* mobile_folder_node,
@@ -197,7 +197,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                             int64_t* max_id,
                             std::string* sync_metadata_str) {
    if (sync_metadata_str) {
-@@ -154,13 +159,15 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
+@@ -168,13 +173,15 @@
              base::Uuid::ParseLowercase(kBookmarkBarNodeUuid),
              base::Uuid::ParseLowercase(kOtherBookmarksNodeUuid),
              base::Uuid::ParseLowercase(kMobileBookmarksNodeUuid),
@@ -214,7 +214,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                value, sync_metadata_str);
    ReassignIDsIfRequired();
  
-@@ -218,6 +225,7 @@ base::DictValue BookmarkCodec::EncodeMetaInfo(
+@@ -232,6 +239,7 @@
  bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
                                   BookmarkNode* other_folder_node,
                                   BookmarkNode* mobile_folder_node,
@@ -222,16 +222,16 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                   const base::DictValue& value,
                                   std::string* sync_metadata_str) {
    std::optional<int> version = value.FindInt(kVersionKey);
-@@ -240,6 +248,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
+@@ -254,6 +262,8 @@
        roots->FindDict(kOtherBookmarkFolderNameKey);
    const base::DictValue* mobile_folder_value =
        roots->FindDict(kMobileBookmarkFolderNameKey);
 +  const base::DictValue* tabs_folder_value =
 +      roots->FindDict(kTabsBookmarkFolderNameKey);
  
-   if (!bb_value || !other_folder_value || !mobile_folder_value)
+   if (!bb_value || !other_folder_value || !mobile_folder_value) {
      return false;
-@@ -247,6 +257,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
+@@ -268,6 +278,8 @@
    DecodeNode(*bb_value, nullptr, bb_node);
    DecodeNode(*other_folder_value, nullptr, other_folder_node);
    DecodeNode(*mobile_folder_value, nullptr, mobile_folder_node);
@@ -278,7 +278,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.h b/components/bookmark
 diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/bookmarks/browser/bookmark_load_details.cc
 --- a/components/bookmarks/browser/bookmark_load_details.cc
 +++ b/components/bookmarks/browser/bookmark_load_details.cc
-@@ -17,7 +17,7 @@ namespace {
+@@ -19,7 +19,7 @@
  
  // Number of top-level permanent folders excluding the managed node and account
  // bookmarks.
@@ -287,7 +287,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
  void UpdateUserFolderStatsRecursively(const BookmarkNode& node,
                                        bool top_level,
-@@ -64,6 +64,9 @@ BookmarkLoadDetails::BookmarkLoadDetails()
+@@ -66,6 +66,9 @@
    mobile_folder_node_ = static_cast<BookmarkPermanentNode*>(
        root_node_->Add(BookmarkPermanentNode::CreateMobileBookmarks(
            /*id=*/0, /*is_account_node=*/false)));
@@ -297,7 +297,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
    // Set the nodes' `date_added` to the same time so that there is no inherent
    // hierarchy in terms of their added time between them. This is relevant for
-@@ -120,6 +123,10 @@ void BookmarkLoadDetails::PopulateNodeIdsForLocalOrSyncablePermanentNodes() {
+@@ -122,6 +125,10 @@
    if (mobile_folder_node_->id() == 0) {
      mobile_folder_node_->set_id(max_id_++);
    }
@@ -308,7 +308,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  }
  
  void BookmarkLoadDetails::AddManagedNode(
-@@ -132,6 +139,7 @@ void BookmarkLoadDetails::AddManagedNode(
+@@ -134,14 +141,15 @@
    CHECK_NE(bb_node_->id(), 0);
    CHECK_NE(other_folder_node_->id(), 0);
    CHECK_NE(mobile_folder_node_->id(), 0);
@@ -316,15 +316,17 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
    has_managed_node_ = true;
    root_node_->Add(std::move(managed_node));
-@@ -140,5 +140,5 @@
+ }
+ 
  void BookmarkLoadDetails::CreateIndices() {
 -  static_assert(kNumDefaultTopLevelPermanentFolders == 3u,
 -                "The code below assumes three permanent nodes");
 +  static_assert(kNumDefaultTopLevelPermanentFolders == 4u,
 +                "The code below assumes 4 permanent nodes");
- 
-   size_t local_or_syncable_node_count = 1;
-@@ -159,6 +167,7 @@ void BookmarkLoadDetails::ResetPermanentNodePointers() {
+   DUMP_WILL_BE_CHECK_NE(bb_node_->id(), 0);
+   DUMP_WILL_BE_CHECK_NE(other_folder_node_->id(), 0);
+   DUMP_WILL_BE_CHECK_NE(mobile_folder_node_->id(), 0);
+@@ -184,6 +192,7 @@
    bb_node_ = nullptr;
    other_folder_node_ = nullptr;
    mobile_folder_node_ = nullptr;
