@@ -269,7 +269,7 @@ diff --git a/components/component_updater/adblock_updater_service.cc b/component
 new file mode 100644
 --- /dev/null
 +++ b/components/component_updater/adblock_updater_service.cc
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,280 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -366,11 +366,10 @@ new file mode 100644
 +      base::Seconds(initial_check_delay),
 +      base::Seconds(next_check_delay),
 +      base::BindRepeating(&AdBlockUpdaterService::OnDemandScheduledUpdate,
-+                 base::Unretained(this)), base::DoNothing());
++                 base::Unretained(this)));
 +}
 +
-+void AdBlockUpdaterService::OnDemandScheduledUpdate(component_updater::UpdateScheduler::OnFinishedCallback on_finished) {
-+  //TODO: call on_finished
++void AdBlockUpdaterService::OnDemandScheduledUpdate() {
 +  OnDemandUpdateAsNeeded(false, Callback());
 +}
 +
@@ -636,7 +635,7 @@ new file mode 100644
 +
 + private:
 +  void NotifyObservers(Event event);
-+  void OnDemandScheduledUpdate(component_updater::UpdateScheduler::OnFinishedCallback on_finished);
++  void OnDemandScheduledUpdate();
 +  bool OnDemandUpdateAsNeeded(bool is_foreground, Callback on_finished);
 +  void OnUpdateComplete(Callback callback, scoped_refptr<DownloadFiltersTask> task, Error error);
 +
