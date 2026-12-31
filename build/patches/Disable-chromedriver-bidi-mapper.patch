@@ -11,9 +11,12 @@ chromedriver target fails on the missing rollup.py input. Port the
 chromedriver hunks of ungoogled-chromium's
 fix-building-with-prunned-binaries.patch: drop the mapper targets from
 the build graph, route the Linux chromedriver through the non-Linux
-executable branch, and remove the mapper startup code.
+executable branch, and remove the mapper startup code. On 160 the base
+also wires the bundled mapper into the browser build
+(components/bidi_mapper, gated by enable_bidi_mapper); setting it false
+keeps the purged chromium-bidi rollup.py out of the chrome link as well.
 
-License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
+License: BSD-3-Clause - https://spdx.org/licenses/BSD-3-Clause.html
 ---
 
 diff --git a/chrome/test/chromedriver/BUILD.gn b/chrome/test/chromedriver/BUILD.gn
@@ -98,3 +101,13 @@ diff --git a/chrome/test/chromedriver/session_commands.cc b/chrome/test/chromedr
  
  }  // namespace
  
+diff --git a/components/bidi_mapper/buildflags.gni b/components/bidi_mapper/buildflags.gni
+--- a/components/bidi_mapper/buildflags.gni
++++ b/components/bidi_mapper/buildflags.gni
+@@ -4,5 +4,5 @@
+ 
+ declare_args() {
+   # Enables the bundled WebDriver BiDi mapper and its host.
+-  enable_bidi_mapper = !is_android && !is_ios && !is_fuchsia
++  enable_bidi_mapper = false
+ }

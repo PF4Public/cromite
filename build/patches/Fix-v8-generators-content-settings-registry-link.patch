@@ -14,7 +14,7 @@ WebsiteSettingsRegistry::{GetInstance,begin,end} symbols. Add the
 //components/content_settings/core/browser:browser dep - the target
 defining the registry - to both generators.
 
-License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
+License: BSD-3-Clause - https://spdx.org/licenses/BSD-3-Clause.html
 ---
 
 diff --git a/tools/code_cache_generator/BUILD.gn b/tools/code_cache_generator/BUILD.gn

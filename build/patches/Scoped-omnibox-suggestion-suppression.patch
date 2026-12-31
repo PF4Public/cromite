@@ -13,7 +13,7 @@ destination_url and Enter is swallowed. Exempting the classifier controller
 from the suppression keeps suggestions suppressed in the dropdown (privacy)
 while restoring Enter -> navigate.
 
-License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+License: BSD-3-Clause - https://spdx.org/licenses/BSD-3-Clause.html
 ---
  components/omnibox/browser/autocomplete_controller.cc |    6 ++++++
  1 file changed, 6 insertions(+)

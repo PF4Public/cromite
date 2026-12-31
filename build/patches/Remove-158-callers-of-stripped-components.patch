@@ -12,7 +12,7 @@ the keyed-service factories return nullptr, the dead code is
 #if false'd, and the infobar-internals action for the API keys
 infobar returns false.
 
-License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
+License: BSD-3-Clause - https://spdx.org/licenses/BSD-3-Clause.html
 ---
 
 diff --git a/chrome/browser/autofill/autofill_field_classification_model_service_factory.cc b/chrome/browser/autofill/autofill_field_classification_model_service_factory.cc
