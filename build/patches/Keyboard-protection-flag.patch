@@ -276,7 +276,7 @@ diff --git a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc b/ui/events/k
 diff --git a/ui/events/keycodes/keyboard_code_conversion.cc b/ui/events/keycodes/keyboard_code_conversion.cc
 --- a/ui/events/keycodes/keyboard_code_conversion.cc
 +++ b/ui/events/keycodes/keyboard_code_conversion.cc
-@@ -297,16 +297,22 @@ int ModifierDomKeyToEventFlag(DomKey key) {
+@@ -297,16 +297,22 @@
    //   DomKey::SYMBOL_LOCK
  }
  
@@ -287,29 +287,29 @@ diff --git a/ui/events/keycodes/keyboard_code_conversion.cc b/ui/events/keycodes
      for (const auto& it : kPrintableCodeMap) {
 -      if (it.character[0] == c || it.character[1] == c) {
 +      if (it.character[0] == c) {
-+        *need_shift = 0;
++        if (need_shift) *need_shift = 0;
 +        return it.dom_code;
 +      }
 +      if (it.character[1] == c) {
-+        *need_shift = 1;
++        if (need_shift) *need_shift = 1;
          return it.dom_code;
        }
      }
    }
  
-+  *need_shift = -1;
++  if (need_shift) *need_shift = -1;
    for (const auto& it : kNonPrintableCodeMap) {
      if (it.dom_key == dom_key)
        return it.dom_code;
 diff --git a/ui/events/keycodes/keyboard_code_conversion.h b/ui/events/keycodes/keyboard_code_conversion.h
 --- a/ui/events/keycodes/keyboard_code_conversion.h
 +++ b/ui/events/keycodes/keyboard_code_conversion.h
-@@ -111,7 +111,7 @@ EVENTS_BASE_EXPORT int ModifierDomKeyToEventFlag(DomKey key);
+@@ -111,7 +111,7 @@
  
  // Returns the physical DOM code along with a corresponding non-located
  // Windows-based key_code.
 -EVENTS_BASE_EXPORT DomCode UsLayoutDomKeyToDomCode(DomKey dom_key);
-+EVENTS_BASE_EXPORT DomCode UsLayoutDomKeyToDomCode(DomKey dom_key, int *need_shift);
++EVENTS_BASE_EXPORT DomCode UsLayoutDomKeyToDomCode(DomKey dom_key, int *need_shift = nullptr);
  
  }  // namespace ui
  

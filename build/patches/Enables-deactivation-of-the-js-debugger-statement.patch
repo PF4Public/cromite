@@ -27,11 +27,28 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts b/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
 --- a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
 +++ b/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.ts
-@@ -229,12 +229,14 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -18,6 +18,7 @@
+ import {
+   breakpointsActiveSettingDescriptor,
+   disableAsyncStackTracesSettingDescriptor,
++  disableDebuggerStatementSettingDescriptor,
+   jsSourceMapsEnabledSettingDescriptor,
+   pauseOnCaughtExceptionSettingDescriptor,
+   pauseOnExceptionEnabledSettingDescriptor,
+@@ -194,6 +195,7 @@
+   readonly #breakpointsActiveSetting: Common.Settings.Setting<boolean>;
+   readonly #jsSourceMapsEnabledSetting: Common.Settings.Setting<boolean>;
+   readonly #skipAllPausesSetting: Common.Settings.Setting<boolean>;
++  readonly #disableDebuggerStatementSetting: Common.Settings.Setting<boolean>;
+   #skipAllPausesTimeout?: ReturnType<typeof setTimeout>;
+   #beforePausedCallback: BeforePausedCallback|null = null;
+   #computeAutoStepCallback: ComputeAutoStepCallback|null = null;
+@@ -229,12 +231,15 @@
      this.#disableAsyncStackTracesSetting.addChangeListener(this.asyncStackTracesStateChanged, this);
      this.#breakpointsActiveSetting = settings.resolve(breakpointsActiveSettingDescriptor);
      this.#breakpointsActiveSetting.addChangeListener(this.breakpointsActiveChanged, this);
-+    settings.moduleSetting('disableDebuggerStatement').addChangeListener(this.debuggerStatementChanged, this);
++    this.#disableDebuggerStatementSetting = settings.resolve(disableDebuggerStatementSettingDescriptor);
++    this.#disableDebuggerStatementSetting.addChangeListener(this.debuggerStatementChanged, this);
      this.#skipAllPausesSetting = settings.resolve(skipAllPausesSettingDescriptor);
      this.#skipAllPausesSetting.addChangeListener(this.skipAllPausesChanged, this);
  
@@ -42,28 +59,43 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
  
      if (!target.suspended()) {
        void this.enableDebugger();
-@@ -449,6 +451,12 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -459,6 +464,11 @@
      return this.agent.invoke_setAsyncCallStackDepth({maxDepth});
    }
  
 +  private debuggerStatementChanged(): Promise<Protocol.ProtocolResponseWithError> {
-+    const settings = this.target().targetManager().settings;
-+    const enabled = !settings.moduleSetting('disableDebuggerStatement').get();
++    const enabled = !this.#disableDebuggerStatementSetting.get();
 +    return this.agent.invoke_setDebuggerStatementEnabled({enabled});
 +  }
 +
    private breakpointsActiveChanged(): void {
      void this.agent.invoke_setBreakpointsActive({active: this.#breakpointsActiveSetting.get()});
    }
-@@ -958,6 +966,8 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -981,6 +991,7 @@
      this.#pauseOnUncaughtExceptionSetting.removeChangeListener(this.pauseOnExceptionStateChanged, this);
      this.#disableAsyncStackTracesSetting.removeChangeListener(this.asyncStackTracesStateChanged, this);
      this.#breakpointsActiveSetting.removeChangeListener(this.breakpointsActiveChanged, this);
-+    this.target().targetManager().settings.moduleSetting('disableDebuggerStatement')
-+        .removeChangeListener(this.debuggerStatementChanged, this);
++    this.#disableDebuggerStatementSetting.removeChangeListener(this.debuggerStatementChanged, this);
      this.#jsSourceMapsEnabledSetting.removeChangeListener(this.jsSourceMapsStateChanged, this);
      // Drop all scripts and their source maps, so they don't outlive the target in case something
      // still holds on to this model (e.g. a console message with "Preserve log" enabled).
+diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts b/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts
+--- a/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts
++++ b/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts
+@@ -67,6 +67,13 @@
+   storageType: Common.Settings.SettingStorageType.SESSION,
+ };
+ 
++export const disableDebuggerStatementSettingDescriptor: Common.Settings.SettingDescriptor<boolean> = {
++  name: 'disableDebuggerStatement',
++  type: Common.Settings.SettingType.BOOLEAN,
++  defaultValue: false,
++  storageType: Common.Settings.SettingStorageType.SESSION,
++};
++
+ export const showMetricsRulersSettingDescriptor: Common.Settings.SettingDescriptor<boolean> = {
+   name: 'show-metrics-rulers',
+   type: Common.Settings.SettingType.BOOLEAN,
 diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 --- a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 +++ b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts

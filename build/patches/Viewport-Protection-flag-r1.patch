@@ -635,7 +635,7 @@ diff --git a/third_party/blink/renderer/core/frame/screen_metrics_emulator.h b/t
 diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 --- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-@@ -2208,6 +2208,13 @@
+@@ -2327,6 +2327,17 @@
  
      if (DeviceEmulator() && widget_base_ && !widget_base_->WillBeDestroyed()) {
        DeviceEmulator()->UpdateVisualProperties(visual_properties);
@@ -644,12 +644,15 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
 +      size_ = widget_base_->DIPsToCeiledBlinkSpace(
 +          device_emulator->ViewWindowSize());
 +      View()->ResizeWithBrowserControls(
-+          size_.value(), widget_base_->VisibleViewportSize(),
++          size_.value(),
++          widget_base_->DIPsToCeiledBlinkSpace(
++              widget_base_->VisibleViewportSize()),
++          visual_properties.compositor_viewport_pixel_rect_real.size(),
++          visual_properties.browser_controls_scale_factor,
 +          visual_properties.browser_controls_params);
        return;
      }
  
-
 diff --git a/third_party/blink/renderer/core/input/touch.cc b/third_party/blink/renderer/core/input/touch.cc
 --- a/third_party/blink/renderer/core/input/touch.cc
 +++ b/third_party/blink/renderer/core/input/touch.cc

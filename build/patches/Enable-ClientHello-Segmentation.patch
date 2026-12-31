@@ -279,10 +279,11 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
    if (disable_legacy_crypto_with_fallback_ &&
        (result == ERR_CONNECTION_CLOSED || result == ERR_CONNECTION_RESET ||
         result == ERR_SSL_PROTOCOL_ERROR ||
-@@ -585,6 +599,16 @@
-   NOTREACHED();
+@@ -601,8 +615,15 @@
+   }
  }
  
+-void SSLConnectJob::OnTimedOutInternal() {
 +bool SSLConnectJob::OnTimedOutInternal() {
 +  if (enable_client_hello_fragmentation_ && ssl_negotiation_started_) {
 +    ResetStateForRestart();
@@ -290,25 +291,24 @@ diff --git a/net/socket/ssl_connect_job.cc b/net/socket/ssl_connect_job.cc
 +    next_state_ = GetInitialState(params_->GetConnectionType());
 +    return false;
 +  }
+   MaybeRecordHistograms(ERR_TIMED_OUT);
 +  return true;
-+}
-+
- int SSLConnectJob::ConnectInternal() {
-   job_start_time_ = base::TimeTicks::Now();
-   next_state_ = GetInitialState(params_->GetConnectionType());
+ }
+ 
+ void SSLConnectJob::ResetStateForRestart() {
 diff --git a/net/socket/ssl_connect_job.h b/net/socket/ssl_connect_job.h
 --- a/net/socket/ssl_connect_job.h
 +++ b/net/socket/ssl_connect_job.h
-@@ -169,6 +169,8 @@ class NET_EXPORT_PRIVATE SSLConnectJob : public ConnectJob,
-   int DoSSLConnect();
-   int DoSSLConnectComplete(int result);
- 
+@@ -201,7 +201,7 @@
+   // Otherwise, it returns a net error code.
+   int ConnectInternal() override;
+   void ChangePriorityInternal(RequestPriority priority) override;
+-  void OnTimedOutInternal() override;
 +  bool OnTimedOutInternal() override;
-+
-   // Returns the initial state for the state machine based on the
-   // |connection_type|.
-   static State GetInitialState(SSLSocketParams::ConnectionType connection_type);
-@@ -201,6 +203,7 @@ class NET_EXPORT_PRIVATE SSLConnectJob : public ConnectJob,
+ 
+   void ResetStateForRestart();
+ 
+@@ -232,6 +232,7 @@
    // attempt. On error, the connection will be retried with legacy crypto
    // enabled.
    bool disable_legacy_crypto_with_fallback_ = true;
@@ -316,6 +316,32 @@ diff --git a/net/socket/ssl_connect_job.h b/net/socket/ssl_connect_job.h
  
    scoped_refptr<SSLCertRequestInfo> ssl_cert_request_info_;
  
+diff --git a/net/socket/tcp_connect_job.h b/net/socket/tcp_connect_job.h
+--- a/net/socket/tcp_connect_job.h
++++ b/net/socket/tcp_connect_job.h
+@@ -251,7 +251,7 @@
+   // Remaining ConnectJob methods:
+   int ConnectInternal() override;
+   void ChangePriorityInternal(RequestPriority priority) override;
+-  void OnTimedOutInternal() override;
++  bool OnTimedOutInternal() override;
+ 
+   // One of the three principal methods running the the TcpConnectJob's state
+   // machine. Returns either final error code of the TcpConnectJob if complete,
+diff --git a/net/socket/tcp_connect_job.cc b/net/socket/tcp_connect_job.cc
+--- a/net/socket/tcp_connect_job.cc
++++ b/net/socket/tcp_connect_job.cc
+@@ -264,8 +264,9 @@
+   }
+ }
+ 
+-void TcpConnectJob::OnTimedOutInternal() {
++bool TcpConnectJob::OnTimedOutInternal() {
+   RecordCompletionHistograms(ERR_TIMED_OUT, /*winning_connector=*/nullptr);
++  return true;
+ }
+ 
+ int TcpConnectJob::DoServiceEndpointsUpdated(
 diff --git a/net/ssl/ssl_config.h b/net/ssl/ssl_config.h
 --- a/net/ssl/ssl_config.h
 +++ b/net/ssl/ssl_config.h
