@@ -1,3 +1,17 @@
+From: PF4Public <PF4Public@users.noreply.github.com>
+Date: Sat, 02 Jan 2027 13:00:00 +0100
+Subject: Silence the NTP member-visibility lint
+
+Disable-Real-Box replaces the ntp-searchbox element in new_tab_page/app.html
+with a bare div, orphaning AppElement's protected members. Chromium 160's
+@webui-eslint/lit-member-visibility rule errors on protected members not
+referenced in the HTML template, failing the new_tab_page and
+new_tab_page_extension lint_ts steps. Add a file-level eslint-disable for that
+rule to new_tab_page/app.ts.
+---
+ chrome/browser/resources/new_tab_page/app.ts | 1 +
+ 1 file changed, 1 insertion(+)
+
 diff --git a/chrome/browser/resources/new_tab_page/app.ts b/chrome/browser/resources/new_tab_page/app.ts
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
