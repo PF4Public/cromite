@@ -189,6 +189,7 @@ Disable-ranker-url-fetcher.patch
 Disable-prefers-reduced-transparency-media-query.patch
 Keep-Manta-Service-Disabled.patch
 Disable-Real-Box.patch
+Silence-ntp-member-visibility-lint.patch
 Add-PartialLowEndModeOnMidRangeDevices-flag.patch
 Chrome-web-store-protection.patch
 Enables-keyword-based-site-search-on-Android-devices.patch

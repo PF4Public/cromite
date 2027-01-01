@@ -1,0 +1,11 @@
+diff --git a/chrome/browser/resources/new_tab_page/app.ts b/chrome/browser/resources/new_tab_page/app.ts
+--- a/chrome/browser/resources/new_tab_page/app.ts
++++ b/chrome/browser/resources/new_tab_page/app.ts
+@@ -1,6 +1,7 @@
+ // Copyright 2019 The Chromium Authors
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
++/* eslint-disable @webui-eslint/lit-member-visibility */
+ 
+ import './logo.js';
+ import './ntp_searchbox.js';
