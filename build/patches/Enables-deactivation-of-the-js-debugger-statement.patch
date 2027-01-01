@@ -90,7 +90,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts
 +  name: 'disableDebuggerStatement',
 +  type: Common.Settings.SettingType.BOOLEAN,
 +  defaultValue: false,
-+  storageType: Common.Settings.SettingStorageType.SESSION,
++  storageType: Common.Settings.SettingStorageType.SYNCED,
 +};
 +
  export const showMetricsRulersSettingDescriptor: Common.Settings.SettingDescriptor<boolean> = {
@@ -99,29 +99,25 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/SDKSettings.ts
 diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 --- a/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
 +++ b/third_party/devtools-frontend/src/front_end/panels/sources/sources-meta.ts
-@@ -27,6 +27,10 @@ const UIStrings = {
-    * @description Tooltip text for a setting that controls whether external resource can be loaded in DevTools.
-    */
-   remoteFileLoadingInfo: 'Example resources are source maps. Disabled by default for security reasons.',
-+  /**
-+   * @description Title of a setting under the Debugger category in Settings.
-+   */
-+  disableDebuggerStatement: 'Disable JavaScript debugger statement',
+@@ -30,6 +30,10 @@
    /**
     * @description Title of a setting under the Debugger category in Settings.
     */
-@@ -1637,6 +1641,16 @@ SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.disableAsyncStackTrace
++  disableDebuggerStatement: 'Disable JavaScript debugger statement',
++  /**
++   * @description Title of a setting under the Debugger category in Settings.
++   */
+   disableAsyncStackTraces: 'Disable async stack traces',
+   /**
+    * @description Title of a setting under the Debugger category that can be invoked through the Command Menu.
+@@ -1637,6 +1641,12 @@
    ],
  });
  
-+Common.Settings.registerSettingExtension({
-+  storageType: Common.Settings.SettingStorageType.SYNCED,
-+  settingName: 'disableDebuggerStatement',
-+  settingType: Common.Settings.SettingType.BOOLEAN,
-+  defaultValue: false,
++SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.disableDebuggerStatementSettingDescriptor, {
 +  category: Common.Settings.SettingCategory.DEBUGGER,
-+  order: 3,
 +  title: i18nLazyString(UIStrings.disableDebuggerStatement),
++  order: 3,
 +});
 +
  SettingsUI.SettingUIRegistration.register(SDK.SDKSettings.pauseOnExceptionEnabledSettingDescriptor, {
