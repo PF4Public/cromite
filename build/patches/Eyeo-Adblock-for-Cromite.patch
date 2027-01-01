@@ -18,7 +18,7 @@ suit Cromite logic.
  .../settings/adblock_page/adblock_page.html.ts     |  225 +
  .../settings/adblock_page/adblock_page.ts          |  318 ++
  .../browser/resources/settings/page_visibility.ts  |    1 +
- chrome/browser/resources/settings/route.ts         |    4 +
+ chrome/browser/resources/settings/route.ts         |    5 +
  chrome/browser/resources/settings/router.ts        |    1 +
  chrome/browser/resources/settings/settings.ts      |    1 +
  .../settings/settings_main/settings_main.html      |    7 +
@@ -949,7 +949,7 @@ diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.css b/c
 new file mode 100644
 --- /dev/null
 +++ b/chrome/browser/resources/settings/adblock_page/adblock_page.css
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,38 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -977,16 +977,17 @@ new file mode 100644
 +#languagesCollapse .list-item.selected {
 +    min-height: var(--settings-row-two-line-min-height);
 +}
++
 +.ad-fixed-width {
 +    width: 80%;
 +    text-overflow: ellipsis;
 +    word-wrap: break-word;
 +}
-+settings-section[section="adblock"] {
++
++settings-section['adblock'] {
 +    width: 680px;
 +    margin: auto;
 +}
-\ Kein Zeilenumbruch am Dateiende.
 diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
 new file mode 100644
 --- /dev/null
@@ -1365,12 +1366,13 @@ diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/brows
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -370,6 +370,10 @@
+@@ -370,6 +370,11 @@
          'settings:power-settings-new');
    }
  
 +  if (visibility.adblock !== false) {
-+    r.ADBLOCK = r.BASIC.createSection('/adblock', 'adblock');
++    r.ADBLOCK = r.BASIC.createSection('/adblock', 'adblock', 'Adblock',
++                                      'settings:block');
 +  }
 +
    // Advanced Routes

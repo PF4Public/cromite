@@ -165,12 +165,12 @@ diff --git a/components/tabs/impl/tab_collection.cc b/components/tabs/impl/tab_c
 diff --git a/components/tabs/impl/tab_strip_collection.cc b/components/tabs/impl/tab_strip_collection.cc
 --- a/components/tabs/impl/tab_strip_collection.cc
 +++ b/components/tabs/impl/tab_strip_collection.cc
-@@ -332,13 +332,13 @@ ScopedTab TabStripCollection::RemoveTabAtIndexRecursive(size_t index) {
+@@ -347,13 +347,13 @@
  
  ScopedTab TabStripCollection::MaybeRemoveTab(TabInterface* tab) {
    CHECK(tab);
 -  return nullptr;
-+  return RemoveTabImpl(tab);
++  return RemoveTab(tab);
  }
  
  std::unique_ptr<TabCollection> TabStripCollection::MaybeRemoveCollection(

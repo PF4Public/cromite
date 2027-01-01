@@ -43,7 +43,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  extensions/browser/updater/extension_downloader.cc | 53 +++++++-----------
  extensions/browser/updater/extension_downloader.h  |  1 -
  extensions/browser/updater/manifest_fetch_data.cc  |  8 +--
- extensions/browser/updater/safe_manifest_parser.cc |  1 +
+ extensions/browser/updater/safe_manifest_parser.cc |  2 +
  extensions/browser/webstore_install_helper.cc      |  2 +-
  extensions/browser/webstore_installer.cc           |  2 +-
  extensions/common/extension_features.cc            |  8 +++
@@ -1117,7 +1117,15 @@ diff --git a/extensions/browser/updater/manifest_fetch_data.cc b/extensions/brow
 diff --git a/extensions/browser/updater/safe_manifest_parser.cc b/extensions/browser/updater/safe_manifest_parser.cc
 --- a/extensions/browser/updater/safe_manifest_parser.cc
 +++ b/extensions/browser/updater/safe_manifest_parser.cc
-@@ -202,6 +202,7 @@ void ParseXmlDone(ParseUpdateManifestCallback callback,
+@@ -9,6 +9,7 @@
+ #include <utility>
+ 
+ #include "base/functional/bind.h"
++#include "base/logging.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/types/expected_macros.h"
+ #include "base/values.h"
+@@ -202,6 +203,7 @@ void ParseXmlDone(ParseUpdateManifestCallback callback,
          std::move(callback).Run(/*results=*/nullptr, std::move(error));
        });
  
