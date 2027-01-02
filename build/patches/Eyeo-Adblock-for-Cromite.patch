@@ -984,7 +984,7 @@ new file mode 100644
 +    word-wrap: break-word;
 +}
 +
-+settings-section['adblock'] {
++settings-section[section=adblock] {
 +    width: 680px;
 +    margin: auto;
 +}
